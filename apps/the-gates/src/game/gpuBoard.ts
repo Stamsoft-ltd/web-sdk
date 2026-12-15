@@ -22,7 +22,14 @@ import { scatterOverFrame } from './scatterFit';
 import { boardGeometry } from './boardGeometry';
 import { payingSymbolGlow } from './symbolGlow';
 import { loadRig } from './spine';
-import { cellMotion, sampleTileTravel, landingProgress, type Wave } from './motion';
+import {
+	cellMotion,
+	sampleTileTravel,
+	landingProgress,
+	mysteryTeaseReel,
+	mysteryCardVisible,
+	type Wave,
+} from './motion';
 import { portalRemovalTracks, PORTAL_SECONDS } from './portalAnimation';
 import type { GpuEngine, GpuPose } from './gpuRenderer';
 export type BoardView = {
@@ -348,6 +355,14 @@ export function createGpuBoard(
 					!state.sticky.includes(key) &&
 					(state.phase === 'spinning' || !!state.offsets[reel]?.[row]);
 				const elapsed = now - state.startedAt;
+				// New card colours must not reveal unreached Mystery outcomes early.
+				tile.cards.visible = mysteryCardVisible(
+					state.wave,
+					elapsed,
+					contact,
+					state.reduced,
+					state.phase,
+				);
 				tile.root.position.set(
 					tile.x,
 					tile.y +
@@ -358,6 +373,16 @@ export function createGpuBoard(
 				moving ||=
 					travel && !state.reduced && elapsed < contact.delay + contact.duration + contact.impact;
 				tile.fx.clear();
+				const teaseReel =
+					state.phase === 'dropping' && !state.reduced && !state.paused
+						? mysteryTeaseReel(state.wave, elapsed, state.offsets)
+						: null;
+				if (teaseReel === reel) {
+					tile.fx
+						.roundRect(tile.x + 1, tile.y + 1, tile.width - 2, tile.height - 2, 6)
+						.stroke({ color: 0xffe786, width: 2, alpha: 0.45 + 0.2 * Math.sin(elapsed / 90) });
+					moving = true;
+				}
 				tile.root.scale.set(1);
 				tile.root.rotation = 0;
 				// Every symbol is a full card: fit the tile to the cell.

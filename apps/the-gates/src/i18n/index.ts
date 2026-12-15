@@ -276,9 +276,9 @@ const en: Record<string, string> = {
 	'MODE MYSTERY TITLE': 'Mystery Bonus',
 	'MODE MYSTERY_EXTREME TITLE': 'Mystery Extreme',
 	'MYSTERY_EXTREME DESC':
-		'15 free spins. 50% Normal · 35% Super · 15% Hidden. Separate payout distribution from Mystery Bonus; higher Hidden chance does not guarantee a higher win.',
+		'50% no bonus (2 Keys, no win) · 35% Super · 15% Hidden. Bonuses start with 15 free spins. Separate payout distribution from Mystery Bonus; higher Hidden chance does not guarantee a higher win.',
 	'MYSTERY_EXTREME RULES':
-		'Costs 400× base bet. Selects 50% Normal, 35% Super or 15% Hidden, with 15 starting free spins. Uses a separately balanced payout distribution, not the same conditional payouts as Mystery Bonus. Both modes target 96.1% RTP. No later tier upgrade.',
+		'Costs 400× base bet. Selects 50% no bonus (exactly 2 Keys and zero payout), 35% Super or 15% Hidden. Normal cannot be selected. Super and Hidden start with 15 free spins. Uses a separately balanced payout distribution, not the same conditional payouts as Mystery Bonus. Both modes target 96.1% RTP. No later tier upgrade.',
 	'REPLAY ERROR GENERIC': 'Unable to load this replay. Please reconnect.',
 };
 const bg: Record<string, string> = {
@@ -334,10 +334,10 @@ const bg: Record<string, string> = {
 	MYSTERY: 'Мистери бонус',
 	MYSTERY_EXTREME: 'Мистери Екстрийм',
 	'MYSTERY_EXTREME DESC':
-		'15 безплатни врътки. 50% Нормален · 35% Супер · 15% Скрит. Отделно разпределение на печалбите спрямо Мистери бонус; по-високият шанс за Скрит не гарантира по-висока печалба.',
+		'50% без бонус (2 ключа, без печалба) · 35% Супер · 15% Скрит. Бонусите започват с 15 врътки. Отделно разпределение на печалбите спрямо Мистери бонус; по-високият шанс за Скрит не гарантира по-висока печалба.',
 	'MODE MYSTERY_EXTREME TITLE': 'Мистери Екстрийм',
 	'MYSTERY_EXTREME RULES':
-		'Цена 400× основния залог. Избира 50% Нормален, 35% Супер или 15% Скрит с 15 начални безплатни врътки. Отделно балансирано разпределение на печалбите спрямо Мистери бонус. И двата режима целят RTP 96.1%. Няма последващо надграждане.',
+		'Цена 400× основния залог. Избира 50% без бонус (точно 2 ключа и нулева печалба), 35% Супер или 15% Скрит. Нормален бонус не може да падне. Супер и Скрит започват с 15 врътки. Отделно балансирано разпределение на печалбите спрямо Мистери бонус. И двата режима целят RTP 96.1%. Няма последващо надграждане.',
 	CHANCE: 'Допълнителен шанс',
 	FEATURE: 'Специална врътка',
 	BASE: 'Основна игра',

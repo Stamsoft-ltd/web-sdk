@@ -152,6 +152,52 @@ export function previewEvents(mode: Mode): BookEvent[] {
 
 /** Developer art-review fixtures. Never imported by a production wagering path. */
 export function previewPresentationEvents(key: string | null): BookEvent[] | null {
+	if (key === 'mystery-empty') {
+		const board = displayBoard();
+		board[0][2] = { name: 'KEY' };
+		board[1][2] = { name: 'KEY' };
+		return [
+			{
+				index: 0,
+				type: 'spinStart',
+				spinId: 0,
+				gameType: 'basegame',
+				tier: null,
+				freeSpin: 0,
+				multiplier: 1,
+				multiplierActive: false,
+				stickyPositions: [],
+			},
+			{
+				index: 1,
+				type: 'reveal',
+				spinId: 0,
+				cascadeIndex: 0,
+				gameType: 'basegame',
+				board,
+				movements: [],
+				mysteryEntry: true,
+				anticipation: [0, 0, 1, 1, 1, 1],
+			},
+			{
+				index: 2,
+				type: 'spinWin',
+				spinId: 0,
+				rawAmount: 0,
+				multiplier: 1,
+				uncappedAmount: 0,
+				amount: 0,
+				cascades: 0,
+				scatterCount: 2,
+				scatterAmount: 0,
+				capped: false,
+			},
+			{ index: 3, type: 'setTotalWin', amount: 0 },
+			{ index: 4, type: 'setWin', amount: 0 },
+			{ index: 5, type: 'finalWin', amount: 0 },
+		];
+	}
+
 	if (key === 'scatter-board') {
 		const board = displayBoard();
 		for (const [reel, row] of [

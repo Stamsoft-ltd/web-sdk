@@ -46,8 +46,19 @@
     ]
   },
   "frontend": {
-    "bookScale": 100,
-    "walletScale": 1000000,
+    "providerName": "sample_provider",
+    "gameName": "the_gates",
+    "gameID": "0_0_the_gates",
+    "rtp": 0.961,
+    "numReels": 6,
+    "numRows": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
     "betModes": {
       "BASE": {
         "cost": 1,
@@ -99,6 +110,345 @@
         "buyBonus": true
       }
     },
+    "symbols": [
+      {
+        "GUARDIAN_MASK": {
+          "paytable": {
+            "8": 10.0,
+            "9": 10.0,
+            "10": 25.0,
+            "11": 25.0,
+            "12": 50.0,
+            "13": 50.0,
+            "14": 50.0,
+            "15": 50.0,
+            "16": 50.0,
+            "17": 50.0,
+            "18": 50.0,
+            "19": 50.0,
+            "20": 50.0,
+            "21": 50.0,
+            "22": 50.0,
+            "23": 50.0,
+            "24": 50.0,
+            "25": 50.0,
+            "26": 50.0,
+            "27": 50.0,
+            "28": 50.0,
+            "29": 50.0,
+            "30": 50.0
+          }
+        }
+      },
+      {
+        "SUN_MEDALLION": {
+          "paytable": {
+            "8": 2.5,
+            "9": 2.5,
+            "10": 10.0,
+            "11": 10.0,
+            "12": 25.0,
+            "13": 25.0,
+            "14": 25.0,
+            "15": 25.0,
+            "16": 25.0,
+            "17": 25.0,
+            "18": 25.0,
+            "19": 25.0,
+            "20": 25.0,
+            "21": 25.0,
+            "22": 25.0,
+            "23": 25.0,
+            "24": 25.0,
+            "25": 25.0,
+            "26": 25.0,
+            "27": 25.0,
+            "28": 25.0,
+            "29": 25.0,
+            "30": 25.0
+          }
+        }
+      },
+      {
+        "SACRED_EYE": {
+          "paytable": {
+            "8": 2.0,
+            "9": 2.0,
+            "10": 5.0,
+            "11": 5.0,
+            "12": 15.0,
+            "13": 15.0,
+            "14": 15.0,
+            "15": 15.0,
+            "16": 15.0,
+            "17": 15.0,
+            "18": 15.0,
+            "19": 15.0,
+            "20": 15.0,
+            "21": 15.0,
+            "22": 15.0,
+            "23": 15.0,
+            "24": 15.0,
+            "25": 15.0,
+            "26": 15.0,
+            "27": 15.0,
+            "28": 15.0,
+            "29": 15.0,
+            "30": 15.0
+          }
+        }
+      },
+      {
+        "RUNE_CHALICE": {
+          "paytable": {
+            "8": 1.5,
+            "9": 1.5,
+            "10": 2.0,
+            "11": 2.0,
+            "12": 12.0,
+            "13": 12.0,
+            "14": 12.0,
+            "15": 12.0,
+            "16": 12.0,
+            "17": 12.0,
+            "18": 12.0,
+            "19": 12.0,
+            "20": 12.0,
+            "21": 12.0,
+            "22": 12.0,
+            "23": 12.0,
+            "24": 12.0,
+            "25": 12.0,
+            "26": 12.0,
+            "27": 12.0,
+            "28": 12.0,
+            "29": 12.0,
+            "30": 12.0
+          }
+        }
+      },
+      {
+        "CRYSTAL_ORB": {
+          "paytable": {
+            "8": 1.0,
+            "9": 1.0,
+            "10": 1.5,
+            "11": 1.5,
+            "12": 10.0,
+            "13": 10.0,
+            "14": 10.0,
+            "15": 10.0,
+            "16": 10.0,
+            "17": 10.0,
+            "18": 10.0,
+            "19": 10.0,
+            "20": 10.0,
+            "21": 10.0,
+            "22": 10.0,
+            "23": 10.0,
+            "24": 10.0,
+            "25": 10.0,
+            "26": 10.0,
+            "27": 10.0,
+            "28": 10.0,
+            "29": 10.0,
+            "30": 10.0
+          }
+        }
+      },
+      {
+        "RED_GEM": {
+          "paytable": {
+            "8": 0.8,
+            "9": 0.8,
+            "10": 1.2,
+            "11": 1.2,
+            "12": 8.0,
+            "13": 8.0,
+            "14": 8.0,
+            "15": 8.0,
+            "16": 8.0,
+            "17": 8.0,
+            "18": 8.0,
+            "19": 8.0,
+            "20": 8.0,
+            "21": 8.0,
+            "22": 8.0,
+            "23": 8.0,
+            "24": 8.0,
+            "25": 8.0,
+            "26": 8.0,
+            "27": 8.0,
+            "28": 8.0,
+            "29": 8.0,
+            "30": 8.0
+          }
+        }
+      },
+      {
+        "BLUE_GEM": {
+          "paytable": {
+            "8": 0.5,
+            "9": 0.5,
+            "10": 1.0,
+            "11": 1.0,
+            "12": 5.0,
+            "13": 5.0,
+            "14": 5.0,
+            "15": 5.0,
+            "16": 5.0,
+            "17": 5.0,
+            "18": 5.0,
+            "19": 5.0,
+            "20": 5.0,
+            "21": 5.0,
+            "22": 5.0,
+            "23": 5.0,
+            "24": 5.0,
+            "25": 5.0,
+            "26": 5.0,
+            "27": 5.0,
+            "28": 5.0,
+            "29": 5.0,
+            "30": 5.0
+          }
+        }
+      },
+      {
+        "GREEN_GEM": {
+          "paytable": {
+            "8": 0.4,
+            "9": 0.4,
+            "10": 0.9,
+            "11": 0.9,
+            "12": 4.0,
+            "13": 4.0,
+            "14": 4.0,
+            "15": 4.0,
+            "16": 4.0,
+            "17": 4.0,
+            "18": 4.0,
+            "19": 4.0,
+            "20": 4.0,
+            "21": 4.0,
+            "22": 4.0,
+            "23": 4.0,
+            "24": 4.0,
+            "25": 4.0,
+            "26": 4.0,
+            "27": 4.0,
+            "28": 4.0,
+            "29": 4.0,
+            "30": 4.0
+          }
+        }
+      },
+      {
+        "PURPLE_GEM": {
+          "paytable": {
+            "8": 0.25,
+            "9": 0.25,
+            "10": 0.75,
+            "11": 0.75,
+            "12": 2.0,
+            "13": 2.0,
+            "14": 2.0,
+            "15": 2.0,
+            "16": 2.0,
+            "17": 2.0,
+            "18": 2.0,
+            "19": 2.0,
+            "20": 2.0,
+            "21": 2.0,
+            "22": 2.0,
+            "23": 2.0,
+            "24": 2.0,
+            "25": 2.0,
+            "26": 2.0,
+            "27": 2.0,
+            "28": 2.0,
+            "29": 2.0,
+            "30": 2.0
+          }
+        }
+      },
+      {
+        "AMBER_GEM": {
+          "paytable": {
+            "8": 0.2,
+            "9": 0.2,
+            "10": 0.5,
+            "11": 0.5,
+            "12": 1.5,
+            "13": 1.5,
+            "14": 1.5,
+            "15": 1.5,
+            "16": 1.5,
+            "17": 1.5,
+            "18": 1.5,
+            "19": 1.5,
+            "20": 1.5,
+            "21": 1.5,
+            "22": 1.5,
+            "23": 1.5,
+            "24": 1.5,
+            "25": 1.5,
+            "26": 1.5,
+            "27": 1.5,
+            "28": 1.5,
+            "29": 1.5,
+            "30": 1.5
+          }
+        }
+      },
+      {
+        "KEY": {
+          "special_properties": [
+            "scatter"
+          ],
+          "paytable": {
+            "3": 2.0,
+            "4": 10.0,
+            "5": 50.0,
+            "6": 50.0,
+            "7": 50.0,
+            "8": 50.0,
+            "9": 50.0,
+            "10": 50.0,
+            "11": 50.0,
+            "12": 50.0,
+            "13": 50.0,
+            "14": 50.0,
+            "15": 50.0,
+            "16": 50.0,
+            "17": 50.0,
+            "18": 50.0,
+            "19": 50.0,
+            "20": 50.0,
+            "21": 50.0,
+            "22": 50.0,
+            "23": 50.0,
+            "24": 50.0,
+            "25": 50.0,
+            "26": 50.0,
+            "27": 50.0,
+            "28": 50.0,
+            "29": 50.0,
+            "30": 50.0
+          }
+        }
+      },
+      {
+        "WILD": {
+          "special_properties": [
+            "wild"
+          ]
+        }
+      }
+    ],
+    "paddingReels": {},
+    "bookScale": 100,
+    "walletScale": 1000000,
     "theGates": {
       "startingFreeSpins": 15,
       "triggerKeys": {
@@ -131,12 +481,12 @@
       ],
       "maxStickyWilds": 3,
       "keyPayouts": {
-        "3": 2,
-        "4": 10,
-        "5": 50
+        "3": 2.0,
+        "4": 10.0,
+        "5": 50.0
       },
       "keyPayoutScope": "entry-spin-once-not-gate-multiplied",
-      "modelVersion": "the-gates-100k-shared-super30-20261203",
+      "modelVersion": "the-gates-mystery-no-bonus-tease-20261214",
       "superDurationPolicy": {
         "version": "super-duration-30-500-1pct-20261126",
         "longSpins": 30,
@@ -155,19 +505,61 @@
       },
       "mysteryExtreme": {
         "mix": {
-          "normal": 0.5,
+          "none": 0.5,
           "super": 0.35,
           "hidden": 0.15
         },
         "cost": 400,
         "separateHiddenWeights": true
+      },
+      "symbolParticipationPolicy": {
+        "version": "bonus-symbol-participation-20261211",
+        "premiumSymbols": [
+          "GUARDIAN_MASK",
+          "SUN_MEDALLION",
+          "SACRED_EYE",
+          "RUNE_CHALICE",
+          "CRYSTAL_ORB"
+        ],
+        "minimumPremiumClusterShare": 0.25,
+        "minimumPremiumBonusRate": 0.7,
+        "minimumEachSymbolClusterShare": 0.02,
+        "conditionalOn": "each actual bonus tier; count evaluated paid clusters only"
+      },
+      "mysteryEntryPolicy": {
+        "version": "mystery-entry-r1-r2-tease-r3-r6-20261214",
+        "firstKeyReels": [
+          0,
+          1
+        ],
+        "anticipationReels": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "lastBonusKeyReel": 5,
+        "extremeMix": {
+          "none": 0.5,
+          "super": 0.35,
+          "hidden": 0.15
+        },
+        "noBonusPayout": 0
       }
     }
   },
   "plan": {
-    "modelVersion": "the-gates-100k-shared-super30-20261203",
-    "buildProfile": "user-approved-100k-shared-20261203",
+    "buildProfile": "user-approved-100k-mystery-no-bonus-20261214",
     "minimumBooksPerMode": 100000,
+    "poolCounts": {
+      "zero": 20000,
+      "base": 20000,
+      "feature": 20000,
+      "normal": 100000,
+      "super": 100000,
+      "hidden": 20000,
+      "mystery_none": 20000
+    },
     "modeCounts": {
       "BASE": 260000,
       "CHANCE": 260000,
@@ -175,48 +567,94 @@
       "BONUS": 100000,
       "SUPER": 100000,
       "MYSTERY": 220000,
-      "MYSTERY_EXTREME": 220000
+      "MYSTERY_EXTREME": 140000
+    },
+    "source": "/Users/simeonhristov/Documents/GitHub/math-sdk/games/0_0_the_gates/symbol-staging",
+    "seed": 20261203,
+    "modelVersion": "the-gates-mystery-no-bonus-tease-20261214",
+    "status": "PREPARED_FRESH_LEGAL_SYMBOL_SUPPORT_PENDING_FIT",
+    "interpretation": "100k minimum; Extreme20k blank+100k Super+20k Hidden, no Normal. Shared bonus inputs/laws retained; new legal entry boards.",
+    "symbolParticipationPolicy": {
+      "version": "bonus-symbol-participation-20261211",
+      "premiumSymbols": [
+        "GUARDIAN_MASK",
+        "SUN_MEDALLION",
+        "SACRED_EYE",
+        "RUNE_CHALICE",
+        "CRYSTAL_ORB"
+      ],
+      "minimumPremiumClusterShare": 0.25,
+      "minimumPremiumBonusRate": 0.7,
+      "minimumEachSymbolClusterShare": 0.02,
+      "conditionalOn": "each actual bonus tier; count evaluated paid clusters only"
+    },
+    "symbolProposal": {
+      "version": "premium-candidate-diversity-20261211",
+      "seed": 20261211,
+      "freshCanonicalPlansPerTier": 5000,
+      "allFreshPlansAndFeatureEntriesFullyReplayed": true
+    },
+    "mysteryEntryPolicy": {
+      "version": "mystery-entry-r1-r2-tease-r3-r6-20261214",
+      "firstKeyReels": [
+        0,
+        1
+      ],
+      "anticipationReels": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "lastBonusKeyReel": 5,
+      "extremeMix": {
+        "none": 0.5,
+        "super": 0.35,
+        "hidden": 0.15
+      },
+      "noBonusPayout": 0
     }
   },
   "validation": {
     "status": "PASS_LOCAL_UPLOAD_FORMAT_AND_EXACT_MATH",
+    "model": "the-gates-mystery-no-bonus-tease-20261214",
     "statisticalProductionSignoff": true,
     "warnings": [],
     "modes": {
       "BASE": {
-        "rtp": 0.961,
-        "records": 260000
+        "records": 260000,
+        "rtp": 0.961
       },
       "CHANCE": {
-        "rtp": 0.961,
-        "records": 260000
+        "records": 260000,
+        "rtp": 0.961
       },
       "FEATURE": {
-        "rtp": 0.961,
-        "records": 240000
+        "records": 240000,
+        "rtp": 0.961
       },
       "BONUS": {
-        "rtp": 0.961,
-        "records": 100000
+        "records": 100000,
+        "rtp": 0.961
       },
       "SUPER": {
-        "rtp": 0.961,
-        "records": 100000
+        "records": 100000,
+        "rtp": 0.961
       },
       "MYSTERY": {
-        "rtp": 0.961,
-        "records": 220000
+        "records": 220000,
+        "rtp": 0.961
       },
       "MYSTERY_EXTREME": {
-        "rtp": 0.961,
-        "records": 220000
+        "records": 140000,
+        "rtp": 0.961
       }
     }
   },
   "hashes": {
     "maths/index.json": "c95b1f4a4fb090e9524d20916a63a7443f2eebb130a7521af1025d53f7e83cee",
-    "validation/configs/config_fe_0_0_the_gates.json": "0195bfb3f64e1b18160caae5e8772f08fd45aa9cbf632c058e5223757c8bc62e",
-    "validation/production_plan.json": "fadf80acad9ae90eaf657dd0cfc052ea5c7487feeca10c58fa7b3242f2df64b9",
-    "validation/configs/production_validation.json": "007030346377e1c510fc372bef835cd477f58dfcd9650c3f0735d5b4f8761a31"
+    "validation/configs/config_fe_0_0_the_gates.json": "293e3fb36b6d62709b0db963055701c7a4fdebf42b6b939f800af6c8fecba1c5",
+    "validation/production_plan.json": "65f0597ad3cb23f203b19cda59b18a425a9499f0b13351d9b2cd3f5582c513bc",
+    "validation/configs/production_validation.json": "eb1cc5cc6dbd66d0dc8ca4a03c881b09143ac0111c947129bdb0185d4de06155"
   }
 }

@@ -36,6 +36,7 @@ import {
 import { effectiveSpeed, speedFactor } from './uiPolicy';
 import { winTiming, winTier } from './winPresentation';
 import { cellMotion, type Wave } from './motion';
+import { isMysteryEntry } from './mysteryTease';
 import type { Speed } from './uiPolicy';
 import type { Bet, BookEvent, Position, Tier } from './contract';
 
@@ -99,10 +100,11 @@ export function requestSkip() {
 	runtime.spinTurbo = true;
 	accelerateWave(currentSpeed() === 'turbo' ? 75 : 130);
 }
-function beginWave(kind: Wave['kind']) {
+function beginWave(kind: Wave['kind'], mysteryTease = false) {
 	runtime.wave = {
 		speed: runtime.skipRequested ? 'turbo' : currentSpeed(),
 		kind,
+		mysteryTease: mysteryTease && !runtime.skipRequested,
 		cut: null,
 		tail: 130,
 	};
@@ -449,7 +451,7 @@ export async function playEvents(events: BookEvent[], demo = false, roundId?: st
 						e.board,
 					);
 					selectionStartedAt = null;
-					beginWave(e.cascadeIndex === 0 ? 'spin' : 'tumble');
+					beginWave(e.cascadeIndex === 0 ? 'spin' : 'tumble', isMysteryEntry(e));
 					runtime.phase = 'dropping';
 					runtime.removed = [];
 					await waitMotion();

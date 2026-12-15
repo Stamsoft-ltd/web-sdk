@@ -16,22 +16,37 @@ test('UI costs and rules match the hash-bound100k math contract, not a duplicate
 	const contract = buildMathContract(input);
 	assert.deepEqual(COSTS, contract.costs);
 	assert.deepEqual(MATH_RELEASE, contract.release);
-	assert.deepEqual(RULE_BUYS, Object.keys(COSTS).filter((mode) => mode !== 'BASE'));
+	assert.deepEqual(
+		RULE_BUYS,
+		Object.keys(COSTS).filter((mode) => mode !== 'BASE'),
+	);
 	assert.deepEqual(MODE_OPTIONS, RULE_BUYS);
 	assert.equal(MATH_RELEASE.modelVersion, fixtures.modelVersion);
 	assert.equal(MATH_RELEASE.minimumBooksPerMode, 100000);
-	assert.equal(Object.values(MATH_RELEASE.modes).reduce((sum, mode) => sum + mode.records, 0), 1400000);
+	assert.equal(
+		Object.values(MATH_RELEASE.modes).reduce((sum, mode) => sum + mode.records, 0),
+		1320000,
+	);
 	assert.ok(!('DEGEN' in COSTS));
 	assert.equal(MATH_RELEASE.mysteryExtreme.separateHiddenWeights, true);
+	assert.deepEqual(MATH_RELEASE.mysteryExtreme.mix, { none: 0.5, super: 0.35, hidden: 0.15 });
 });
 
 test('contract sync rejects missing modes, mismatched prices, unit scales and failed math proof', () => {
 	for (const mutate of [
 		(data) => data.index.modes.pop(),
-		(data) => { data.frontend.betModes.MYSTERY_EXTREME.cost = 890; },
-		(data) => { data.frontend.bookScale = 1_000_000; },
-		(data) => { data.validation.statisticalProductionSignoff = false; },
-		(data) => { data.frontend.theGates.superDurationPolicy.minimumBonusPayoutX = 0; },
+		(data) => {
+			data.frontend.betModes.MYSTERY_EXTREME.cost = 890;
+		},
+		(data) => {
+			data.frontend.bookScale = 1_000_000;
+		},
+		(data) => {
+			data.validation.statisticalProductionSignoff = false;
+		},
+		(data) => {
+			data.frontend.theGates.superDurationPolicy.minimumBonusPayoutX = 0;
+		},
 	]) {
 		const data = structuredClone(input);
 		mutate(data);
@@ -53,10 +68,16 @@ test('exact published mode IDs resolve for live/resume; unknown and inherited ke
 	const game = read('../src/components/Game.svelte');
 	assert.match(game, /<BuyMenu/);
 	const buy = read('../src/components/BuyMenu.svelte');
-	assert.deepEqual([...buy.matchAll(/key: '([A-Z_]+)'/g)].map((m) => m[1]), MODE_OPTIONS);
+	assert.deepEqual(
+		[...buy.matchAll(/key: '([A-Z_]+)'/g)].map((m) => m[1]),
+		MODE_OPTIONS,
+	);
 	assert.match(game, /stateBet.activeBetModeKey = requestMode/);
 	assert.match(game, /if \(!requestMode\)/);
-	assert.match(read('../src/state/gatesStake.svelte.ts'), /replayModeCost\(replayMode\(\), snapshotCost\)/);
+	assert.match(
+		read('../src/state/gatesStake.svelte.ts'),
+		/replayModeCost\(replayMode\(\), snapshotCost\)/,
+	);
 });
 
 test('all seven actual math books play and resume with exact authoritative awards/counters', () => {
@@ -66,7 +87,9 @@ test('all seven actual math books play and resume with exact authoritative award
 		assert.equal(final.cursor, book.events.length, book.mode);
 		assert.equal(final.bonusWin, Math.round(book.freeGameWins * 100), book.mode);
 		for (const cursor of [0, Math.floor(book.events.length / 2), book.events.length - 1]) {
-			const resumed = book.events.slice(cursor).reduce(reduceEvent, restorePrefix(book.events, cursor));
+			const resumed = book.events
+				.slice(cursor)
+				.reduce(reduceEvent, restorePrefix(book.events, cursor));
 			assert.deepEqual(resumed, final, `${book.mode}: resume at ${cursor}`);
 		}
 	}
@@ -78,32 +101,73 @@ test('all seven actual math books play and resume with exact authoritative award
 	const mystery = fixtures.books.find((book) => book.mode === 'MYSTERY');
 	const extreme = fixtures.books.find((book) => book.mode === 'MYSTERY_EXTREME');
 	assert.deepEqual(mystery.events, extreme.events);
+	const blank = fixtures.books.find(
+		(b) => b.mode === 'MYSTERY_EXTREME' && b.payoutMultiplier === 0,
+	);
+	assert.ok(blank);
+	assert.equal(
+		blank.events.some((e) => e.type === 'freeSpinTrigger'),
+		false,
+	);
 	assert.notEqual(mystery.weight, extreme.weight); // same payload never aliases selection law
 });
 
 // Exercise the real shared wager machine with mocked transport; no wallet/network side effects.
-const require = createRequire(new URL('../../../packages/utils-xstate/package.json', import.meta.url));
+const require = createRequire(
+	new URL('../../../packages/utils-xstate/package.json', import.meta.url),
+);
 const { createActor, fromPromise, toPromise } = require('xstate');
-const primarySource = stripTypeScriptTypes(read('../../../packages/utils-xstate/src/createPrimaryMachines.ts')
-	.replace(/^import[\s\S]*?;\n/gm, ''))
-	.replace('export { createPrimaryMachines };', 'return createPrimaryMachines;');
+const primarySource = stripTypeScriptTypes(
+	read('../../../packages/utils-xstate/src/createPrimaryMachines.ts').replace(
+		/^import[\s\S]*?;\n/gm,
+		'',
+	),
+).replace('export { createPrimaryMachines };', 'return createPrimaryMachines;');
 
 test('real wager path sends all seven mode IDs, base bet once, and settles the authoritative book', async () => {
 	for (const book of fixtures.books) {
 		const calls = [];
-		const stateBet = { activeBetModeKey: book.mode, betAmount: 0.025, balanceAmount: 1000, currency: 'USD', autoSpinsCounter: 0 };
+		const stateBet = {
+			activeBetModeKey: book.mode,
+			betAmount: 0.025,
+			balanceAmount: 1000,
+			currency: 'USD',
+			autoSpinsCounter: 0,
+		};
 		const balance = 1000 - 0.025 * COSTS[book.mode];
-		const makePrimary = new Function('fromPromise', 'API_AMOUNT_MULTIPLIER', 'stateBet', 'stateBetDerived', 'stateUrlDerived', 'stateModal', 'requestBet', 'requestEndRound', primarySource)(
-			fromPromise, 1_000_000, stateBet,
+		const makePrimary = new Function(
+			'fromPromise',
+			'API_AMOUNT_MULTIPLIER',
+			'stateBet',
+			'stateBetDerived',
+			'stateUrlDerived',
+			'stateModal',
+			'requestBet',
+			'requestEndRound',
+			primarySource,
+		)(
+			fromPromise,
+			1_000_000,
+			stateBet,
 			{ isBetCostAvailable: () => stateBet.balanceAmount >= stateBet.betAmount * COSTS[book.mode] },
-			{ rgsUrl: () => 'mock.invalid', sessionID: () => 'mock-session', replay: () => false }, {},
-			async (request) => { calls.push(request); return { balance: { amount: balance * 1_000_000 }, round: { state: book.events, payoutMultiplier: book.payoutMultiplier, active: true } }; },
+			{ rgsUrl: () => 'mock.invalid', sessionID: () => 'mock-session', replay: () => false },
+			{},
+			async (request) => {
+				calls.push(request);
+				return {
+					balance: { amount: balance * 1_000_000 },
+					round: { state: book.events, payoutMultiplier: book.payoutMultiplier, active: true },
+				};
+			},
 			async () => ({ balance: { amount: 1000 * 1_000_000 } }),
 		);
 		const primary = makePrimary({
-			onNewGameStart: async () => {}, onNewGameError: () => {},
-			onResumeGameActive: (bet) => bet, onResumeGameInactive: () => {},
-			onPlayGame: async () => {}, checkIsBonusGame: (bet) => bet.state.some((event) => event.type === 'freeSpinTrigger'),
+			onNewGameStart: async () => {},
+			onNewGameError: () => {},
+			onResumeGameActive: (bet) => bet,
+			onResumeGameInactive: () => {},
+			onPlayGame: async () => {},
+			checkIsBonusGame: (bet) => bet.state.some((event) => event.type === 'freeSpinTrigger'),
 		});
 		const actor = createActor(primary.newGame);
 		actor.start();
@@ -117,22 +181,45 @@ test('real wager path sends all seven mode IDs, base bet once, and settles the a
 });
 
 test('real RGS request adapter preserves each mode ID and converts base amount to micro-units only once', async () => {
-	const body = stripTypeScriptTypes(read('../../../packages/rgs-requests/src/rgs-requests.ts')
-		.replace(/^import[\s\S]*?;\n/gm, '').replace(/^export \* from .*;\n/gm, ''))
-		.replace(/export const /g, 'const ');
-	const posts = [], gets = [];
-	const requests = new Function('API_AMOUNT_MULTIPLIER', 'rgsFetcher', `${body}\nreturn { requestBet, requestReplay };`)(
-		1_000_000, {
-			post: async (request) => { posts.push(request); return {}; },
-			get: async (request) => { gets.push(request); return {}; },
+	const body = stripTypeScriptTypes(
+		read('../../../packages/rgs-requests/src/rgs-requests.ts')
+			.replace(/^import[\s\S]*?;\n/gm, '')
+			.replace(/^export \* from .*;\n/gm, ''),
+	).replace(/export const /g, 'const ');
+	const posts = [],
+		gets = [];
+	const requests = new Function(
+		'API_AMOUNT_MULTIPLIER',
+		'rgsFetcher',
+		`${body}\nreturn { requestBet, requestReplay };`,
+	)(1_000_000, {
+		post: async (request) => {
+			posts.push(request);
+			return {};
 		},
-	);
+		get: async (request) => {
+			gets.push(request);
+			return {};
+		},
+	});
 	for (const mode of Object.keys(COSTS)) {
-		await requests.requestBet({ rgsUrl: 'mock.invalid', sessionID: 'mock-session', currency: 'USD', mode, amount: 0.025 });
+		await requests.requestBet({
+			rgsUrl: 'mock.invalid',
+			sessionID: 'mock-session',
+			currency: 'USD',
+			mode,
+			amount: 0.025,
+		});
 		assert.equal(posts.at(-1).url, '/wallet/play');
 		assert.equal(posts.at(-1).variables.mode, mode);
 		assert.equal(posts.at(-1).variables.amount, 25000); // never25000*mode cost
-		await requests.requestReplay({ rgsUrl: 'mock.invalid', game: 'the-gates', version: 'recorded-version', mode, event: '42' });
+		await requests.requestReplay({
+			rgsUrl: 'mock.invalid',
+			game: 'the-gates',
+			version: 'recorded-version',
+			mode,
+			event: '42',
+		});
 		assert.equal(gets.at(-1).url, `/bet/replay/the-gates/recorded-version/${mode}/42`);
 	}
 });

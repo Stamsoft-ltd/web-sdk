@@ -23,6 +23,7 @@ export type Wave = {
 	kind: 'spin' | 'tumble' | 'exit' | 'remove';
 	cut: number | null;
 	tail: number;
+	mysteryTease?: boolean;
 };
 export function skipAdjust(delay: number, duration: number, cut: number | null, tail = 130) {
 	if (cut === null || delay + duration <= cut) return { delay, duration };
@@ -30,18 +31,22 @@ export function skipAdjust(delay: number, duration: number, cut: number | null, 
 	return { delay: Math.min(delay, cut), duration: end - Math.min(delay, cut) };
 }
 export function cellMotion(wave: Wave, reel: number, row: number, offset: number, rows = 5) {
-	const p = MOTION[wave.speed];
+	const mystery = wave.mysteryTease === true && wave.kind === 'spin';
+	const p = MOTION[mystery ? 'normal' : wave.speed];
 	// Stable visual jitter only: never touches outcome RNG or changes during a skip.
 	const jitter = ((reel * 17 + row * 13) % 23) / 23;
 	const exit = wave.kind === 'exit';
 	const distance = exit ? rows - row + 1 : Math.abs(offset) / 100;
 	const stagger = wave.kind === 'tumble' ? p.tumbleRow : p.row;
-	const simultaneous = wave.speed !== 'normal' && ['spin', 'tumble', 'exit'].includes(wave.kind);
-	const delay = simultaneous
-		? 0
-		: wave.kind === 'remove'
-			? jitter * 12
-			: (rows - row - 1) * stagger + reel * p.reel + jitter * p.jitter;
+	const simultaneous =
+		!mystery && wave.speed !== 'normal' && ['spin', 'tumble', 'exit'].includes(wave.kind);
+	const delay = mystery
+		? (rows - row - 1) * p.row + [0, 120, 650, 1200, 1750, 2300][reel] + jitter * p.jitter
+		: simultaneous
+			? 0
+			: wave.kind === 'remove'
+				? jitter * 12
+				: (rows - row - 1) * stagger + reel * p.reel + jitter * p.jitter;
 	const duration = simultaneous
 		? wave.speed === 'turbo'
 			? 65
@@ -78,4 +83,36 @@ export function landingProgress(
 ) {
 	const elapsed = now - timing.startedAt - timing.delay;
 	return elapsed < 0 ? null : Math.min(1, elapsed / Math.max(1, timing.duration));
+}
+
+/** Glow only the pending reel, after the first two Keys have visibly landed. */
+export function mysteryTeaseReel(wave: Wave, elapsed: number, offsets: number[][]): number | null {
+	if (!wave.mysteryTease || wave.kind !== 'spin' || wave.cut !== null) return null;
+	const end = (reel: number) =>
+		Math.max(
+			...(offsets[reel] ?? []).map((offset, row) => {
+				const m = cellMotion(wave, reel, row, offset);
+				return m.delay + m.duration;
+			}),
+			0,
+		);
+	if (elapsed < end(1)) return null;
+	for (let reel = 2; reel < 6; reel++) if (elapsed < end(reel)) return reel;
+	return null;
+}
+
+export function mysteryCardVisible(
+	wave: Wave,
+	elapsed: number,
+	contact: { delay: number; duration: number },
+	reduced: boolean,
+	phase: string,
+) {
+	return (
+		!wave.mysteryTease ||
+		wave.kind !== 'spin' ||
+		phase !== 'dropping' ||
+		reduced ||
+		elapsed >= contact.delay + contact.duration
+	);
 }

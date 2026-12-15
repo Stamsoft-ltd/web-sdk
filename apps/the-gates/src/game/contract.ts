@@ -53,6 +53,8 @@ type Payload =
 	  }
 	| {
 			type: 'reveal';
+			anticipation?: number[];
+			mysteryEntry?: boolean;
 			board: Board;
 			spinId: number;
 			cascadeIndex: number;
