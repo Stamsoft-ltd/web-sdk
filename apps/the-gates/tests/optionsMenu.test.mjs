@@ -31,7 +31,7 @@ test('options icons sit black on the bar\'s white discs and Info has no inner ri
 	assert.match(icon, /rect x="12" y="14"/);
 });
 
-test('popover is laid out in stage px (it scales with the game); mobile rules reserve a close lane', () => {
+test('popover is laid out in stage px (it scales with the game); rules close sits inside the sheet', () => {
 	const css = src('figma.css'),
 		game = src('components/Game.svelte');
 	// Inside the zoomed .figma-layout, so no separate small-screen scale is needed.
@@ -39,8 +39,9 @@ test('popover is laid out in stage px (it scales with the game); mobile rules re
 	assert.match(bar(), /\.figma-layout \.pp-menu-popup \{\s*position: absolute;/);
 	// Phone landscape: it opens left of the bet column, never over it.
 	assert.match(bar(), /\.pp-l-menu \.pp-menu-popup \{\s*top: 0;\s*right: calc\(100% \+ 82px\);/);
-	assert.match(css, /height: min\(600px, calc\(100dvh - 92px\)\)/);
-	assert.match(css, /\.figma-temple.mobile-scene ~ \.modal-overlay:has/);
+	// Rules v3: the close is inside the sheet (Modal.svelte .rules-close), so no lane above it.
+	assert.doesNotMatch(css, /\.figma-temple.mobile-scene ~ \.modal-overlay:has\(> \.cartoon-modal.rules\)/);
+	assert.match(css, /\.modal-overlay \.cartoon-modal.rules \.rules-close \{[^}]*position: absolute;/);
 });
 
 test('desktop popover clears the bar and mute slashes keep an explicit outline', () => {

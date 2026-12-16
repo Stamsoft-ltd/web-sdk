@@ -1,7 +1,8 @@
-import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
+import { Container, Graphics, NineSliceSprite, Sprite, type Texture } from 'pixi.js';
 import type { GpuEngine } from './gpuRenderer';
-import { rewardVisual, rewardMotion } from './rewardVisual';
-import { drawRewardBadge } from './gpuRewardBadge';
+import { PLAQUE_TEXT_FIT, PLAQUE_TEXT_MAX_WIDTH, rewardVisual, rewardMotion } from './rewardVisual';
+import { drawRewardBadge, RewardLabel } from './gpuRewardBadge';
+import { MULT_PLAQUE_SLICE, multRingBox } from './multiplierRing';
 import {
 	deliveryTargets,
 	rewardFlight,
@@ -14,6 +15,7 @@ export function createRewardFlight(
 	parent: Container,
 	arrive: (id: string, index: number) => void,
 	wildTexture: Texture,
+	plaqueTexture?: Texture,
 ) {
 	const root = new Container(),
 		rings = new Graphics();
@@ -59,20 +61,31 @@ export function createRewardFlight(
 					const visual = rewardVisual(delivery.reward),
 						group = new Container(),
 						badge = new Graphics(),
-						label = new Text({
-							text,
-							style: {
-								fontFamily: 'GatesCartoon',
-								fontSize: 64,
-								fill: visual.fill,
-								stroke: { color: 0x331346, width: 6, join: 'round' },
-								align: 'center',
-							},
-						});
-					label.anchor.set(0.5);
+						label = new RewardLabel(text);
+					label.setColors(visual.fill, visual.accent);
 					const bounds = label.getLocalBounds();
 					drawRewardBadge(badge, visual, bounds.width, bounds.height);
-					group.addChild(badge, label);
+					group.addChild(badge);
+					if (visual.badge === 'rounded' && plaqueTexture) {
+						// The portal's plaque (Figma 11901:24242), sized as it sits in the portal.
+						const box = multRingBox('plaque'),
+							k = box.width / plaqueTexture.width,
+							plaque = new NineSliceSprite({
+								texture: plaqueTexture,
+								leftWidth: MULT_PLAQUE_SLICE,
+								rightWidth: MULT_PLAQUE_SLICE,
+								topHeight: MULT_PLAQUE_SLICE,
+								bottomHeight: MULT_PLAQUE_SLICE,
+							}),
+							fit = Math.min(PLAQUE_TEXT_FIT, PLAQUE_TEXT_MAX_WIDTH / Math.max(1, bounds.width)),
+							w = Math.max(box.width, bounds.width * fit + 34) / k;
+						plaque.width = w;
+						plaque.height = plaqueTexture.height;
+						plaque.pivot.set(w / 2, plaqueTexture.height / 2);
+						plaque.scale.set(k / fit);
+						group.addChild(plaque);
+					}
+					group.addChild(label);
 					root.addChild(group);
 					return group;
 				});

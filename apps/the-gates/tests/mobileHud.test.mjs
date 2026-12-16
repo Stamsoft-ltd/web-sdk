@@ -61,7 +61,9 @@ test('bar colours: restyle skin (Figma 11696:20344): rose square, navy plate, sa
 	assert.match(deck, /--pp-accent: #c58f8c;/);
 	assert.match(deck, /--pp-fill: linear-gradient\(180deg, rgb\(18 24 47 \/ 0\.86\), rgb\(8 13 28 \/ 0\.86\)\);/);
 	assert.match(deck, /--pp-label: #aaa08c;/);
-	assert.match(barRule('.figma-layout .pp-bonus'), /background: var\(--pp-accent\);/);
+	// Board v2 (Figma 11869:52726): the Press Play square is gold, the rest keeps the rose accent.
+	assert.match(deck, /--pp-bonus-fill: #f8c243;/);
+	assert.match(barRule('.figma-layout .pp-bonus'), /background: var\(--pp-bonus-fill, var\(--pp-accent\)\);/);
 });
 
 test('phone landscape takes Blob Split\'s rail; its foot clears the bonus stat cards', async () => {

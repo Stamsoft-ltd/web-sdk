@@ -33,6 +33,8 @@ type SoundOptions = {
 	group?: 'reel' | 'cue' | 'win';
 	speed?: 'normal' | 'fast' | 'turbo';
 	gain?: number;
+	/** Playback rate (pitch); the Key chime climbs with each Key in a spin. */
+	rate?: number;
 };
 const ROOT = './assets/the-gates/audio/';
 let installed: ReturnType<typeof createAudio> | undefined;
@@ -164,6 +166,7 @@ function createAudio(volume: () => number, musicVolume: () => number) {
 			const source = context.createBufferSource(),
 				gain = context.createGain();
 			source.buffer = buffer;
+			if (options.rate) source.playbackRate.value = options.rate;
 			source.connect(gain);
 			gain.connect(master);
 			const trim =

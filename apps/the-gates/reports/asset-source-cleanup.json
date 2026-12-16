@@ -892,6 +892,786 @@
       "runtimeAssets": 282,
       "execute": true,
       "date": "2026-12-07"
+    },
+    {
+      "beforeFiles": 345,
+      "beforeBytes": 58830284,
+      "removed": [
+        {
+          "path": "assets/the-gates/controls/bet-minus.svg",
+          "bytes": 1812,
+          "sha256": "f38acd2700848b8f1a384a915f4d4baaeda7790f0102b31882a8cebf2cd9b97b"
+        },
+        {
+          "path": "assets/the-gates/controls/bet-plus.svg",
+          "bytes": 2032,
+          "sha256": "c7d2bf9e3a281488145526c32fd7f2773cc0b60ecc7292468f0f96de71bf4efb"
+        }
+      ],
+      "removedBytes": 3844,
+      "runtimeAssets": 322,
+      "execute": true,
+      "date": "2026-12-08"
+    },
+    {
+      "beforeFiles": 363,
+      "beforeBytes": 59418687,
+      "removed": [
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/banner.webp",
+          "bytes": 34940,
+          "sha256": "4d24d620783767c4457613189176ceb94daa5cc0d9aefa95298908c271a31f26"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/bloom.webp",
+          "bytes": 49662,
+          "sha256": "4e59742350eef5afee287d294e3eb2febc8178d53659fdbfa14ef3a27c3f6769"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/crest.webp",
+          "bytes": 10826,
+          "sha256": "bbba304fe6abc4e3045dbfe8e23bdd6d547d397ee2c76efd9454b438bff75017"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/gem-left.webp",
+          "bytes": 3862,
+          "sha256": "a1abdb9e1c4ab788fab0dcee1148d5d55089a04929beec126b48decfb353d0fa"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/gem-right.webp",
+          "bytes": 3860,
+          "sha256": "e20dfb1179eebce7511b27b7777e8b8930165b988807c25ee3f327f897186485"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/glow.webp",
+          "bytes": 126044,
+          "sha256": "8f8bc996f686cf371c20b2a99d9eebfd35e608c9566d55b596a0837b50be2aea"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/rays.webp",
+          "bytes": 181040,
+          "sha256": "e88f347285ed38829e4799805e75dcda497a5578fc7b00355660a7064a58947d"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/sparkles.webp",
+          "bytes": 29770,
+          "sha256": "67e338338fc2da7252519b2cf9c666a952c927453f70dc8a5d0733c006cf0b9c"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/stars.webp",
+          "bytes": 14234,
+          "sha256": "40840d2d1da20539ccde317c88ce5c94bb74aac692a8db502971ef1e5a6e55d3"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/text-bonus.webp",
+          "bytes": 47624,
+          "sha256": "0793064a8486c8ed7526d9a15418589c53b48d087b1a22825d9431b1316ec2df"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/text-tier.webp",
+          "bytes": 37548,
+          "sha256": "29e0ae42be34cadfc02c9ca1c8b73f77df3192025b8645b74056574eb1951d06"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/text-you-won.webp",
+          "bytes": 24930,
+          "sha256": "ab818018df2d707e1bf9116003368a9abd00d849fcb0365766ebb78cd063954e"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/wing-left.webp",
+          "bytes": 31560,
+          "sha256": "eda00d918c137bf4cbef65c9d59e84df6dcffeb599dbe9923096723c3c42f546"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/hidden/wing-right.webp",
+          "bytes": 33124,
+          "sha256": "7bc791ad571985671645934b51df16cf5ef6f6aec3e48807862acd2d24b5b5b9"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/banner.webp",
+          "bytes": 35246,
+          "sha256": "b10cd7d9d5563c408ff1e888ee15d259495eccd69a52962a222374587491ea3f"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/bloom.webp",
+          "bytes": 48620,
+          "sha256": "eb006550d2cfc1cd0f48b2bf39ace4f516b812d0626552af90ae80fbb5ad935b"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/crest.webp",
+          "bytes": 10854,
+          "sha256": "0ce3d2ea6006eeba486d31a8d01e1da4e26ecdf2b19665a0793830ceb4ffb73e"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/gem-left.webp",
+          "bytes": 3842,
+          "sha256": "ed826431b71cefa134d3aaf484562881a77e9893ea05acedb4ecd7cc5b4872ad"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/gem-right.webp",
+          "bytes": 3834,
+          "sha256": "de6f4309d9567bf1efb68ac5d90a08ae23f4e2756a304789ef2063d0c88824f5"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/glow.webp",
+          "bytes": 127118,
+          "sha256": "c273119fa711b58a4dd01867a98136e33a430db1542fbccae1b4d41b65998695"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/rays.webp",
+          "bytes": 173428,
+          "sha256": "8d81b646023cd4b7fdb8671fcf446e0ddecac820276a693f3f7bc2e0b6df5cc3"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/sparkles.webp",
+          "bytes": 33452,
+          "sha256": "dde9a84bedf0ce803e7cddbe1cf04d58f2046518a5b5754b440cdfc2312c2f01"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/text-bonus.webp",
+          "bytes": 47624,
+          "sha256": "0793064a8486c8ed7526d9a15418589c53b48d087b1a22825d9431b1316ec2df"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/text-tier.webp",
+          "bytes": 51538,
+          "sha256": "b4bcdfe5beccf521f3ed5e8b51dad6e76c64e5dfd8dce45043069703d423721e"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/text-you-won.webp",
+          "bytes": 24930,
+          "sha256": "ab818018df2d707e1bf9116003368a9abd00d849fcb0365766ebb78cd063954e"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/wing-left.webp",
+          "bytes": 30174,
+          "sha256": "7fc62382a7a9ae5a8a14252b8c9309fcd299028da7da1e5400cd3316a208f541"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/normal/wing-right.webp",
+          "bytes": 31692,
+          "sha256": "e2325f1ac8331419ec9a965d484743168d307da34fb0144c8b5bdef38f92c9ec"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/provenance.json",
+          "bytes": 4319,
+          "sha256": "bb63ee364f4a7f8257e4ef97f433244c0514d016f47e3d69223c49a0d773f3b8"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/spins-plate.webp",
+          "bytes": 8000,
+          "sha256": "b6039f61711eac67eaf7eb4046bcdc46f4a0d4336c2af4982c004141dc9e42ad"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/banner.webp",
+          "bytes": 36800,
+          "sha256": "bec56557c659936ee626851e3e2542dde63e214120affd4d9257537705d83f5d"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/bloom.webp",
+          "bytes": 53424,
+          "sha256": "cc968ae2bd145f6bdc151219591bceb643666ebe8e204ecfb89a6b13fb2e4567"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/crest.webp",
+          "bytes": 10580,
+          "sha256": "3c2360fb3d1bb86333da2fe3eb82dd6062d0db529b71d284b15e7e6a3812aef1"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/gem-left.webp",
+          "bytes": 4032,
+          "sha256": "64d56dc98b4a3782175cd949c2a61e6be948f48f78cc2184edd6757c090037ef"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/gem-right.webp",
+          "bytes": 3948,
+          "sha256": "a1244646b26655f4d1a63cc7ea3577b7f2960a2c601bb946bd40230a8f008337"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/glow.webp",
+          "bytes": 126954,
+          "sha256": "84c60be036aa37fcd5dc3b58e44ad158ab87eb75aa7213f82623b37fb49d84f1"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/rays.webp",
+          "bytes": 201206,
+          "sha256": "61fd5cb95d9e3a3eac140f7021e77cb4b8acb391843963a9c040f5dae825312f"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/sparkles.webp",
+          "bytes": 29810,
+          "sha256": "04833cc432fd4ba801b6c05fe15b1dc89f86caa9ad3c54176a077beea1634110"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/text-bonus.webp",
+          "bytes": 49064,
+          "sha256": "cf4b03deea2b8c02cf1e0d762ad9a5a1e29ec77db8f70aa10f022e5aac1d534d"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/text-tier.webp",
+          "bytes": 41178,
+          "sha256": "a6cfd19b937a60b36612e3d10aa532af4e4477a607e47a40e2deb9e6a4884ffd"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/text-you-won.webp",
+          "bytes": 25084,
+          "sha256": "995abe9a95b525cfa70de49af59b99d38f728d2cf028d7f3227f60ef2009fb33"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/wing-left.webp",
+          "bytes": 36308,
+          "sha256": "1b89326abfe5659d878defb9511d8978aa08670544e32b51f063a939f6ae2cbe"
+        },
+        {
+          "path": "assets/the-gates/bonus-v6/super/wing-right.webp",
+          "bytes": 38380,
+          "sha256": "8b9076e2bda9cbb6df573dda5ea9bddae0fc843dac48adb86be03549e475058e"
+        }
+      ],
+      "removedBytes": 1920463,
+      "runtimeAssets": 300,
+      "execute": true,
+      "date": "2026-12-09"
+    },
+    {
+      "beforeFiles": 329,
+      "beforeBytes": 57667986,
+      "removed": [
+        {
+          "path": "assets/the-gates/splash-v2/bg.webp",
+          "bytes": 9402,
+          "sha256": "4632ab4ffb6162115e2ee98bdccb8bfaba32f8d986360376c3887193218238b9"
+        },
+        {
+          "path": "assets/the-gates/splash-v2/continue-plate.webp",
+          "bytes": 5800,
+          "sha256": "36c5788a998b168ed008bfb04dd4725db40062ce31ef1e0a8b1f93329ffa68c2"
+        },
+        {
+          "path": "assets/the-gates/splash-v2/gate-center.webp",
+          "bytes": 35328,
+          "sha256": "29ebbc75ed90a9cff2baa224eaa3a330b27d48699789de0bc1c803106c0fdd6f"
+        },
+        {
+          "path": "assets/the-gates/splash-v2/gate-left.webp",
+          "bytes": 32786,
+          "sha256": "1a4487fa6b5036c0d35266b3e68a40a6e751dc4f60b6c2956a844485c561b61d"
+        },
+        {
+          "path": "assets/the-gates/splash-v2/gate-right.webp",
+          "bytes": 32658,
+          "sha256": "9531dd972f98498e16e2a25bb9fcbbfc25b57f2fac64bdc80dc00c698460d722"
+        },
+        {
+          "path": "assets/the-gates/splash-v2/illus-bonus.webp",
+          "bytes": 22126,
+          "sha256": "6826180f75b9d4aca8761253188fe9be4c3e6d7ab2add90570a1c1415896f309"
+        },
+        {
+          "path": "assets/the-gates/splash-v2/illus-cascade.webp",
+          "bytes": 22636,
+          "sha256": "e5bd48afc750bab64375ffd0f5f0baaa80ae6872524e881bd22d94a59ef4ac8d"
+        },
+        {
+          "path": "assets/the-gates/splash-v2/illus-maxwin.webp",
+          "bytes": 48290,
+          "sha256": "0415280f7d9bac7ba87b83e79d51c06ca228eb80afb4b5de986317693c1a7304"
+        },
+        {
+          "path": "assets/the-gates/splash-v2/provenance.json",
+          "bytes": 1610,
+          "sha256": "7283c35052c6cf136b7b13ed728d7ae4ef70140c727d9746c6e8fb98fb25f4cf"
+        }
+      ],
+      "removedBytes": 210636,
+      "runtimeAssets": 299,
+      "execute": true,
+      "date": "2026-12-09"
+    },
+    {
+      "beforeFiles": 344,
+      "beforeBytes": 58600864,
+      "removed": [
+        {
+          "path": "assets/the-gates/wins-v6/amount-plate.webp",
+          "bytes": 7254,
+          "sha256": "e3a6e117a300d8833b2ee5ae5d5d90ccb152f17e65f065eba29d81747651a3fc"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/epic/banner.webp",
+          "bytes": 34394,
+          "sha256": "9fac31c5e0a967824df2a1476701bb9b7d5adc5586a920753b86b0d93ffea43e"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/epic/bloom.webp",
+          "bytes": 39394,
+          "sha256": "ab134076774b600c73a165d842ceaef8d61b61aaf9bfb65ffe39f7c4e8221413"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/epic/crest.webp",
+          "bytes": 14450,
+          "sha256": "369f755d7b9279b5d005d041b461f7f2b96c39bba2fa15a17c5cf22855c8d4e7"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/epic/gem-left.webp",
+          "bytes": 4294,
+          "sha256": "40983d9be61e07d9d50c69bb9708d8f3da5876dec809d0edc539746059bb7e29"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/epic/gem-right.webp",
+          "bytes": 4288,
+          "sha256": "f007efba52118fedee52b12467e343161e69764de8386d0537fce483ca64008f"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/epic/glow.webp",
+          "bytes": 128428,
+          "sha256": "fc215c1b10cdb753e2bae5fdc5b4fc605800cf9f03d772eaaee3781d47fa7cf6"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/epic/rays.webp",
+          "bytes": 190614,
+          "sha256": "b42284f7cfb16fd9ddf766a6315b8cdb46305e8f303104f5abbae9ad437d9f63"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/epic/sparkles.webp",
+          "bytes": 30942,
+          "sha256": "9e18aabf7515792031b2b931030e111ab32330cc34a117de3c59ed4eb7527108"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/epic/text-tier.webp",
+          "bytes": 33642,
+          "sha256": "be1b4d996e82577cc6084ff80b46ac231a573eb2b401afa29daa954b15a5b41b"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/epic/text-win.webp",
+          "bytes": 34742,
+          "sha256": "8253982b1973523ae4c9e0ea96533f564b5b464d1e60d564bbb822e091f8615d"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/epic/wing-left.webp",
+          "bytes": 37426,
+          "sha256": "93459990c2de9904daddf4809a3b945eeeaaba0a19ef3fa60d1fbcff43245d89"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/epic/wing-right.webp",
+          "bytes": 39228,
+          "sha256": "da0d1522723d7e6f1e1c0444cf7103d2d6fc514761f2f6fb2677977f251608f3"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/banner.webp",
+          "bytes": 64266,
+          "sha256": "019df2a3ef1234be8e72a1a3800669642a81a2fec08dad43b37bf012c73f6ef4"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/bead-ring.webp",
+          "bytes": 30758,
+          "sha256": "0ee24917c2cc06851048969b7980286e2855d313f6bccb9de10da7b8dbd52272"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/bloom.webp",
+          "bytes": 34212,
+          "sha256": "34cf08f77b0c3ec88dfec951b5cc5774946e040ad950c864f9458db8ca802fef"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/crest.webp",
+          "bytes": 17232,
+          "sha256": "5bb2120956995eb85b4602572f9c1f48cbb36d5a37348ba1574f15f6a406d6ac"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/flare.webp",
+          "bytes": 3792,
+          "sha256": "092d0dae1accda1a381577879fb8893ecd9e6ca0f8b487f1690f872ccf033a22"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/gem-left.webp",
+          "bytes": 4800,
+          "sha256": "c79e38f9419ba83eaf1ad08977c54dd0505c640eab4fdf99c7c80a5713e8a45f"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/gem-right.webp",
+          "bytes": 4722,
+          "sha256": "b2264e5e1a258ee09b9619eba39aa2ae931efab5ebc62e057a95dbf691a4b8ea"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/glow.webp",
+          "bytes": 142364,
+          "sha256": "432506faf887e042208bf499bd2629801844db1c4a4b326b0f950521b9f87de6"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/rays.webp",
+          "bytes": 238096,
+          "sha256": "f34fb35b7b48d03e47dd8726fc1ef4219ab698f74f33fa429cdc406bd3675dbf"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/sparkles.webp",
+          "bytes": 31324,
+          "sha256": "63d9c800815bef699382ba237c2a82af9ec425354ff7e59c3054752c55dd9f59"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/text-tier.webp",
+          "bytes": 62736,
+          "sha256": "2f432e0d46c4c11fdbe84efa7c001e9fbb06e0a24dd5a109461b5d16a12f8e57"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/text-win.webp",
+          "bytes": 38188,
+          "sha256": "19a5318eb3221bef81042266b956e908d4fd19786b931b40a622edc0d6d947e1"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/wing-left.webp",
+          "bytes": 46740,
+          "sha256": "a2bcc3689871b3ef075bb6435f6f78ab9d7ea6089c626ea3ae9e197813c07183"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/legendary/wing-right.webp",
+          "bytes": 49190,
+          "sha256": "5e5b65621fee1ad5f242d7424b6c8b5c012f92507a0ceb759b7d1e5fc334a16f"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/banner.webp",
+          "bytes": 49308,
+          "sha256": "77f98f1f6f72b32119952504a4fa2abdeaf882802935fa8042fd3c23003c7b49"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/bead-ring.webp",
+          "bytes": 35046,
+          "sha256": "34588d0b76cc4e7c16d686f73879d0268928794b530bc1785d0f1556ef822e61"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/bloom.webp",
+          "bytes": 47978,
+          "sha256": "c402542ee94e81df6dc9e15fcb3cf89cc80f93f15b82dee1415c6224f1f4a8af"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/crest.webp",
+          "bytes": 20002,
+          "sha256": "5e0e19d583ae5cf6de797fd56c95effbc52f7a3a46e48ea8e92384a42f3d0a8c"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/flare.webp",
+          "bytes": 4150,
+          "sha256": "e7942f49b2889f8846a5e7ba8ec433200c603aaf7b7f14be6818a0dc9e0f35ed"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/gem-left.webp",
+          "bytes": 4972,
+          "sha256": "035725f0df5035507bace8d183ba310e9c3d91aa02bbfffd82a7aa8bdf021d55"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/gem-right.webp",
+          "bytes": 5056,
+          "sha256": "d7132e60a8856af9eb3662653f0808883b0656f3ce4f7e5000234e965c3a1719"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/glow.webp",
+          "bytes": 138518,
+          "sha256": "b7b28fdf9a6b79296a70ff05f0d9fc0f5896f5c428b8b914e80bbeb647963e8a"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/prism-ring.webp",
+          "bytes": 73882,
+          "sha256": "79cb4f7fc971c9de02d4165b0000e29f4449bfc7a467a01ac3b422b1236af2a2"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/rays.webp",
+          "bytes": 257598,
+          "sha256": "09c3edb9f27a8abb79af3f17440d19794c0c4fa3f2d3028872e8922731e09147"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/sparkles.webp",
+          "bytes": 35374,
+          "sha256": "c7c4fbe9891c1317eee553b109b18cb3f15de4fe7410ad4ea670ac4a98538aca"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/text-tier.webp",
+          "bytes": 46944,
+          "sha256": "45a36ae05836ced5958a2327bfb9407dbe5a78fc25a55413efd0d911bc92431e"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/text-win.webp",
+          "bytes": 42646,
+          "sha256": "7c8d1e0d4b28d6e0a7579022d78922fe67865d0383c0d35b6f638e0dec9cf8bb"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/wing-left.webp",
+          "bytes": 50144,
+          "sha256": "c8a0871d115b05f3201e5f7d9d579f2ce4432d997dcf39ce54e4b034471abbce"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/wing-right.webp",
+          "bytes": 53312,
+          "sha256": "8001a46ec33cae927358a16c0df3b9bf2df92d11491280dc71cfd956398f0210"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/wing-small-left.webp",
+          "bytes": 25544,
+          "sha256": "9f4a33c0d90805ec44690d062ea1e4390c9387bfb64d6b2229f7efc5916a30a0"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/max/wing-small-right.webp",
+          "bytes": 26840,
+          "sha256": "658adbf23398daa5cb021da04fd9a77919339604bede0dd60ec2df520e7c57f9"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/banner.webp",
+          "bytes": 41940,
+          "sha256": "a4ca26a032645cf8353901efc06279abae165eb8cda3178a4b30c87a736b73f6"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/bloom.webp",
+          "bytes": 41012,
+          "sha256": "47e543f28fa13fab671755b2266c53708ea3f7295b340ddb2ad7171e4196a63f"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/crest.webp",
+          "bytes": 12698,
+          "sha256": "0cebf05fcc0fcf719d264cc55655e52ef9a3c38573da1a8f90f82acb907575b1"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/gem-left.webp",
+          "bytes": 4334,
+          "sha256": "1542d6a98f8aa4d9b84afa8c43970dc09598789c75dd9e74afb73f2302a6e0b6"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/gem-right.webp",
+          "bytes": 4368,
+          "sha256": "5b94bd64b62dc22a3af275638c9b4455c118496a65ab56dd56e983604dd1ad91"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/glow.webp",
+          "bytes": 132068,
+          "sha256": "3121f3cb8e4e365f4866f4ffd58758247b1e76ac55d135c8b63e86df9668694b"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/rays.webp",
+          "bytes": 199682,
+          "sha256": "b498e4b01a6409b92c8dbda9f19d95fc07be392bc7748f03d79ee4999d6f1e00"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/sparkles.webp",
+          "bytes": 34982,
+          "sha256": "be0b99f83bdbc61a4d64ee2488e0bb5274393aa24d55ea1617c6c468f98732f7"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/stars.webp",
+          "bytes": 15454,
+          "sha256": "facfc971f5e0d12c7ab1525c637bb4c1794846f3317f7395e4ec12a245634636"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/text-tier.webp",
+          "bytes": 50432,
+          "sha256": "f837b12373b53e7221e684b6f7fb7a5faeda352fb80c0cbd49be546ca106ef38"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/text-win.webp",
+          "bytes": 36198,
+          "sha256": "795b78ba5f352af4e93b7e81aaf78db56862b8b3da4a4aee69dfff47dd12f0b3"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/wing-left.webp",
+          "bytes": 38156,
+          "sha256": "335a32c4f16b77068301a46ca9a35ffc30405677c2c19d1943659291e07e89e8"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/mythic/wing-right.webp",
+          "bytes": 40112,
+          "sha256": "51a670553e65b904e5da7a38660f266ab6bd020dea768375b15c45820dd2a618"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/provenance.json",
+          "bytes": 7767,
+          "sha256": "68fd3213194411306ab242ca45f07a2d16d8737275ec06fb2bcaf9bde12d4b1b"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/sweet/banner.webp",
+          "bytes": 34390,
+          "sha256": "f1ed2bb31441124a04fd4c10b4d3d2e24093c35cda5d901032b7347137d770aa"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/sweet/bloom.webp",
+          "bytes": 28968,
+          "sha256": "74ebca47b9209644f90a5dd3d5942055f0a2137e02ed422ea97e9be97b15af2f"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/sweet/crest.webp",
+          "bytes": 14052,
+          "sha256": "530ae77f91fd87f8e05d05242b3211c3a7f7f1126a68eaac20ec31e2dfcb18dd"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/sweet/gem-left.webp",
+          "bytes": 3982,
+          "sha256": "da91f1d2893ca37a34b29748b66512eb77763383ed2585872f4540072a5b145f"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/sweet/gem-right.webp",
+          "bytes": 3954,
+          "sha256": "177df44910c7caa3f5cc406eb4605f5ba80f4e76e99ea8b6ef2c610d7146fd57"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/sweet/glow.webp",
+          "bytes": 115410,
+          "sha256": "a0cd910876250395eccaacd3f7dd26068d57dacc87d09041f0a8f24f980c07e4"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/sweet/rays.webp",
+          "bytes": 124574,
+          "sha256": "bb6e4198c002c83ebf006a54e8dfc2385d0d986cdd1947265f26642829fdf87c"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/sweet/sparkles.webp",
+          "bytes": 25594,
+          "sha256": "749cd90883a69a87205c868e0f08b1206927da84edc1e168002f123aed410b38"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/sweet/text-tier.webp",
+          "bytes": 39998,
+          "sha256": "05b7a525ad91f9317c3c60354607ba702b4caaa96c4c1e7f3bbe91471efe3057"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/sweet/text-win.webp",
+          "bytes": 31600,
+          "sha256": "b023bfb2576ade3a9a8f8c979a2bf3362ec36bbdb41077eb4780337037f4e37c"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/wild/banner.webp",
+          "bytes": 41870,
+          "sha256": "f4a7764460156d88c6b90744469edf4d3f9e61b3108b474f510bf1e7acbdf9cc"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/wild/bloom.webp",
+          "bytes": 36290,
+          "sha256": "3888e0b004efd21210bf2663c5a5006466b1d648e19c62763729a541a0c33f11"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/wild/crest.webp",
+          "bytes": 17906,
+          "sha256": "7408c89a6b214fb1fcb6af7453a60e98bd17b37bd89e118e7356531abc377093"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/wild/gem-left.webp",
+          "bytes": 4934,
+          "sha256": "5fbdd881cb47347a2d5b9e2f0c984e9a291244f7229db34774c502df8c7722f8"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/wild/gem-right.webp",
+          "bytes": 4910,
+          "sha256": "8ac325bf2d0f10969f1a97bbe331e5ac530feeb848732d23d9867cd86733d8ed"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/wild/glow.webp",
+          "bytes": 124696,
+          "sha256": "70d99e0e81a30f3a14fd6d18dca266ee8323cb8fdfaa584353936a52583fdd99"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/wild/rays.webp",
+          "bytes": 163810,
+          "sha256": "1880687299ecdf9e7f69927a05c90e14a6752f78d44d7601d9fcef90ccb0311a"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/wild/sparkles.webp",
+          "bytes": 31030,
+          "sha256": "e24d6f089c0c4ea1b6912195eeba86248a2ff77df59342fb6f2aed865c84f007"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/wild/text-tier.webp",
+          "bytes": 42066,
+          "sha256": "3b2f931a6fdb8ee8bfca63398abf50608b42824ae99dd4cc0816da3ce48eb89d"
+        },
+        {
+          "path": "assets/the-gates/wins-v6/wild/text-win.webp",
+          "bytes": 39318,
+          "sha256": "90f00494132fee6adbac0cc6a68e2d309fa039c2af76cfee47404e53cdda5df1"
+        }
+      ],
+      "removedBytes": 3873385,
+      "runtimeAssets": 245,
+      "execute": true,
+      "date": "2026-12-09"
+    },
+    {
+      "beforeFiles": 268,
+      "beforeBytes": 53447282,
+      "removed": [
+        {
+          "path": "assets/the-gates/portrait/base-background.png",
+          "bytes": 225583,
+          "sha256": "3f0a60bcb9f3ee9e236f0b414f985a0c4b0403139630dfc3bda2c96307f73ab1"
+        },
+        {
+          "path": "assets/the-gates/restyle/base-background.jpg",
+          "bytes": 52647,
+          "sha256": "c70dccd0fcf3d1bd0884f74be3e57ba8b7b981701f9cee0e8add5a3dbd4de739"
+        }
+      ],
+      "removedBytes": 278230,
+      "runtimeAssets": 245,
+      "execute": true,
+      "date": "2026-12-10"
+    },
+    {
+      "beforeFiles": 267,
+      "beforeBytes": 53288681,
+      "removed": [
+        {
+          "path": "assets/the-gates/restyle/board-frame-v2.webp",
+          "bytes": 125212,
+          "sha256": "4cb1589073ab5e35946a14cdc223a2f6af22b7a191cd8f3b4b852df48cc921de"
+        }
+      ],
+      "removedBytes": 125212,
+      "runtimeAssets": 245,
+      "execute": true,
+      "date": "2026-12-11"
+    },
+    {
+      "beforeFiles": 275,
+      "beforeBytes": 53364675,
+      "removed": [
+        {
+          "path": "assets/the-gates/splash-v3/bg.webp",
+          "bytes": 17406,
+          "sha256": "83dec2e10bac4a75d5852d4ec91212de53f6166d53d63197e17adf88a816fbc2"
+        },
+        {
+          "path": "assets/the-gates/splash-v3/card-frame.webp",
+          "bytes": 54578,
+          "sha256": "c9534fe5091bb0fee88b4f180232a1c80e99387edb66c23d20b7589dec390f88"
+        },
+        {
+          "path": "assets/the-gates/splash-v3/continue-plate.webp",
+          "bytes": 8826,
+          "sha256": "6c6e521ef081020ad2df06e8dab0d47d991da01901d2c195217f3c2e32daafb8"
+        },
+        {
+          "path": "assets/the-gates/splash-v3/illus-cascade.webp",
+          "bytes": 22636,
+          "sha256": "e5bd48afc750bab64375ffd0f5f0baaa80ae6872524e881bd22d94a59ef4ac8d"
+        },
+        {
+          "path": "assets/the-gates/splash-v3/illus-key.webp",
+          "bytes": 21748,
+          "sha256": "cd356ef59b001d3c7af08eb0035224397aaf62ea39c70fb0f7bf06c66e6fa83b"
+        },
+        {
+          "path": "assets/the-gates/splash-v3/panel-sunray.webp",
+          "bytes": 21262,
+          "sha256": "1bae76eb2651118207bf9d998d7f025edab79da381024e61da95f06a19ef78b0"
+        },
+        {
+          "path": "assets/the-gates/splash-v3/panel.webp",
+          "bytes": 22182,
+          "sha256": "cb7c2921488544921c587471f879727cc9eff318fcaad543ab194fcd8f851474"
+        },
+        {
+          "path": "assets/the-gates/splash-v3/provenance.json",
+          "bytes": 1124,
+          "sha256": "2ccf03b8eca1111386a667a73b2fba4384a324f838fe58d9e054cb0b4acb4c34"
+        }
+      ],
+      "removedBytes": 169762,
+      "runtimeAssets": 246,
+      "execute": true,
+      "date": "2026-12-11"
     }
   ]
 }

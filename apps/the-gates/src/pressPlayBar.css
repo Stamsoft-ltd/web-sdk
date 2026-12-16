@@ -291,7 +291,7 @@
 	margin: 0;
 	border: 0;
 	border-radius: 8.8%;
-	background: var(--pp-accent);
+	background: var(--pp-bonus-fill, var(--pp-accent));
 	cursor: pointer;
 	container-type: inline-size;
 	aspect-ratio: 113 / 102;
@@ -738,6 +738,9 @@
 	--pp-fill: linear-gradient(180deg, rgb(18 24 47 / 0.86), rgb(8 13 28 / 0.86));
 	--pp-hover: #26345e;
 	--pp-accent: #c58f8c;
+	/* Board v2 (Figma 11869:52726, 2026-12-08): the Press Play square is gold; turbo-on and
+	   menu hover keep the rose accent. */
+	--pp-bonus-fill: #f8c243;
 	--pp-label: #aaa08c;
 	--pp-ink: brightness(0) invert(88%) sepia(14%) saturate(380%) hue-rotate(5deg);
 	color: #f8f0de;

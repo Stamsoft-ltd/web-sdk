@@ -26,15 +26,17 @@ test('Pixi owns all thirty tile coordinates without querying HTML cells', () => 
 			assert.ok(Math.abs(cells[29].y + cells[29].height - (field.y + field.height - border)) < 1e-9);
 		}
 	}
-	// Desktop: the restyle's 110x89 cards on a 112.6 x 91.2 pitch, first at (264.3, 63.9) - (209, 9).
+	// Desktop, board v2 (Figma 11869:52608) grid at (267, 69) - (209, 9), gaps cut to 2 units.
 	const { cells } = boardGeometry(777, 574, false);
 	const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} vs ${b}`);
-	near(cells[0].x, 55.3);
-	near(cells[0].y, 54.9);
-	near(cells[0].width, 110);
-	near(cells[0].height, 89);
-	near(cells[5].x - cells[0].x, 112.6);
-	near(cells[0].pitch, 91.2);
+	near(cells[0].x, 58);
+	near(cells[0].y, 60);
+	near(cells[0].width, (673 - 10) / 6);
+	near(cells[0].height, (448 - 8) / 5);
+	near(cells[5].x - cells[0].x, (673 - 10) / 6 + 2);
+	near(cells[0].pitch, (448 - 8) / 5 + 2);
+	near(cells[29].x + cells[29].width, 267 + 673 - 209);
+	near(cells[29].y + cells[29].height, 69 + 448 - 9);
 	assert.doesNotMatch(src('game/gpuBoard.ts'), /querySelectorAll|querySelector\(|getComputedStyle/);
 	assert.match(src('game/gpuBoard.ts'), /boardGeometry\(width, height, state.mobile\)/);
 });

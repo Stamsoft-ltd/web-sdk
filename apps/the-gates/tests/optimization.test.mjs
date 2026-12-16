@@ -72,16 +72,18 @@ test('packaging includes every tier, native symbol, redrawn Wild, atlas page and
 		assert.ok(keep.has(`assets/the-gates/portals/${tier}-portal-layers-v1.png`));
 	}
 	for (const tier of ['sweet', 'wild', 'epic', 'mythic', 'legendary', 'max']) {
-		assert.ok(keep.has(`assets/the-gates/wins-v6/${tier}/text-tier.webp`), tier);
-		assert.ok(keep.has(`assets/the-gates/wins-v6/${tier}/banner.webp`), tier);
+		assert.ok(keep.has(`assets/the-gates/wins-v7/${tier}/text-tier.webp`), tier);
+		assert.ok(keep.has(`assets/the-gates/wins-v7/${tier}/wing-left.webp`), tier);
 	}
-	assert.ok(keep.has('assets/the-gates/wins-v6/amount-plate.webp'));
+	assert.ok(keep.has('assets/the-gates/wins-v7/sweet/banner.webp'));
+	assert.ok(keep.has('assets/the-gates/wins-v7/text-win.webp'));
+	assert.ok(keep.has('assets/the-gates/bonus-v7/spins-plate.webp'));
 	assert.ok(keep.has('assets/the-gates/wild/WILD.json'));
 	for (const tile of ['wild', 'amber'])
 		assert.ok(keep.has(`assets/the-gates/restyle/symbols/${tile}.webp`), tile);
 	for (const icon of ['key', 'wild', 'scarab', 'amber'])
 		assert.ok(keep.has(`assets/the-gates/restyle/icons/${icon}.webp`), icon);
-	assert.ok(keep.has('assets/the-gates/restyle/base-background.jpg'));
+	assert.ok(keep.has('assets/the-gates/restyle/base-background-v2.jpg'));
 	assert.ok(keep.has('assets/the-gates/ui/backgrounds/cloud-castle-original.png'));
 	assert.ok(keep.has('assets/the-gates/ui/modal-frame.png'));
 	assert.ok(keep.has('fonts/body/OFL.txt'));

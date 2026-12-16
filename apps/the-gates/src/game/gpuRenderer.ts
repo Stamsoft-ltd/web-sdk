@@ -10,6 +10,7 @@ import { Skeleton, type SkeletonData } from '@esotericsoftware/spine-core';
 import { SpinePose } from './spine';
 import type { RewardTarget } from './rewardDelivery';
 import { recordMotionFrame } from './motionMetrics';
+import { visualRect } from './visualRect';
 export { Container, Graphics, Text };
 // Existing book-controlled rigs are authored Y-up. Flip their Pixi node, not global animation math.
 Skeleton.yDown = false;
@@ -200,7 +201,7 @@ export class GpuEngine {
 	}
 
 	get origin() {
-		return this.bounds ?? this.app.canvas.getBoundingClientRect();
+		return this.bounds ?? visualRect(this.app.canvas);
 	}
 	statistics() {
 		return {
@@ -220,7 +221,7 @@ export class GpuEngine {
 		)
 			this.app.renderer.resize(Math.max(1, innerWidth), Math.max(1, innerHeight), resolution);
 		this.overlayApp.renderer.resize(Math.max(1, innerWidth), Math.max(1, innerHeight), resolution);
-		this.bounds = this.app.canvas.getBoundingClientRect();
+		this.bounds = visualRect(this.app.canvas);
 		for (const job of this.jobs) job.layout();
 		this.surface();
 		this.invalidate();

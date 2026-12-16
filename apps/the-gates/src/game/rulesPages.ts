@@ -12,9 +12,8 @@ export const RULES_PAGES = [
 export const rulesPageIndex = (current: number, direction: number) =>
 	Math.max(0, Math.min(RULES_PAGES.length - 1, current + direction));
 const info = (name: string) => ({ title: `INFO ${name}`, copy: `INFO ${name} COPY` });
-export const RULE_OVERVIEW = ['HOW TO PLAY', 'THE GATES', 'BONUS FEATURES', 'FEATURE OPTIONS'].map(
-	info,
-);
+// Rules v3 overview card: FEATURE OPTIONS (page 5) and MAX WIN (page 4) live on their own pages.
+export const RULE_OVERVIEW = ['HOW TO PLAY', 'THE GATES', 'BONUS FEATURES'].map(info);
 export const RULE_FEATURES = [
 	'ANYWHERE WINS',
 	'CASCADE FEATURE',
@@ -69,4 +68,16 @@ export const RULE_CONTROLS = [
 	{ title: 'FULLSCREEN', copy: 'FULLSCREEN CONTROL', art: 'fullscreen' },
 	{ title: 'SPACE KEY', copy: 'SPACE CONTROL', art: 'space' },
 	{ title: 'REPLAY', copy: 'REPLAY CONTROL', art: 'replay' },
+] as const;
+/** Paytable card rows, highest tier first (Figma 11932:161024). Values index PAYS[i]: [8–9, 10–11, 12+]. */
+export const RULE_PAY_TIERS = [
+	['12+', 2],
+	['10–11', 1],
+	['8–9', 0],
+] as const;
+/** Key (scatter) awards in base-bet multiples, as stated in KEY RULE / INFO BONUS TRIGGERS COPY. */
+export const RULE_KEY_PAYS = [
+	['5+', 50],
+	['4', 10],
+	['3', 2],
 ] as const;

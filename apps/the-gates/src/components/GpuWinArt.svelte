@@ -1,32 +1,30 @@
 <script lang="ts">
+	import { visualRect } from '../game/visualRect';
 	import { untrack, onMount } from 'svelte';
-	import { Container, Graphics, Sprite, Text } from 'pixi.js';
+	import { Container, FillGradient, Graphics, Sprite, Text } from 'pixi.js';
 	import { runtime } from '../game/playback.svelte';
 	import { useGpu } from '../game/gpuContext';
 	import { loadAssetImage } from '../game/imageAssets';
-	import { SYMBOL_ICONS } from '../game/art';
 	import { hornBells, winTrumpetBlast } from '../game/winCoins';
 	import { winExitFrame } from '../game/winMotion';
 	import { celebrationCount } from '../game/winLayout';
 	import {
+		WIN_COIN_ORIGINS,
 		WIN_LAYERS,
 		WIN_STAGE,
-		WIN_SYMBOLS,
-		WIN_SYMBOL_SIZE,
-		WIN_SYMBOL_SLOTS,
+		winDimAlpha,
 		winLayerFrame,
 		winLayerPivot,
 		winLayerSrc,
 		winStageFit,
-		winSymbolFrame,
 		type LayerFrame,
 		type WinArtKey,
 	} from '../game/winLayers';
 	/**
-	 * Win screens v6: the designer's separate layers (Figma 11798:23628…23697) animated in code:
-	 * the tier word drops from the top, WIN rises from the bottom, wings unfold and flap, rays turn,
-	 * glows breathe, and each tier's signature symbols spin in beside the amount plate. Coins burst
-	 * from the banner's two gems on the old trumpet beat.
+	 * Win screens v7 (Figma 11932:158358): the designer's layers animated in code over a 60% black
+	 * dim: the tier word drops from the top, WIN rises from the bottom, the banner unrolls, wings
+	 * unfold and flap and the plate pops in with the counting amount. Coins burst from the banner's
+	 * two hexagon tips on the old trumpet beat.
 	 */
 	let {
 		art,
@@ -65,34 +63,32 @@
 			target = amount,
 			duration = countMs;
 		if (!engine || !element) return;
-		const layers = WIN_LAYERS[key],
-			symbols = WIN_SYMBOLS[key];
+		const layers = WIN_LAYERS[key];
 		let dead = false,
 			remove = () => {},
 			bounds: DOMRect;
 		const overlay = element.closest<HTMLElement>('[data-pixi-overlay]');
 		const layout = () => {
-			bounds = (overlay ?? element).getBoundingClientRect();
+			bounds = visualRect(overlay ?? element);
 		};
 		const observer = new ResizeObserver(() => {
 			layout();
 			engine.invalidate();
 		});
 		observer.observe(overlay ?? element);
-		// Coins only ever come from the banner gems: register them before the art has loaded, so
+		// Coins only ever come from the banner tips: register them before the art has loaded, so
 		// the coin layer never falls back to its centre fountain for the first frames.
-		const gems = layers.filter((l) => l.name === 'gem-left' || l.name === 'gem-right');
 		const gemBells = (offsetY: number) => {
 			const origin = engine.origin,
 				fit = winStageFit(bounds.width, bounds.height),
 				x0 = bounds.left - origin.left + fit.x,
 				y0 = bounds.top - origin.top + fit.y + offsetY;
-			return gems.map((l) => ({
-				x: x0 + (l.x + l.width / 2) * fit.scale,
-				y: y0 + (l.y + l.height / 2) * fit.scale,
-				dx: (l.name === 'gem-left' ? -1 : 1) * 0.75,
+			return WIN_COIN_ORIGINS.map((o) => ({
+				x: x0 + o.x * fit.scale,
+				y: y0 + o.y * fit.scale,
+				dx: o.side * 0.75,
 				dy: -0.66,
-				radius: (l.width / 2) * fit.scale,
+				radius: 32 * fit.scale,
 			}));
 		};
 		layout();
@@ -101,15 +97,16 @@
 		hornBells.cycle = -1;
 		void Promise.all([
 			Promise.all(layers.map((layer) => loadAssetImage(winLayerSrc(key, layer.name)))),
-			Promise.all(symbols.map((name) => loadAssetImage(SYMBOL_ICONS[name]))),
 			document.fonts.ready,
 		])
-			.then(([layerImages, symbolImages]) => {
+			.then(([layerImages]) => {
 				if (dead) return;
 				layout();
 				const root = new Container(),
+					dim = new Graphics(),
 					stage = new Container();
-				root.addChild(stage);
+				// Figma's 60% black over the whole game (redrawn to the screen each frame).
+				root.addChild(dim, stage);
 				const views = layers.map((layer, i) => {
 					const pivot = winLayerPivot(layer.name),
 						sprite = new Sprite(engine.texture(layerImages[i])),
@@ -129,46 +126,40 @@
 				const plate = views.find((v) => v.layer.name === 'amount-plate')!;
 				const label = new Text({
 					text: untrack(() => format(target, target)),
+					// The game's gold heading gradient (#ffed99 > #ffc233 55% > #e58514) with a dark
+					// outline and the soft drop (user 2026-12-09: "should be gold").
 					style: {
 						fontFamily: 'GatesCartoon',
 						fontSize: 40,
 						fontWeight: '400',
-						fill: 0xf4fbff,
-						stroke: { color: 0x052746, width: 6, join: 'round' },
+						fill: new FillGradient({
+							type: 'linear',
+							start: { x: 0, y: 0 },
+							end: { x: 0, y: 1 },
+							colorStops: [
+								{ offset: 0, color: '#ffed99' },
+								{ offset: 0.55, color: '#ffc233' },
+								{ offset: 1, color: '#e58514' },
+							],
+							textureSpace: 'local',
+						}),
+						stroke: { color: 0x140d1f, width: 5, join: 'round' },
 						align: 'center',
-						dropShadow: { color: 0x052746, alpha: 1, blur: 0, distance: 2, angle: Math.PI / 2 },
+						// Pixi 8.8.1 draws gradient text a padding-width off its box: keep it 0.
+						padding: 0,
+						dropShadow: { color: 0x000000, alpha: 0.55, blur: 4, distance: 3, angle: Math.PI / 2 },
 					},
 				});
 				label.anchor.set(0.5);
+				// Pixi adds the shadow distance to the right of the box; pull back half of it.
+				label.pivot.x = -1.5;
 				label.y = -2;
 				const room = plate.layer.width - 56,
 					reserve = label.getLocalBounds().width;
 				label.scale.set(Math.min(1, room / Math.max(1, reserve)));
 				plate.view.addChild(label);
 				element.dataset.displayedAmount = label.text;
-				// Signature symbols, with a soft halo, just above the plate in the stack.
-				const symbolViews = symbols.map((name, i) => {
-					const view = new Container(),
-						halo = new Graphics(),
-						icon = new Sprite(engine.texture(symbolImages[i]));
-					for (const [r, a] of [
-						[0.62, 0.05],
-						[0.5, 0.08],
-						[0.38, 0.11],
-					])
-						halo.circle(0, 0, WIN_SYMBOL_SIZE * r).fill({ color: 0xffe28a, alpha: a });
-					icon.anchor.set(0.5);
-					// Card-less icons keep the tile framing (art ~75% of the box).
-					icon.scale.set((WIN_SYMBOL_SIZE * 1.3) / Math.max(icon.texture.width, icon.texture.height));
-					view.addChild(halo, icon);
-					view.label = `symbol-${name}`;
-					return { view, halo, base: WIN_SYMBOL_SLOTS[i] };
-				});
-				for (const v of views) {
-					stage.addChild(v.view);
-					if (v === plate) for (const s of symbolViews) stage.addChild(s.view);
-				}
-				const glow = views.find((v) => v.layer.name === 'glow');
+				for (const v of views) stage.addChild(v.view);
 				const started = performance.now();
 				let finishAt: number | null = null;
 				remove = engine.register({
@@ -198,22 +189,12 @@
 							fit = winStageFit(bounds.width, bounds.height);
 						stage.scale.set(fit.scale);
 						stage.position.set(bounds.left - origin.left + fit.x, bounds.top - origin.top + fit.y);
-						for (const v of views) {
-							// The glow is a full-stage vignette: stretch it to cover the whole screen.
-							const cover =
-								v === glow
-									? Math.max(
-											bounds.width / (WIN_STAGE.width * fit.scale),
-											bounds.height / (WIN_STAGE.height * fit.scale),
-										)
-									: 1;
-							apply(v.view, v.base, winLayerFrame(v.layer.name, elapsed, state.reduced), cover);
-						}
-						symbolViews.forEach((s, i) => {
-							const f = winSymbolFrame(i, elapsed, state.reduced);
-							apply(s.view, s.base, f);
-							s.halo.alpha = state.reduced ? 1 : 0.7 + 0.3 * Math.sin(elapsed / 380 + i);
-						});
+						for (const v of views)
+							apply(v.view, v.base, winLayerFrame(v.layer.name, elapsed, state.reduced));
+						dim
+							.clear()
+							.rect(0, 0, engine.app.screen.width, engine.app.screen.height)
+							.fill({ color: 0x000000, alpha: winDimAlpha(elapsed, state.reduced) });
 						const exit = winExitFrame(
 							state.exitAt ? now - state.exitAt : 0,
 							engine.app.screen.height + WIN_STAGE.height * fit.scale,
@@ -221,6 +202,8 @@
 						);
 						root.y = exit.y;
 						root.alpha = exit.alpha;
+						// The art slides out; the dim stays put and only fades.
+						dim.y = -exit.y;
 						// Coins burst from the banner gems, outward and up, on the blast beat.
 						const blast = state.exitAt ? { value: 0, cycle: -1 } : winTrumpetBlast(elapsed, state.reduced);
 						hornBells.list = state.reduced || state.exitAt ? [] : gemBells(root.y);
@@ -256,7 +239,7 @@
 	bind:this={host}
 	class="gpu-win-art"
 	data-renderer="pixi-webgl"
-	data-win-layers={`wins-v6/${art}`}
+	data-win-layers={`wins-v7/${art}`}
 	data-final-amount={amount}
 	role="img"
 	aria-label={format(amount, amount)}

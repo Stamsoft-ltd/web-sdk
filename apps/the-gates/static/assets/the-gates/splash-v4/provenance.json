@@ -1,0 +1,50 @@
+{
+	"fileKey": "XnhcL9KfnIfkShPq3yF1EK",
+	"node": "11988:15053",
+	"date": "2026-12-11",
+	"note": "Splash v4 from Figma \"Splash screen v2\" raw image fills (tools/restyle/source/splash-v4) and the Symbols v6 icons; built by tools/restyle/build-splash-v4.py.",
+	"sources": {
+		"bg.png": "c70dccd0fcf3d1bd0884f74be3e57ba8b7b981701f9cee0e8add5a3dbd4de739",
+		"continue-plate.png": "e981c506dada3cc0f0b7c90008245184553bad0b8b0989843b572f8c5e884c97",
+		"gate-center.png": "c48e04b726fe7dfdb8fb2d02deb271109a9672ca0b84d6238a5051a72efbf5ea",
+		"gate-left.png": "9639677ef8e605e77107166ef3cd2888d3503fb30b699335a205df4c8c0501e0",
+		"gate-right.png": "f989ef598487690dc6ce207ab04abfa6053df39204f517186e4d6386bb256301",
+		"illus-maxwin.png": "ff2acc40cd1e64a0311c3bf50a17a36740b0e5dcd1e5badfa1b59bf6ff0eb36d",
+		"logo.png": "20ee12010206f3a95b0e48a4b8b284262fe663b61063125d892e9f7614e5b21d",
+		"mascot.png": "17f39ab6aae66c75a0984bfcd892f80d987d1eee8a512a7f8c66dbfba9ac59b0"
+	},
+	"files": {
+		"bg.webp": {
+			"sha256": "ff664c8d67be7e2001f5fa5f32bc19360d25b3aa59fdb3bc7553bfcc083b06cf",
+			"bytes": 9072
+		},
+		"continue-plate.webp": {
+			"sha256": "36c5788a998b168ed008bfb04dd4725db40062ce31ef1e0a8b1f93329ffa68c2",
+			"bytes": 5800
+		},
+		"gate-center.webp": {
+			"sha256": "29ebbc75ed90a9cff2baa224eaa3a330b27d48699789de0bc1c803106c0fdd6f",
+			"bytes": 35328
+		},
+		"gate-left.webp": {
+			"sha256": "1a4487fa6b5036c0d35266b3e68a40a6e751dc4f60b6c2956a844485c561b61d",
+			"bytes": 32786
+		},
+		"gate-right.webp": {
+			"sha256": "9531dd972f98498e16e2a25bb9fcbbfc25b57f2fac64bdc80dc00c698460d722",
+			"bytes": 32658
+		},
+		"illus-cascade.webp": {
+			"sha256": "6b6e414f9782b001cd654ace1f92082ff5afb5d56ef0592c81da3eab019e3fed",
+			"bytes": 17034
+		},
+		"illus-key.webp": {
+			"sha256": "5455db8e4dc70bd86ec58f53fabe330f7f7a7b77b68658de607fcec3eec1379a",
+			"bytes": 18240
+		},
+		"illus-maxwin.webp": {
+			"sha256": "0415280f7d9bac7ba87b83e79d51c06ca228eb80afb4b5de986317693c1a7304",
+			"bytes": 48290
+		}
+	}
+}

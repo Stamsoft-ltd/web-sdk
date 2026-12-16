@@ -31,7 +31,8 @@ test('main scene, welcome and loading share the owned GPU renderer without visua
 	assert.match(game, /<MainScene\s+src=\{scene\}/);
 	assert.match(game, /<LoadingScene\s+progress=\{loadingProgress\}/);
 	assert.doesNotMatch(game, /<img class="game-backdrop"|<FigmaLogo|class="loading-line"/);
-	assert.doesNotMatch(welcome, /<img|<canvas|background:.*url/);
+	// The only canvas is Sefi's Safari stacked-alpha surface (a video, not a scene fallback).
+	assert.doesNotMatch(welcome, /<img|<canvas(?! bind:this=\{catCanvas\} class="splash-cat")|background:.*url/);
 	assert.match(welcome, /Invisible HTML input targets/);
 	assert.match(
 		welcome,

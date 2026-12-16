@@ -3,10 +3,17 @@
 	import { applyPortalClose, drawPortalClose } from '../game/portalCloseVfx';
 	import { playGameSound } from '../game/audio';
 	import { untrack } from 'svelte';
-	import { Container, Text, Matrix, Graphics, Sprite } from 'pixi.js';
+	import { Container, Matrix, Graphics, Sprite, NineSliceSprite } from 'pixi.js';
 	import { createRewardFlight } from '../game/gpuRewardFlight';
-	import { rewardVisual, rewardMotion } from '../game/rewardVisual';
-	import { drawRewardBadge } from '../game/gpuRewardBadge';
+	import { PLAQUE_TEXT_FIT, PLAQUE_TEXT_MAX_WIDTH, rewardVisual, rewardMotion } from '../game/rewardVisual';
+	import { drawRewardBadge, RewardLabel } from '../game/gpuRewardBadge';
+	import {
+		MULT_RING_ORDER,
+		MULT_RING_FILES,
+		MULT_PLAQUE_SLICE,
+		multRingBox,
+		multiplierRingFrame,
+	} from '../game/multiplierRing';
 	import { REWARD_FLIGHT_START_MS } from '../game/rewardDelivery';
 	import { dingRewardArrival } from '../game/rewardAudio';
 	import { runtime, arriveGateReward } from '../game/playback.svelte';
@@ -49,26 +56,45 @@
 				{ cycle: gateCycleTracks(event) },
 			),
 			loadAssetImage(SYMBOL_TILES.WILD),
+			Promise.all(MULT_RING_FILES.map((file) => loadAssetImage(file))),
 		])
-			.then(([data, wildImage]) => {
+			.then(([data, wildImage, ringImages]) => {
 				if (dead) return;
 				const pose = engine.pose(data),
 					root = new Container(),
 					award = new Container();
 				root.addChild(pose.view, award);
-				const label = new Text({
-					text: '',
-					style: {
-						fontFamily: 'GatesCartoon',
-						fontSize: 64,
-						fill: 0xfff6ae,
-						stroke: { color: 0x331346, width: 9 },
-						align: 'center',
-					},
-				});
-				label.anchor.set(0.5);
+				// Portal v6 (Figma 11901:24242): disc, ring, gems and sparkles replace the rig's
+				// lifebuoy rim + swirl. Attached to the rim slot so the doors still close over it;
+				// it copies that slot's transform and alpha each frame (open / close motion).
+				const ring = new Container(),
+					ringArt = new Container(),
+					ringParts = Object.fromEntries(
+						MULT_RING_ORDER.map((name) => {
+							const box = multRingBox(name),
+								sprite = new Sprite(engine.texture(ringImages[MULT_RING_ORDER.indexOf(name)]));
+							sprite.anchor.set(0.5);
+							sprite.position.set(box.x, box.y);
+							sprite.width = box.width;
+							sprite.height = box.height;
+							ringArt.addChild(sprite);
+							return [name, sprite];
+						}),
+					);
+				ringArt.scale.set(1, -1); // skeleton space is y-up
+				ring.addChild(ringArt);
+				pose.view.addSlotObject('portal-rim', ring);
+				const plaqueBox = multRingBox('plaque'),
+					plaque = new NineSliceSprite({
+						texture: engine.texture(ringImages[MULT_RING_ORDER.length]),
+						leftWidth: MULT_PLAQUE_SLICE,
+						rightWidth: MULT_PLAQUE_SLICE,
+						topHeight: MULT_PLAQUE_SLICE,
+						bottomHeight: MULT_PLAQUE_SLICE,
+					});
+				const label = new RewardLabel();
 				const badge = new Graphics();
-				award.addChild(badge, label);
+				award.addChild(badge, plaque, label);
 				// Sticky Wild award: the restyle's Wild tile (Figma 11751:23542).
 				const wildTexture = engine.texture(wildImage),
 					wild = new Sprite(wildTexture);
@@ -85,6 +111,7 @@
 							dingRewardArrival(index, runtime.rewardDelivery?.reward.kind);
 					},
 					wildTexture,
+					plaque.texture,
 				);
 				destroyFlight = () => flight.destroy();
 				const closeFx = new Graphics();
@@ -174,6 +201,19 @@
 							scale = projectFullscreenGate(pose.actor.skeleton, width, height);
 						pose.view.position.set(width / 2, height / 2);
 						pose.view.scale.set(scale, -scale);
+						const rim = pose.actor.skeleton.findSlot('portal-rim'),
+							vortex = pose.actor.skeleton.findSlot('portal-vortex');
+						if (rim) {
+							const b = rim.bone;
+							ring.setFromMatrix(new Matrix(b.a, b.c, b.b, b.d, b.worldX, b.worldY));
+							ring.alpha = rim.color.a * pose.actor.skeleton.color.a;
+							ring.visible = ring.alpha > 0;
+							rim.color.a = 0;
+						}
+						if (vortex) vortex.color.a = 0;
+						const ringFrame = multiplierRingFrame(now - state.start, state.reduced);
+						ringParts.disc.rotation = ringFrame.discRotation;
+						ringParts.sparkles.alpha = ringFrame.sparkles;
 						const bone = pose.actor.skeleton.findBone('reward'),
 							slot = pose.actor.skeleton.findSlot('reward');
 						const sticky = state.delivery?.reward.kind === 'stickyWild';
@@ -192,7 +232,7 @@
 								0,
 								state.reduced,
 							);
-						if (label.style.fill !== visual.fill) label.style.fill = visual.fill;
+						label.setColors(visual.fill, visual.accent);
 						label.x = sticky ? -53 : 0;
 						const flying =
 							!!state.delivery &&
@@ -202,8 +242,8 @@
 						flight.draw(state.delivery, state.text, now, scale, state.reduced);
 						if (bone) {
 							const fit = Math.min(
-								1,
-								(sticky ? 80 : visual.badge ? 145 : 185) /
+								visual.badge === 'rounded' && !sticky ? PLAQUE_TEXT_FIT : 1,
+								(sticky ? 80 : visual.badge === 'rounded' ? PLAQUE_TEXT_MAX_WIDTH : visual.badge ? 145 : 185) /
 									Math.max(1, label.getLocalBounds().width),
 							);
 							label.scale.set(fit * motion.scale);
@@ -211,6 +251,19 @@
 							label.rotation = motion.rotation;
 							const bounds = label.getLocalBounds();
 							drawRewardBadge(badge, visual, bounds.width * fit, bounds.height * fit);
+							plaque.visible = visual.badge === 'rounded';
+							if (plaque.visible) {
+								// The design's plaque at its size, wider only for long values.
+								// Geometry in texture px (so the slices keep their size), scaled to rig units.
+								const k = plaqueBox.width / plaque.texture.width,
+									w = Math.max(plaqueBox.width, bounds.width * fit + 34) / k;
+								plaque.width = w;
+								plaque.height = plaque.texture.height;
+								plaque.pivot.set(w / 2, plaque.texture.height / 2);
+								plaque.scale.set(k * motion.scale);
+								plaque.position.set(0, motion.y);
+								plaque.rotation = motion.rotation;
+							}
 							badge.scale.set(motion.scale);
 							badge.y = motion.y;
 							badge.rotation = motion.rotation;

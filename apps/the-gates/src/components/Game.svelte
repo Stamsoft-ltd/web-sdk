@@ -89,7 +89,15 @@
 	import { fitFigmaLayout } from '../game/figmaLayout';
 	import { PORTRAIT_LAYOUT } from '../game/panelLayout';
 	import { isMobileDevice } from '../game/deviceType';
-	import { ART_ROOT, UI_ART_ROOT, artTier, BASE_BACKGROUND, BOARD_FRAME, SYMBOL_TILES } from '../game/art';
+	import {
+		ART_ROOT,
+		UI_ART_ROOT,
+		artTier,
+		BASE_BACKGROUND,
+		BOARD_FRAME,
+		PORTRAIT_BASE_BACKGROUND,
+		SYMBOL_TILES,
+	} from '../game/art';
 	import { LOGO_ART } from '../game/logoArt';
 	import { SPLASH_FILES, fitWelcome } from '../game/welcome';
 	let { demo = false }: { demo?: boolean } = $props();
@@ -207,7 +215,9 @@
 	});
 	const scene = $derived(
 		layoutWidth === 360
-			? `${PORTRAIT_ART_ROOT}${visualTier ? artTier(visualTier) : 'base'}-background.png`
+			? visualTier
+				? `${PORTRAIT_ART_ROOT}${artTier(visualTier)}-background.png`
+				: PORTRAIT_BASE_BACKGROUND
 			: visualTier
 				? `${ART_ROOT}backgrounds/${artTier(visualTier)}-original.png`
 				: layoutWidth === 360 || layoutWidth === 800
@@ -857,15 +867,17 @@
 		<Mascot
 			clip="evilloop"
 			{layoutWidth}
-			visible={sefi === 'evil' && bonusIntroDone && runtime.overlay?.kind !== 'bonus'}
+			visible={sefi === 'evil' &&
+				(bonusIntroDone || layoutWidth === 360) &&
+				runtime.overlay?.kind !== 'bonus'}
 			reduced={runtime.reduced}
-			warm={entered && layoutWidth === 1200}
+			warm={entered && (layoutWidth === 1200 || layoutWidth === 360)}
 			onarrive={() => (bonusLooping = true)}
 		/>
 		<Mascot
 			clip="evil"
 			{layoutWidth}
-			visible={sefi === 'evil' && runtime.overlay?.kind !== 'bonus'}
+			visible={sefi === 'evil' && layoutWidth === 1200 && runtime.overlay?.kind !== 'bonus'}
 			suppressed={bonusLooping}
 			reduced={runtime.reduced}
 			warm={entered && layoutWidth === 1200}
@@ -875,15 +887,17 @@
 		<Mascot
 			clip="waterloop"
 			{layoutWidth}
-			visible={sefi === 'water' && bonusIntroDone && runtime.overlay?.kind !== 'bonus'}
+			visible={sefi === 'water' &&
+				(bonusIntroDone || layoutWidth === 360) &&
+				runtime.overlay?.kind !== 'bonus'}
 			reduced={runtime.reduced}
-			warm={entered && layoutWidth === 1200}
+			warm={entered && (layoutWidth === 1200 || layoutWidth === 360)}
 			onarrive={() => (bonusLooping = true)}
 		/>
 		<Mascot
 			clip="water"
 			{layoutWidth}
-			visible={sefi === 'water' && runtime.overlay?.kind !== 'bonus'}
+			visible={sefi === 'water' && layoutWidth === 1200 && runtime.overlay?.kind !== 'bonus'}
 			suppressed={bonusLooping}
 			reduced={runtime.reduced}
 			warm={entered && layoutWidth === 1200}
@@ -894,15 +908,17 @@
 		<Mascot
 			clip="godloop"
 			{layoutWidth}
-			visible={sefi === 'god' && bonusIntroDone && runtime.overlay?.kind !== 'bonus'}
+			visible={sefi === 'god' &&
+				(bonusIntroDone || layoutWidth === 360) &&
+				runtime.overlay?.kind !== 'bonus'}
 			reduced={runtime.reduced}
-			warm={entered && layoutWidth === 1200}
+			warm={entered && (layoutWidth === 1200 || layoutWidth === 360)}
 			onarrive={() => (bonusLooping = true)}
 		/>
 		<Mascot
 			clip="god"
 			{layoutWidth}
-			visible={sefi === 'god' && runtime.overlay?.kind !== 'bonus'}
+			visible={sefi === 'god' && layoutWidth === 1200 && runtime.overlay?.kind !== 'bonus'}
 			suppressed={bonusLooping}
 			reduced={runtime.reduced}
 			warm={entered && layoutWidth === 1200}

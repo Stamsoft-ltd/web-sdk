@@ -1,0 +1,12 @@
+{
+  "vortex.webp": {
+    "source": "gates-base/base-portal-layers-v1.png region portal-vortex",
+    "restyle": "luminance remap onto multiplier-v6 gold/blue ramps (Figma 11901:24243)",
+    "tool": "tools/restyle/build-board-vortex.py"
+  },
+  "ring.webp": {
+    "source": "multiplier-v6/ring.webp (Figma 11901:24245)",
+    "restyle": "centre shade (dark, alpha < 200) removed so the swirl shows at full colour",
+    "tool": "tools/restyle/build-board-vortex.py"
+  }
+}

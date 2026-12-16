@@ -26,8 +26,10 @@ export const SYMBOL_TILES = {
 	WILD: './assets/the-gates/restyle/symbols/wild.webp',
 } as const;
 /**
- * The designer's card-less symbols (Figma 11792:23628, 440x360 transparent WebP, same framing as the
- * tiles): the board's symbol layer and the DOM menus (paytable, buy confirmations).
+ * The designer's card-less symbols (Figma 11856:23628 'Symbols v6', user 2026-12-11; 440x360
+ * transparent WebP downscaled from the designer-framed originals in tools/restyle/source/icons-v6 by
+ * tools/restyle/build-icons-v6.py): the board's symbol layer and the DOM menus (paytable, buy
+ * confirmations).
  */
 export const SYMBOL_ICONS: Record<SymbolName, string> = {
 	AMBER_GEM: './assets/the-gates/restyle/icons/amber.webp',
@@ -63,11 +65,18 @@ export const SYMBOL_CARDS: Record<SymbolName, string> = {
 };
 /** Tile card size in design units; every symbol file is this aspect (1x or 2x). */
 export const SYMBOL_TILE_SIZE = { width: 220, height: 180 } as const;
-export const BASE_BACKGROUND = './assets/the-gates/restyle/base-background.jpg';
-export const BOARD_FRAME = './assets/the-gates/restyle/board-frame.png';
-export const STAT_PANEL = './assets/the-gates/restyle/stat-panel.png';
-export const PIP_ON = './assets/the-gates/restyle/pip-on.png';
-export const PIP_OFF = './assets/the-gates/restyle/pip-off.png';
+// v2 (user 2026-12-10): the sunset terrace, built by tools/restyle/build-base-background.py.
+export const BASE_BACKGROUND = './assets/the-gates/restyle/base-background-v2.jpg';
+export const PORTRAIT_BASE_BACKGROUND = './assets/the-gates/portrait/base-background-v2.webp';
+// v3 (user 2026-12-11, Figma 11992:6133): fitted to v2's opening by tools/restyle/build-board-frame-v3.py.
+export const BOARD_FRAME = './assets/the-gates/restyle/board-frame-v3.webp';
+/**
+ * Board v2 (Figma 11869:52608): the side panels are frame_1 instances (the dialog rim, tinted
+ * #EBBC54), the tumble pips the gem-in-ring badges.
+ */
+export const STAT_PANEL = './assets/the-gates/dialog/frame-1-gold.webp';
+export const PIP_ON = './assets/the-gates/restyle/pip-on-v2.png';
+export const PIP_OFF = './assets/the-gates/restyle/pip-off-v2.png';
 
 // The Press Play bar's glyphs, shared with Blob Split / Forest Gang. Literal paths: the asset
 // packager (tools/package-assets.mjs) keeps only files it can read straight out of the source.

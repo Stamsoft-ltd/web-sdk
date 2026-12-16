@@ -6,105 +6,128 @@
 		"symbols/amber.webp": {
 			"symbol": "AMBER_GEM",
 			"node": "11696:20403",
-			"sha256": "9b57006ecb2260ed78184a28a2e8107c15109cb589d3b632c6eb708806039fb6",
-			"bytes": 12954,
-			"source": "tools/restyle/source/symbols/amber.png (original Figma bytes, sha256 fb7573503e7846596dab8c18d279d2a53ed341ea6b5fdef6b34c4573aaf94002)"
+			"sha256": "6716ce851c9c0797598aefb5313059f8b8ffa03c13199f0ac6dcf4ac82056c4f",
+			"bytes": 13726,
+			"source": "cards/amber.webp with icons/amber.webp composited on top"
 		},
 		"symbols/wild.webp": {
 			"symbol": "WILD",
 			"node": "11751:23542",
-			"sha256": "3e044a37b6f02d97797246a1c3638f886f630009e69300751fa6ff337e2f2f0b",
-			"bytes": 32106,
-			"source": "tools/restyle/source/symbols/wild.png (original Figma bytes, sha256 be4668775fd6005cf4c83dd9d22976f2ba3e36cb669c52183fd5b10eb7e28599)"
+			"sha256": "d4fb29568f4ea04f714839719ccc232533f69785bf33b8d438d79cc26c94a4dd",
+			"bytes": 29726,
+			"source": "cards/wild.webp with icons/wild.webp composited on top"
 		},
-		"base-background.jpg": {
-			"node": "11696:20345",
-			"sha256": "c70dccd0fcf3d1bd0884f74be3e57ba8b7b981701f9cee0e8add5a3dbd4de739",
-			"bytes": 52647
+		"pip-on-v2.png": {
+			"node": "11869:52739",
+			"sha256": "bd14779dde14861e2ec2a11ec9fc95757be523ca7fbac8df55fffae1af04bf3d",
+			"bytes": 9741,
+			"method": "Board v2 tumble pip, lit: the Group 256 ring SVG (two circles, #FFD500 / #021D42 rims, #0051BB->#0039A9->#002A9B fill) rasterised at 2x (8x supersampled) + the 'Glossy Blue Gem Gold Badge 8' fill (tools/restyle/source/board-v2) at 23.42 units, (6.44, 5.85)."
 		},
-		"board-frame.png": {
-			"node": "11696:20377",
-			"sha256": "0179085a4bcff97d7ee973bd1c5827e8467461a4151d9ea035443854e6b2d8ce",
-			"bytes": 169599
+		"pip-off-v2.png": {
+			"node": "11869:52744",
+			"sha256": "bbd32aa7e25db41380f6e61c768d44a581e29d427ace99573f27e0fff83b6e03",
+			"bytes": 9532,
+			"method": "Board v2 tumble pip, unlit (the whole pip at the design opacity 25%): the Group 256 ring SVG (two circles, #FFD500 / #021D42 rims, #0051BB->#0039A9->#002A9B fill) rasterised at 2x (8x supersampled) + the 'Glossy Blue Gem Gold Badge 8' fill (tools/restyle/source/board-v2) at 23.42 units, (6.44, 5.85)."
 		},
-		"stat-panel.png": {
-			"node": "11696:20379",
-			"sha256": "2236a120c9c40b05c18d9ab870d13c876b822f7b1cbdc60d2db2dfd95cf7e263",
-			"bytes": 20464
+		"base-background-v2.jpg": {
+			"source": "user-supplied 'Base game_background2.png' (4800x2680), 2026-12-10; original in tools/restyle/source/base-bg-v2",
+			"method": "Lanczos to 2400x1340, JPEG q88 (tools/restyle/build-base-background.py)",
+			"sha256": "d9bd6d3ba558dd6d3993a9e6b30c3f3389e23256c5eb0395012845a75be79ba6",
+			"bytes": 185227
 		},
-		"pip-on.png": {
-			"node": "11696:20381",
-			"sha256": "0f23779963b0d548ff3b14869783e6bb620365f66fc2a3d77f783d9c0032ae82",
-			"bytes": 3434
-		},
-		"pip-off.png": {
-			"node": "11696:20382",
-			"sha256": "a1558a0ce373e20d3fd243b3d08c50820576cb693f3e8623d904d5fad610d820",
-			"bytes": 2347
+		"board-frame-v3.webp": {
+			"source": "tools/restyle/source/board-v3/reel-frame-figma.png (Figma 11992:6133 raw image fill, 2026-12-11, sha256 aa02d1be4951a2813436d047276701eea037bc2e058f01fbfc3fb69629ba892e)",
+			"sha256": "7b55a3322943840bd13998056f64b7b58456826dda6e66e5043cfb57114a311e",
+			"bytes": 65262,
+			"method": "Lanczos x0.7564 y0.7626 to 1487x1062 at (28, 46) on the 1542x1190 v2 canvas so the inner opening matches v2 (tools/restyle/build-board-frame-v3.py); WebP q92 alpha 100."
 		}
 	},
 	"icons": {
-		"method": "Designer's card-less symbols, Figma frame 11792:23628 'Symbols · transparent (no background)': each node's raw image fill (440x360 RGBA, same framing as the 220x180 tiles), unmodified.",
+		"method": "Figma 11856:23628 'Symbols v6 · new (transparent)', 2026-12-11 (user): each 220x180 node's 880x720 transparent raw image fill, designer-framed at one common scale, downscaled (Lanczos) to 440x360; WebP q90 alpha q95. Built by tools/restyle/build-icons-v6.py. Replaces the 11845:46078 set.",
 		"files": {
-			"icons/amber.png": {
-				"node": "11792:23631",
-				"sha256": "fbe0e8e5941fed2406098051a8fbc3ef9a76ada4b939d7b9776d6520dd71cf9f",
-				"bytes": 79738
+			"icons/amber.webp": {
+				"node": "11856:23629",
+				"figmaName": "tg_sym_amber",
+				"sha256": "ad852a92bfdcd9783b55f2b65f29a1e702d6936c34c0126e7e297318058a7f73",
+				"bytes": 15640,
+				"source": "tools/restyle/source/icons-v6/amber.png (raw image fill, sha256 0877d18236f99c92dbac683a4412af202a0d0b737fc3e94d15954b0e93e4fe3d)"
 			},
-			"icons/emerald.png": {
-				"node": "11792:23632",
-				"sha256": "46a2eaa4796de0884ccbc105dabe9820135ed50db5a12d707c348f24ad82aa3b",
-				"bytes": 69754
+			"icons/emerald.webp": {
+				"node": "11856:23630",
+				"figmaName": "tg_sym_emerald",
+				"sha256": "e27434c1858539fa6e0316128a9cee139f1d3a671f1d530df00fc86fc7b9c24c",
+				"bytes": 14316,
+				"source": "tools/restyle/source/icons-v6/emerald.png (raw image fill, sha256 188d5d9c65bda36671f75259b87b517da844919bc1e6d84daf24e1db65b0fff3)"
 			},
-			"icons/amethyst.png": {
-				"node": "11792:23633",
-				"sha256": "05de060aee6fd343f651d0629163818ed3b81168b282eb614cb9f2e2239010f5",
-				"bytes": 164769
+			"icons/amethyst.webp": {
+				"node": "11856:23631",
+				"figmaName": "tg_sym_amethyst",
+				"sha256": "75ccdc75fcc3caec60273ffc3b34847e14ab7a5f004feb4c40ee6464f45e06e9",
+				"bytes": 14534,
+				"source": "tools/restyle/source/icons-v6/amethyst.png (raw image fill, sha256 4084bcc29fc913371a4f9c8bf0c0f53d44e7391db41c4378ca15edf6c9597bf5)"
 			},
-			"icons/ruby.png": {
-				"node": "11792:23634",
-				"sha256": "e04c7215a61b69556f1912b6adfe3e8c82deaf0d28f95bb9ac5812dac1204a5c",
-				"bytes": 74329
+			"icons/ruby.webp": {
+				"node": "11856:23632",
+				"figmaName": "tg_sym_heart",
+				"sha256": "2586a8ab8b517dfd72b4bb2e6a8e40f95f4e9f25b6e8d6d2c5e072251ebc05ba",
+				"bytes": 17310,
+				"source": "tools/restyle/source/icons-v6/ruby.png (raw image fill, sha256 29b1680fb603272c6dca444f45ec4e17e8dfd0363b1c93ea098fb1ebf3a0a4ac)"
 			},
-			"icons/lapis.png": {
-				"node": "11792:23635",
-				"sha256": "11522cfbaea350f8370a8eef4518d113b851070c63e5d55a3a782c526262d0e9",
-				"bytes": 73811
+			"icons/lapis.webp": {
+				"node": "11856:23633",
+				"figmaName": "tg_sym_drop",
+				"sha256": "055f71cc40bc8f765a60209e508cb768917a7a83be4372fa06a16b4cf885208d",
+				"bytes": 17300,
+				"source": "tools/restyle/source/icons-v6/lapis.png (raw image fill, sha256 fe55b1e4a54134c1f0e3e0ee1d3f03fb92989a526bffc208d8c8e239732410f5)"
 			},
-			"icons/eye.png": {
-				"node": "11792:23638",
-				"sha256": "59a06cb229e8f86f8778b7e977ced6be141acc36cdadedb511a0f32ce555c54c",
-				"bytes": 144484
+			"icons/eye.webp": {
+				"node": "11856:23634",
+				"figmaName": "tg_sym_eye",
+				"sha256": "d177cc5b23061f3a23f9b38ecbda04518b046363b3c6a1947f2f252b90644594",
+				"bytes": 27756,
+				"source": "tools/restyle/source/icons-v6/eye.png (raw image fill, sha256 0ddd9362d5c8a059879d1818ace6c43bef88e7bded0a088f32ddea308773c0e0)"
 			},
-			"icons/ankh.png": {
-				"node": "11792:23639",
-				"sha256": "bc77dfef18682455ae5748b1a64a329dcf226894abe96325aea264c3319e59e0",
-				"bytes": 93655
+			"icons/ankh.webp": {
+				"node": "11856:23635",
+				"figmaName": "tg_sym_ankh",
+				"sha256": "16dfa4c4b8e39be7536a6f57a6208d5e5c0c49b5e2ca18ec9e61fd2ae045fa48",
+				"bytes": 22492,
+				"source": "tools/restyle/source/icons-v6/ankh.png (raw image fill, sha256 6060805b4a59c225340a09477c4712a6a4f9657a7f8d9cab1b642d0be352416f)"
 			},
-			"icons/sun.png": {
-				"node": "11792:23640",
-				"sha256": "ca28953ae57d91260330aa3794661087348ac8febf46f5fea83757ab073ed06f",
-				"bytes": 126196
+			"icons/sun.webp": {
+				"node": "11856:23636",
+				"figmaName": "tg_sym_sun",
+				"sha256": "516eab9d43d41656e669efea5642f0f2ab944cedbd0ab035084e2e611d737152",
+				"bytes": 21104,
+				"source": "tools/restyle/source/icons-v6/sun.png (raw image fill, sha256 3c2d270bef65ce0f83df1b97adfa89cefce3a1eea5ecf59d94384f9ff360bb7e)"
 			},
-			"icons/scarab.png": {
-				"node": "11792:23641",
-				"sha256": "dcd0ecae77642e4dc03ade6c5ee6b3ae635d28b1a2bed5cb98bbda1cf5cf0470",
-				"bytes": 151470
+			"icons/scarab.webp": {
+				"node": "11856:23637",
+				"figmaName": "tg_sym_scarab",
+				"sha256": "9785234688c1be8224b1c16721f1a0c4429093828b983601c0fb1d2b69bf793f",
+				"bytes": 32830,
+				"source": "tools/restyle/source/icons-v6/scarab.png (raw image fill, sha256 e49284534cf056a498b575aa402b60af85c2ca655965d48cf559a7f602843e73)"
 			},
-			"icons/fireorb.png": {
-				"node": "11792:23642",
-				"sha256": "9f76c6f8e693fa1db5b840d27b8093b3b7d656e485eef770630e45e90eb1dcb4",
-				"bytes": 125018
+			"icons/fireorb.webp": {
+				"node": "11856:23638",
+				"figmaName": "tg_sym_fireorb",
+				"sha256": "9cd617dbf3b69eeff23aa2fa723f069e6f9b8f78aad6ca077a9a7f386608a650",
+				"bytes": 24398,
+				"source": "tools/restyle/source/icons-v6/fireorb.png (raw image fill, sha256 8f2fd7a8c1cb6fe855b152a502e986a6fd545fc7bb15e5180dafc8928dd53748)"
 			},
-			"icons/key.png": {
-				"node": "11792:23645",
-				"sha256": "ce47d674197a99ac2d56bcc11dc9ca058b36de68270d5f90bddfa2486e7ec4c4",
-				"bytes": 95600
+			"icons/key.webp": {
+				"node": "11856:23639",
+				"figmaName": "tg_sym_bonus_key_scatter",
+				"sha256": "5612ad53ee8aafc770b1d3aaae7da7c2c77a18cf0d1a63467a1f462c6e02782a",
+				"bytes": 25148,
+				"source": "tools/restyle/source/icons-v6/key.png (raw image fill, sha256 c11acdf6ea10ce15aa421c3e726acaba76473354c1d0b5731cb281f40686f5bc)"
 			},
-			"icons/wild.png": {
-				"node": "11792:23646",
-				"sha256": "c43b1a7e7bd552067126a55d7ff84b005b7f0fdc7fcf0a564a3627a63f06aad6",
-				"bytes": 162861
+			"icons/wild.webp": {
+				"node": "11856:23640",
+				"figmaName": "tg_sym_wild",
+				"sha256": "7e1290982f304ba5ddc9b1730c242fd26ecdcdbe5d66fcae59cd528d3290c21e",
+				"bytes": 34786,
+				"source": "tools/restyle/source/icons-v6/wild.png (raw image fill, sha256 10b9dd66acac5a4ca13f3d9da8e1bbd3c71de5fefe5a08d876463f7732c3f13c)"
 			}
 		}
 	},
@@ -207,6 +230,25 @@
 				"sha256": "cbdf5bcdf694f4c1b3be1f655cc38dd8d7cf765220d08453c8c00aa0b555f826",
 				"bytes": 53685
 			}
+		}
+	},
+	"cardsNormalized": {
+		"date": "2026-12-08",
+		"script": "tools/restyle/normalize-card-rims.py",
+		"method": "All 12 cards/*.webp redrawn on one outline (rounded rect 1.5 px in, radius 22 px @2x, same dark-gold-dark rim); each card's own interior extended to the new edge. Before: three corner styles from the Figma tiles.",
+		"sha256": {
+			"amber.webp": "8b13c57ea8f8386c5f0cf5021428105081a79b6e38ba875a458c3f55fc2cb7de",
+			"amethyst.webp": "76949da6db31511cf5afa678c9d433d5956636918663e8ec9018d031cfece0ad",
+			"ankh.webp": "418af382915888762912aa63f0318818e2ae36738298be085f81d15c461644b7",
+			"emerald.webp": "7eee7d0778fdb28e28d7f785271b493b2d4727d1c241eea336f2ef579398123c",
+			"eye.webp": "fcc844e21f94cb8932396e0845bd7e3912850d54237fee2b83ffa9b94dca1e6a",
+			"fireorb.webp": "08e54d5339a67306fab6e8d9a8db1b6c0f5232648e0fea9028f90ce8b8547772",
+			"key.webp": "2693cfff4d82a8ffe1edd5d28917648d35a845693c2b5f0eb923d92467f20d82",
+			"lapis.webp": "efc58e42f6d7354b11b55b22f553a6b1703946d6849224fd2241f0608adadc29",
+			"ruby.webp": "9e8376d2745cd26f2db075bfb3f6a9d44234669073f38a144aede116668afb0e",
+			"scarab.webp": "a50eca5b7d2bedc7ef498de90c4b93ce00bc4a4747f43df052e769e02b52cab7",
+			"sun.webp": "5bea0632aba98f54b43b22fba5a6a295abd766d3082d5bc30e03f34808380997",
+			"wild.webp": "db6ff5d5051f5234c512162d133d9d99c96479ab60270ebad6ae61ae5390f80f"
 		}
 	}
 }

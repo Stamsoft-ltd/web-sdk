@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fitFigmaLayout, BOARD_WINDOW } from '../src/game/figmaLayout.ts';
+import { fitFigmaLayout, BOARD_WINDOW, BOARD_FRAME_BOX } from '../src/game/figmaLayout.ts';
 
 test('desktop adds caption clearance and keeps the authored width', () => {
 	const l = fitFigmaLayout(1200, 840);
@@ -44,12 +44,16 @@ test('portrait intro has independent clearance after shortening the game stage',
 	}
 });
 
-test('reel window is the restyle frame\'s navy bed (Figma 11696:20344, frame 777x574 at 209,9)', () => {
+test('board v2 (Figma 11869:52608): bed 689.26x475.33 at (257.70, 56.50), frame 771x595 at (217, -9)', () => {
 	const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
-	near(BOARD_WINDOW.left * 777, 252 - 209);
-	near(BOARD_WINDOW.top * 574, 56.5 - 9);
-	near((BOARD_WINDOW.left + BOARD_WINDOW.width) * 777, 252 + 695 - 209);
-	near((BOARD_WINDOW.top + BOARD_WINDOW.height) * 574, 56.5 + 475 - 9);
+	near(BOARD_WINDOW.left * 777, 257.702 - 209);
+	near(BOARD_WINDOW.top * 574, 56.499 - 9);
+	near((BOARD_WINDOW.left + BOARD_WINDOW.width) * 777, 257.702 + 689.26 - 209);
+	near((BOARD_WINDOW.top + BOARD_WINDOW.height) * 574, 56.499 + 475.334 - 9);
+	near(BOARD_FRAME_BOX.left * 777, 217 - 209);
+	near(BOARD_FRAME_BOX.top * 574, -9 - 9);
+	near(BOARD_FRAME_BOX.width * 777, 771);
+	near(BOARD_FRAME_BOX.height * 574, 595);
 });
 
 test('short desktop windows never switch to mobile landscape', () => {

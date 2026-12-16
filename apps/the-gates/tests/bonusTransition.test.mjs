@@ -76,7 +76,7 @@ test('exit never respawns a portal after summary removal while doors reopen to b
 		new URL('../src/components/GpuBonusArt.svelte', import.meta.url),
 		'utf8',
 	);
-	assert.match(component, /if \(!transition.portalVisible\)/);
+	assert.match(component, /if \(!transition.portalVisible \|\| layered\)/);
 	assert.match(component, /\['portal-vortex', 'portal-rim'\]/);
 });
 

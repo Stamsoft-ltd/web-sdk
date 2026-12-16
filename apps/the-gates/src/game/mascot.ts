@@ -26,14 +26,14 @@ export const MASCOT_CLIPS = {
 	base: {
 		webm: 'sefi-v3.webm',
 		still: 'sefi-v3-still.webp',
-		mp4: 'sefi-v3.mp4',
+		mp4: 'sefi-v3-stacked.mp4',
 		video: { width: 374, height: 422 },
 		box: { left: 983, top: 346, width: 187, height: 211 },
 	},
 	/**
-	 * Base-game win reaction: "Big Win" handoff (Sefi_Mascot_v3_Big_Win), cut to 2.6 s (user:
-	 * "a lot shorter"): crouch and settle at 2x, the 3.3 s coin fountain dropped by a 6-frame
-	 * cross-fade from frame 40 into the landing at 141. Handoff: a 7 s one-shot in a
+	 * Base-game win reaction: "Big Win" handoff (Sefi_Mascot_v3_Big_Win), the whole motion sped up
+	 * to 2.83 s instead of cut (user 2026-12-08: the cut's cross-fade looked squished): every 2nd
+	 * frame (0..208, then 209) encoded at 37.5 fps, so playback rate stays 1. Handoff: a 7 s one-shot in a
 	 * 480x560 @1x frame at (720, 96) that contains the idle frame at (240, 240), feet at
 	 * (1078, 555); frame 0 and frame 209 both equal idle frame 0. Encoded from @2x cropped to the
 	 * all-frame bounds (940x1074 at 20,46), drawn 0.5 units per @2x px: (730, 119) 470x537.
@@ -42,7 +42,7 @@ export const MASCOT_CLIPS = {
 	bigwin: {
 		webm: 'sefi-bigwin.webm',
 		still: 'sefi-bigwin-still.webp',
-		mp4: 'sefi-bigwin.mp4',
+		mp4: 'sefi-bigwin-stacked.mp4',
 		video: { width: 940, height: 1074 },
 		box: { left: 730, top: 119, width: 470, height: 537 },
 		once: true,
@@ -57,7 +57,7 @@ export const MASCOT_CLIPS = {
 	evil: {
 		webm: 'sefi-evil.webm',
 		still: 'sefi-evil-still.webp',
-		mp4: 'sefi-evil.mp4',
+		mp4: 'sefi-evil-stacked.mp4',
 		video: { width: 1920, height: 1072 },
 		box: { left: 0, top: 0, width: 1200, height: 670 },
 		once: true,
@@ -71,7 +71,7 @@ export const MASCOT_CLIPS = {
 	evilloop: {
 		webm: 'sefi-evilloop.webm',
 		still: 'sefi-evilloop-still.webp',
-		mp4: 'sefi-evilloop.mp4',
+		mp4: 'sefi-evilloop-stacked.mp4',
 		video: { width: 516, height: 470 },
 		box: { left: 942, top: 338, width: 258, height: 235 },
 		seamless: true,
@@ -84,7 +84,7 @@ export const MASCOT_CLIPS = {
 	god: {
 		webm: 'sefi-god.webm',
 		still: 'sefi-god-still.webp',
-		mp4: 'sefi-god.mp4',
+		mp4: 'sefi-god-stacked.mp4',
 		video: { width: 1920, height: 1072 },
 		box: { left: 0, top: 0, width: 1200, height: 670 },
 		once: true,
@@ -100,7 +100,7 @@ export const MASCOT_CLIPS = {
 	godloop: {
 		webm: 'sefi-godloop.webm',
 		still: 'sefi-godloop-still.webp',
-		mp4: 'sefi-godloop.mp4',
+		mp4: 'sefi-godloop-stacked.mp4',
 		video: { width: 512, height: 574 },
 		box: { left: 944, top: 316, width: 256, height: 287 },
 		seamless: true,
@@ -113,7 +113,7 @@ export const MASCOT_CLIPS = {
 	water: {
 		webm: 'sefi-water.webm',
 		still: 'sefi-water-still.webp',
-		mp4: 'sefi-water.mp4',
+		mp4: 'sefi-water-stacked.mp4',
 		video: { width: 1920, height: 1072 },
 		box: { left: 0, top: 0, width: 1200, height: 670 },
 		once: true,
@@ -128,7 +128,7 @@ export const MASCOT_CLIPS = {
 	waterloop: {
 		webm: 'sefi-waterloop.webm',
 		still: 'sefi-waterloop-still.webp',
-		mp4: 'sefi-waterloop.mp4',
+		mp4: 'sefi-waterloop-stacked.mp4',
 		video: { width: 488, height: 696 },
 		box: { left: 954, top: 223, width: 244, height: 348 },
 		seamless: true,
@@ -145,8 +145,53 @@ export const mascotSeamless = (clip: MascotClip) => 'seamless' in MASCOT_CLIPS[c
  * strip, so there is no bonus Sefi there.
  */
 export const MASCOT_PORTRAIT_BOX = { left: 252, top: 45, width: 108, height: 122 } as const;
+/**
+ * Desktop cat 20% bigger (user 2026-12-10). Every clip scales by the same factor about the idle
+ * feet (1078, 555), so idle → big win → bonus intro → loop still line up frame to frame. The feet
+ * land 10 units right (1088) so the bigger idle box (974..1198) stays clear of the board frame
+ * and inside the stage. MASCOT_CLIPS keep the handoffs' own 1:1 placements.
+ */
+export const MASCOT_SCALE = 1.2;
+/**
+ * On the bar (user 2026-12-11, after a floor placement: "can the cat be over the bottom bar" →
+ * "sit on top of the bar"): feet on the Press Play plate's top edge (y 580), at the bar's right
+ * end. x 1070 is as far left as she goes: the key she holds up reaches ~104 units left of her feet
+ * and must clear the board frame (right edge ~968). Draws over the bar (Mascot.svelte z-index).
+ */
+const FEET = { x: 1078, y: 555 },
+	FEET_DRAWN = { x: 1070, y: 584 };
+export function scaledMascotBox(box: { left: number; top: number; width: number; height: number }) {
+	return {
+		left: FEET_DRAWN.x + (box.left - FEET.x) * MASCOT_SCALE,
+		top: FEET_DRAWN.y + (box.top - FEET.y) * MASCOT_SCALE,
+		width: box.width * MASCOT_SCALE,
+		height: box.height * MASCOT_SCALE,
+	};
+}
+/**
+ * Portrait bonus (user 2026-12-10: "on portrait use the animations we have also in bonuses"): the
+ * tier's loop plays straight away (the intros are full-stage desktop clips) in the corner right of
+ * the logo, standing on the FREE SPINS / TOTAL WIN cards (y 106). One transform for every loop, so
+ * the cat is the same size in each: the loops' all-frame ink spans x 944-1200 y 226-566 in desktop
+ * units; scaled 0.44 with x 1200 at 358 and the feet (y 555) at 106, the cat clears the logo
+ * (ends ~x 248) and only the water loop's coin spout rises past the stage top.
+ */
+export const MASCOT_PORTRAIT_BONUS = { scale: 0.44, right: 358, feet: 106 } as const;
+export function portraitBonusBox(box: { left: number; top: number; width: number; height: number }) {
+	const { scale, right, feet } = MASCOT_PORTRAIT_BONUS;
+	return {
+		left: right + (box.left - 1200) * scale,
+		top: feet + (box.top - 555) * scale,
+		width: box.width * scale,
+		height: box.height * scale,
+	};
+}
+const PORTRAIT_LOOPS = new Set<MascotClip>(['evilloop', 'godloop', 'waterloop']);
 export function mascotBox(clip: MascotClip, layoutWidth: number) {
-	return layoutWidth === 360 && clip === 'base' ? MASCOT_PORTRAIT_BOX : MASCOT_CLIPS[clip].box;
+	if (layoutWidth === 360 && PORTRAIT_LOOPS.has(clip)) return portraitBonusBox(MASCOT_CLIPS[clip].box);
+	return layoutWidth === 360 && clip === 'base'
+		? MASCOT_PORTRAIT_BOX
+		: scaledMascotBox(MASCOT_CLIPS[clip].box);
 }
 export const MASCOT_FILES = [
 	...Object.values(MASCOT_CLIPS).flatMap((clip) => [clip.webm, clip.mp4, clip.still]),
@@ -154,10 +199,11 @@ export const MASCOT_FILES = [
 ];
 
 /**
- * Safari decodes alpha only from HEVC (hvc1); every other engine plays VP9 alpha WebM.
- * Chrome on macOS also claims hvc1 support but draws it on black, so `<source type>`
- * negotiation is not enough: pick by engine.
+ * Every engine but Safari plays the VP9-alpha WebM. Safari gets a stacked-alpha H.264 MP4
+ * (colour over alpha, drawn by stackedVideo.ts): its HEVC-alpha path drew Sefi washed out with a
+ * ragged glow (user 2026-12-10). Chrome on macOS claims hvc1/mp4 support too, so pick by engine.
  */
+export const mascotStacked = (src: string) => src.endsWith('-stacked.mp4');
 export function mascotSource(userAgent: string, clip: MascotClip = 'base') {
 	const safari =
 		/Safari/.test(userAgent) && !/Chrome|Chromium|CriOS|FxiOS|Edg|Firefox|Android/.test(userAgent);
@@ -195,7 +241,16 @@ export function mascotClip(state: {
 				: state.tier === 'hidden'
 					? 'god'
 					: 'water';
-	if (state.layoutWidth === 360 && !state.bonus) return 'base';
+	// Portrait: the idle Sefi beside the logo in base; in bonuses the tier's clip (the Game shows
+	// only its loop there, see portraitBonusBox).
+	if (state.layoutWidth === 360)
+		return !state.bonus
+			? 'base'
+			: state.tier === 'normal'
+				? 'evil'
+				: state.tier === 'hidden'
+					? 'god'
+					: 'water';
 	return null;
 }
 

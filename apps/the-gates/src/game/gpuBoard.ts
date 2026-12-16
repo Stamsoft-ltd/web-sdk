@@ -8,10 +8,15 @@ import { tumbleLabelAnchors } from './tumbleLabels';
 import { gameArrivalFrame } from './entryMotion';
 import type { Win } from './contract';
 import {
-	scatterCelebrationFrame,
+	KEY_LAND_MS,
+	keyHeartbeat,
+	keyLandFrame,
+	keyLandRate,
+	scatterKeyFrame,
 	isCelebratingScatter,
 	type ScatterCelebration,
 } from './scatterCelebration';
+import { wildSparkleFrame } from './wildSparkle';
 import { playGameSound, type SoundCue } from './audio';
 import { createReelAudioTracker } from './reelAudio';
 import { Container, Graphics, FillGradient, Sprite, Text } from 'pixi.js';
@@ -20,6 +25,7 @@ import { BOARD_FRAME, MOTION_ROOT, SYMBOL_TILE_SIZE } from './art';
 import { loadAssetImage } from './imageAssets';
 import { scatterOverFrame } from './scatterFit';
 import { boardGeometry } from './boardGeometry';
+import { BOARD_BED, BOARD_FRAME_BOX } from './figmaLayout';
 import { payingSymbolGlow } from './symbolGlow';
 import { loadRig } from './spine';
 import {
@@ -28,10 +34,14 @@ import {
 	landingProgress,
 	mysteryTeaseReel,
 	mysteryCardVisible,
+	teaseGlow,
+	teaseWindows,
 	type Wave,
 } from './motion';
 import { portalRemovalTracks, PORTAL_SECONDS } from './portalAnimation';
+import { BOARD_PORTAL_FILES, BOARD_PORTAL_ORDER, attachBoardPortal } from './boardPortal';
 import type { GpuEngine, GpuPose } from './gpuRenderer';
+import { visualRect } from './visualRect';
 export type BoardView = {
 	motionSpeed?: Speed;
 	scatterCelebration?: null | ScatterCelebration;
@@ -131,6 +141,10 @@ export function createGpuBoard(
 				console.error('Pixi board frame unavailable', error);
 			}
 		});
+	// Mystery tease glow (motion.ts teaseWindows): over the empty reel the Keys are waiting on.
+	const teaseFx = new Graphics();
+	teaseFx.zIndex = 10;
+	field.addChild(teaseFx);
 	const tiles: Tile[] = Array.from({ length: 30 }, () => {
 		const root = new Container(),
 			pad = new Graphics(),
@@ -175,13 +189,25 @@ export function createGpuBoard(
 	void clusterReady.catch((error) => {
 		if (!dead) failed(error);
 	});
+	// Removal portal layers (boardPortal.ts), shared by every cell.
+	const portalReady = Promise.all(
+		BOARD_PORTAL_ORDER.map((name) => loadAssetImage(BOARD_PORTAL_FILES[name])),
+	).then(
+		(images) =>
+			Object.fromEntries(
+				BOARD_PORTAL_ORDER.map((name, i) => [name, engine.texture(images[i])]),
+			) as Parameters<typeof attachBoardPortal>[1],
+	);
+	void portalReady.catch((error) => {
+		if (!dead) failed(error);
+	});
 	let baseY = 0,
 		baseX = 0;
 	const geometry = () => {
 		if (!state || dead) return;
 		dirty = true;
 		const origin = engine.origin,
-			bounds = host.getBoundingClientRect();
+			bounds = visualRect(host);
 		const width = Math.max(1, host.clientWidth),
 			height = Math.max(1, host.clientHeight);
 		baseY = bounds.top - origin.top;
@@ -195,17 +221,19 @@ export function createGpuBoard(
 				.roundRect(1.5, 1.5, width - 3, height - 3, 17.5)
 				.fill(mobileGold)
 				.stroke({ width: 3, color: 0x021d42 });
-		const bedRadius = state.mobile ? 10.5 : (12 * width) / 777;
+		const bedRadius = state.mobile ? 10.5 : (BOARD_BED.radius * width) / 777;
+		// Desktop bed: Figma 11869:52627 (#0d223f, 3.844 black rim, centred on the edge).
+		const rim = state.mobile ? border : (BOARD_BED.rim * width) / 777;
 		background
 			.roundRect(
-				opening.x + border / 2,
-				opening.y + border / 2,
-				opening.width - border,
-				opening.height - border,
+				opening.x + rim / 2,
+				opening.y + rim / 2,
+				opening.width - rim,
+				opening.height - rim,
 				bedRadius,
 			)
-			.fill(0x0e2444);
-		if (border) background.stroke({ width: border, color: 0x071b2d });
+			.fill(state.mobile ? 0x0e2444 : BOARD_BED.fill);
+		if (rim) background.stroke({ width: rim, color: state.mobile ? 0x071b2d : 0x000000 });
 		// Figma "reel inner shadow": inset 0 0 28px 6px rgba(0,0,0,.7), as stacked soft rims.
 		const shade = (28 * width) / 777;
 		for (let i = 0; i < 7; i++) {
@@ -231,10 +259,10 @@ export function createGpuBoard(
 			)
 			.fill(0xffffff);
 		frame.visible = !state.mobile && frameReady;
-		frame.position.set(0, 0);
+		frame.position.set(width * BOARD_FRAME_BOX.left, height * BOARD_FRAME_BOX.top);
 		if (frameReady) {
-			frame.width = width;
-			frame.height = height;
+			frame.width = width * BOARD_FRAME_BOX.width;
+			frame.height = height * BOARD_FRAME_BOX.height;
 		}
 		cells.forEach((cell, index) => {
 			Object.assign(tiles[index], cell);
@@ -256,7 +284,11 @@ export function createGpuBoard(
 		}
 	}
 	const landedReels = createReelAudioTracker();
-	let keySoundWave = '';
+	// Key landings (scatterCelebration.ts keyLandFrame): when each Key of the current drop lands,
+	// and its place in the spin's Key count (1st, 2nd, 3rd...), fixed once per drop wave.
+	let keyWave = '',
+		keyFxUntil = 0;
+	const keyLands = new Map<string, { at: number; order: number; chimed: boolean }>();
 	const remove = engine.register({
 		root,
 		underlay: true,
@@ -282,22 +314,52 @@ export function createGpuBoard(
 					state.reduced,
 				)) {
 					playGameSound(`reel-${reel + 1}` as SoundCue, { group: 'reel', speed: state.wave.speed });
-					const waveId = `${state.roundId}:${state.revealId}:${state.startedAt}`;
-					if (
-						keySoundWave !== waveId &&
-						state.board[reel]?.some(
-							(cell, row) => cell?.name === 'KEY' && !!state!.offsets[reel]?.[row],
-						)
-					) {
-						keySoundWave = waveId;
-						playGameSound('key', { gain: 0.45 });
-					}
 				}
 			}
+			if (state.phase === 'dropping') {
+				const waveId = `${state.roundId}:${state.revealId}:${state.startedAt}`;
+				if (keyWave !== waveId) {
+					keyWave = waveId;
+					keyLands.clear();
+					// Keys already resting on the board count first; the falling ones by contact time.
+					let resting = 0;
+					const falling: { cell: string; at: number }[] = [];
+					state.board.forEach((column, reel) =>
+						column.forEach((cell, row) => {
+							if (cell?.name !== 'KEY') return;
+							const offset = state!.offsets[reel]?.[row] ?? 0;
+							if (!offset) return void resting++;
+							const c = cellMotion(state!.wave, reel, row, offset);
+							falling.push({ cell: `${reel}:${row}`, at: state!.startedAt + c.delay + c.duration });
+						}),
+					);
+					falling.sort((a, b) => a.at - b.at);
+					falling.forEach((k, i) =>
+						keyLands.set(k.cell, { at: k.at, order: resting + i + 1, chimed: false }),
+					);
+					keyFxUntil = falling.length ? falling[falling.length - 1].at + KEY_LAND_MS : 0;
+				}
+			}
+			// Suspense: 2+ landed Keys beat together mid-round until a bonus triggers or it settles.
+			const keysOnBoard =
+				['dropping', 'removing', 'winning'].includes(state.phase) && !state.scatterCelebration
+					? state.board
+							.flatMap((column, reel) =>
+								column.map((cell, row) =>
+									cell?.name === 'KEY' && (keyLands.get(`${reel}:${row}`)?.at ?? 0) <= now ? 1 : 0,
+								),
+							)
+							.reduce<number>((a, b) => a + b, 0)
+					: 0;
+			const heartbeat = state.paused ? 0 : keyHeartbeat(now, keysOnBoard, state.reduced);
 			if (
 				!dirty &&
 				arrival.done &&
 				!state.scatterCelebration &&
+				// A landing Key finishes its moment even after the drop settles.
+				now >= keyFxUntil &&
+				// A sticky Wild keeps its stars drifting (wildSparkle.ts).
+				!(state.sticky.length && !state.reduced && !state.paused) &&
 				(state.paused ||
 					state.reduced ||
 					!['spinning', 'dropping', 'removing', 'winning', 'gate'].includes(state.phase))
@@ -344,6 +406,37 @@ export function createGpuBoard(
 					state.paused || state.reduced || state.phase === 'gate',
 				);
 			let moving = !arrival.done || !impact.done;
+			teaseFx.clear();
+			if (state.phase === 'dropping' && !state.reduced && !state.paused)
+				for (const window of teaseWindows(state.wave, state.offsets)) {
+					const elapsed = now - state.startedAt,
+						glow = teaseGlow(elapsed, window);
+					if (glow <= 0) continue;
+					moving = true;
+					const top = tiles[window.reel * 5],
+						bottom = tiles[window.reel * 5 + 4],
+						x = top.x + 2,
+						y = top.y + 2,
+						w = top.width - 4,
+						h = bottom.y + bottom.height - top.y - 4;
+					for (let i = 3; i >= 1; i--)
+						teaseFx
+							.roundRect(x - i * 5, y - i * 5, w + i * 10, h + i * 10, 12 + i * 5)
+							.stroke({ color: 0xffc94a, width: 6, alpha: Math.min(1, glow) * 0.12 * (4 - i) });
+					teaseFx.roundRect(x, y, w, h, 10).fill({ color: 0xffd76a, alpha: Math.min(1, glow) * 0.14 });
+					teaseFx
+						.roundRect(x, y, w, h, 10)
+						.stroke({ color: 0xfff1b8, width: 3, alpha: Math.min(1, glow) * 0.9 });
+					// Motes rising up the reel.
+					for (let i = 0; i < 10; i++) {
+						const p = ((elapsed - window.from) / 1400 + i / 10) % 1,
+							mx = x + w * (0.15 + 0.7 * (((i * 37) % 10) / 10)) + Math.sin(p * 6 + i) * w * 0.05,
+							my = y + h * (1 - p);
+						teaseFx
+							.circle(mx, my, Math.max(1, w * 0.025 * (1 - p * 0.5)))
+							.fill({ color: 0xfff4c2, alpha: Math.min(1, glow) * Math.sin(p * Math.PI) * 0.85 });
+					}
+				}
 			for (let index = 0; index < tiles.length; index++) {
 				const tile = tiles[index],
 					reel = Math.floor(index / 5),
@@ -402,7 +495,7 @@ export function createGpuBoard(
 				const celebration = state.scatterCelebration;
 				const celebrating = isCelebratingScatter(celebration, key, tile.name);
 				if (celebrating && celebration) {
-					const f = scatterCelebrationFrame(
+					const f = scatterKeyFrame(
 						now - celebration.startedAt,
 						celebration.duration,
 						state.reduced,
@@ -431,6 +524,88 @@ export function createGpuBoard(
 								.stroke({ color: 0xfff1a6, width: 2, alpha: 1 - f.progress * 0.65 });
 						}
 					moving ||= !state.reduced;
+				}
+				const land = tile.name === 'KEY' ? keyLands.get(key) : undefined,
+					landing =
+						land && now >= land.at && !celebrating
+							? keyLandFrame(now - land.at, land.order, state.reduced)
+							: undefined;
+				if (land && !land.chimed && now >= land.at && !state.paused) {
+					land.chimed = true;
+					playGameSound('key', { gain: 0.45, rate: keyLandRate(land.order) });
+				}
+				if (land && now >= land.at && now - land.at < KEY_LAND_MS) {
+					// Burst behind the Key: rays, shockwave, flash, sparks (even on the trigger spin).
+					const f = keyLandFrame(now - land.at, land.order, state.reduced),
+						cx = tile.root.x + tile.width / 2,
+						cy = tile.root.y + tile.height / 2,
+						u = Math.min(tile.width, tile.height);
+					for (let i = 0; i < f.rays.count; i++) {
+						const a = f.rays.rotation + (i * Math.PI * 2) / f.rays.count,
+							l = f.rays.length * u;
+						tile.fx
+							.poly([
+								cx, cy,
+								cx + Math.cos(a - 0.1) * l, cy + Math.sin(a - 0.1) * l,
+								cx + Math.cos(a + 0.1) * l, cy + Math.sin(a + 0.1) * l,
+							])
+							.fill({ color: 0xffd65a, alpha: f.rays.alpha * 0.45 });
+					}
+					if (f.ring.alpha > 0.01)
+						tile.fx
+							.circle(cx, cy, f.ring.radius * u)
+							.stroke({ color: 0xffe9a0, width: f.ring.width * u, alpha: f.ring.alpha });
+					if (f.flash > 0.01)
+						tile.fx
+							.roundRect(tile.root.x + 2, tile.root.y + 2, tile.width - 4, tile.height - 4, 10)
+							.fill({ color: 0xfff3c4, alpha: f.flash * 0.5 });
+					for (const spark of f.sparks) {
+						const x = cx + spark.x * u,
+							y = cy + spark.y * u,
+							r = spark.size * u;
+						tile.fx
+							.poly([x, y - r, x + r * 0.25, y - r * 0.25, x + r, y, x + r * 0.25, y + r * 0.25,
+								x, y + r, x - r * 0.25, y + r * 0.25, x - r, y, x - r * 0.25, y - r * 0.25])
+							.fill({ color: 0xfff6c8, alpha: spark.alpha });
+					}
+					moving = true;
+				}
+				if (heartbeat && tile.name === 'KEY' && !celebrating && (!land || now >= land.at)) {
+					const cx = tile.root.x + tile.width / 2,
+						cy = tile.root.y + tile.height / 2,
+						r = Math.min(tile.width, tile.height) * 0.42;
+					for (let i = 3; i >= 1; i--)
+						tile.fx
+							.circle(cx, cy, r * (1 + i * 0.18 * heartbeat))
+							.fill({ color: 0xffd94b, alpha: heartbeat * 0.06 * i });
+					tile.fx
+						.roundRect(tile.root.x + 2, tile.root.y + 2, tile.width - 4, tile.height - 4, 8)
+						.stroke({ color: 0xffed96, width: 3, alpha: 0.35 + 0.5 * heartbeat });
+					moving = true;
+				}
+				if (state.sticky.includes(key) && tile.name === 'WILD' && !state.reduced && !state.paused) {
+					const w = wildSparkleFrame(now, key),
+						cx = tile.root.x + tile.width / 2,
+						cy = tile.root.y + tile.height / 2;
+					tile.fx
+						.roundRect(tile.root.x + 2, tile.root.y + 2, tile.width - 4, tile.height - 4, 8)
+						.stroke({ color: 0xffe08a, width: 2.5, alpha: w.edge * 0.7 });
+					for (const star of w.stars) {
+						const x = cx + star.x * tile.width,
+							y = cy + star.y * tile.height,
+							r = star.size * Math.min(tile.width, tile.height),
+							c = Math.cos(star.rotation),
+							sn = Math.sin(star.rotation),
+							p = (dx: number, dy: number) => [x + dx * c - dy * sn, y + dx * sn + dy * c];
+						tile.fx
+							.poly([
+								...p(0, -r), ...p(r * 0.22, -r * 0.22), ...p(r, 0), ...p(r * 0.22, r * 0.22),
+								...p(0, r), ...p(-r * 0.22, r * 0.22), ...p(-r, 0), ...p(-r * 0.22, -r * 0.22),
+							])
+							.fill({ color: 0xfff9ce, alpha: star.alpha });
+						tile.fx.circle(x, y, r * 0.45).fill({ color: 0xfff4b0, alpha: star.alpha * 0.25 });
+					}
+					moving = true;
 				}
 				const pose = tile.pose;
 				if (!pose) continue;
@@ -470,6 +645,12 @@ export function createGpuBoard(
 					}
 					moving ||= !tile.cluster || payingAge < clusterGestureMs(tile.name!);
 				} else pose.actor.sample('setup', 0);
+				// The v6 portal art (boardPortal.ts) and cluster bodies are Spine slot objects, which
+				// spine-pixi only re-syncs inside view.update() — i.e. in begin(), BEFORE the sample and
+				// the close above. Without this the portal art stayed full size and opaque through the
+				// whole close, then vanished in one frame when the phase ended (user 2026-12-11: "snaps").
+				// (Runtime-public, typed private in spine-pixi-v8's Spine.d.ts.)
+				(pose.view as unknown as { updateSlotObjects(): void }).updateSlotObjects();
 				const overFrame =
 						(tile.name === 'KEY' || tile.name === 'WILD') &&
 						scatterOverFrame(state.phase, travel, state.reduced, elapsed, contact),
@@ -482,14 +663,25 @@ export function createGpuBoard(
 				pose.view.visible = tile.root.visible;
 				pose.view.scale.set(scale, -scale);
 				if (celebrating && celebration) {
-					const f = scatterCelebrationFrame(
+					const f = scatterKeyFrame(
 						now - celebration.startedAt,
 						celebration.duration,
 						state.reduced,
 					);
-					pose.view.scale.set(scale * f.scale, -scale * f.scale);
+					// Never exactly edge-on: a zero-width pose would drop out for a frame.
+					const flip = Math.max(0.04, f.flip);
+					pose.view.scale.set(scale * f.scale * flip, -scale * f.scale);
 					pose.view.rotation = f.rotation;
-				} else pose.view.rotation = 0;
+				} else if (landing?.active) {
+					pose.view.scale.set(scale * landing.scale * landing.flip, -scale * landing.scale);
+					pose.view.rotation = 0;
+				} else {
+					if (heartbeat && tile.name === 'KEY') {
+						const s = 1 + 0.05 * heartbeat;
+						pose.view.scale.set(scale * s, -scale * s);
+					}
+					pose.view.rotation = 0;
+				}
 				if (tile.cluster) {
 					const selected =
 						state.winning.includes(key) && ['winning', 'gate', 'removing'].includes(state.phase);
@@ -535,7 +727,7 @@ export function createGpuBoard(
 					if (tile.cluster) tile.pose?.view.removeSlotObject('body');
 					tile.cluster?.destroy();
 					tile.cluster = undefined;
-					tile.pose?.view.destroy();
+					tile.pose?.view.destroy({ children: true });
 					tile.pose = undefined;
 					ready(false);
 					if (name)
@@ -546,10 +738,12 @@ export function createGpuBoard(
 								name === 'WILD' ? undefined : MOTION_ROOT,
 							),
 							clusterReady,
+							portalReady,
 						])
-							.then(([data, art]) => {
+							.then(([data, art, portal]) => {
 								if (dead || tile.request !== request || tile.revision !== revision) return;
 								tile.pose = engine.pose(data);
+								attachBoardPortal(tile.pose, portal);
 								tile.cluster = art?.create(name);
 								if (tile.cluster) {
 									tile.pose.view.addSlotObject('body', tile.cluster.view);

@@ -73,7 +73,7 @@
 			winning: runtime.game.wins.flatMap((w) => w.positions.map(posKey)),
 			removed: runtime.removed.map(posKey),
 			phase: runtime.phase,
-			wave: { ...runtime.wave },
+			wave: $state.snapshot(runtime.wave),
 			startedAt: runtime.waveStartedAt,
 			roundId: runtime.roundId,
 			revealId: runtime.game.revealId,

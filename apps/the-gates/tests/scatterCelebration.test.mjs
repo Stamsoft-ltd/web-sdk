@@ -5,6 +5,8 @@ import {
 	refreshScatterCelebration,
 	isCelebratingScatter,
 	scatterCelebrationFrame,
+	scatterKeyFrame,
+	SCATTER_SPIN_SHARE,
 	SCATTER_CELEBRATION_MS,
 } from '../src/game/scatterCelebration.ts';
 import { readFileSync } from 'node:fs';
@@ -99,4 +101,27 @@ test('refresh happens before cascade motion; glow and outline follow the same mo
 	assert.match(glow, /cy = tile.root.y \+ tile.height \/ 2/);
 	assert.match(glow, /roundRect\(tile.root.x \+ 2, tile.root.y \+ 2/);
 	assert.doesNotMatch(glow, /tile\.x|tile\.y/);
+});
+
+test('the Key turns once (one full flip) before the loop, which then starts at its first frame', () => {
+	const d = 900,
+		spin = d * SCATTER_SPIN_SHARE;
+	assert.equal(scatterKeyFrame(0, d).flip, 1);
+	// Front-on at the half turn too (never mirrored); one full turn = edge-on exactly twice.
+	assert.ok(Math.abs(scatterKeyFrame(spin / 2, d).flip - 1) < 1e-9);
+	let edgeOn = 0;
+	for (let age = 0; age < spin; age += 2) {
+		const f = scatterKeyFrame(age, d).flip;
+		assert.ok(f >= 0);
+		if (f < 0.1 && scatterKeyFrame(age - 2, d).flip >= 0.1) edgeOn++;
+	}
+	assert.equal(edgeOn, 2);
+	for (let age = 0; age < spin; age += 15) assert.ok(scatterKeyFrame(age, d).scale <= 1.16 + 1e-9);
+	const after = scatterKeyFrame(spin + 123, d),
+		loop = scatterCelebrationFrame(123, d);
+	assert.equal(after.flip, 1);
+	assert.equal(after.scale, loop.scale);
+	assert.equal(after.rotation, loop.rotation);
+	// Reduced motion: no turn at all.
+	assert.equal(scatterKeyFrame(10, 140, true).flip, 1);
 });

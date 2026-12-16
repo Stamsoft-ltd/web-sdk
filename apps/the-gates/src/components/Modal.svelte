@@ -47,7 +47,7 @@
 	in:backdropIn
 	out:backdropOut
 >
-	{#if !locked}<button
+	{#if !locked && !rules}<button
 			class="modal-screen-close icon-button"
 			aria-label={t('CLOSE')}
 			onclick={close}><Icon name="close" /></button
@@ -79,6 +79,10 @@
 				<img src={`${UI_ART_ROOT}modal-close.png`} alt="" />
 			</div>
 			<div class="modal-head"><h2>{title}</h2></div>
+			<!-- The rules book's close sits inside its sheet, top right (Figma 11932:160834). -->
+			{#if !locked && rules}<button class="rules-close" aria-label={t('CLOSE')} onclick={close}
+					><Icon name="close" /></button
+				>{/if}
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div
 				class="modal-body"

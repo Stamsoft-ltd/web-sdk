@@ -49,10 +49,13 @@ export function statPanelLayout(width: number, boardBottom: number, bonus: boole
 	return {
 		portrait,
 		compact,
-		tumbles: box(13, 130, 196, 125),
-		multiplier: box(13, 266, 196, 125),
-		// Raised in bonus so the bonus Sefi has room to stand (and flip) under TOTAL WIN.
-		freeSpins: box(1000, 118, 175, 115),
-		totalWin: box(1000, 240, 175, 115),
+		// Board v2 (Figma 11869:52608): the two frame_1 210x130 instances, stacked edge to edge
+		// (the design has MULTIPLIER 1 unit right; kept in one column under the logo).
+		tumbles: box(13, 154, 197, 120),
+		multiplier: box(13, 274, 197, 120),
+		// Raised in bonus so the bonus Sefi has room to stand (and flip) under TOTAL WIN; up 58 more
+		// for the 20% bigger cat (user 2026-12-10), whose ears now reach y ~308.
+		freeSpins: box(1000, 60, 175, 115),
+		totalWin: box(1000, 182, 175, 115),
 	};
 }

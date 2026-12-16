@@ -10,7 +10,7 @@ import {
 import { Container, FillGradient, Graphics, Sprite, Text, Texture, Rectangle } from 'pixi.js';
 import type { GpuEngine } from './gpuRenderer';
 import { loadAssetImage } from './imageAssets';
-import { UI_ART_ROOT, BASE_BACKGROUND, PORTRAIT_ART_ROOT } from './art';
+import { UI_ART_ROOT, BASE_BACKGROUND, PORTRAIT_BASE_BACKGROUND } from './art';
 import {
 	fitWelcome,
 	WELCOME_CARDS,
@@ -31,6 +31,7 @@ import {
 } from './splashIdle';
 
 import { fitSceneImage, type SceneBox } from './sceneLayout';
+import { visualRect } from './visualRect';
 
 function fitSprite(sprite: Sprite, box: SceneBox, cover = false) {
 	const target = fitSceneImage(sprite.texture.width, sprite.texture.height, box, cover);
@@ -115,8 +116,8 @@ export function createMainScene(
 	let mainLogoBox: SceneBox = { x: 0, y: 0, width: 1, height: 1 };
 	const layout = () => {
 		const origin = engine.origin,
-			bounds = host.getBoundingClientRect(),
-			brand = logoHost.getBoundingClientRect();
+			bounds = visualRect(host),
+			brand = visualRect(logoHost);
 		const bg = backdrop.children[0] as Sprite | undefined;
 		if (bg)
 			fitSprite(
@@ -129,7 +130,7 @@ export function createMainScene(
 				},
 				true,
 			);
-		const studioBox = studioHost.getBoundingClientRect();
+		const studioBox = visualRect(studioHost);
 		const wordmark = studio.children[0] as Sprite | undefined;
 		const mark = studio.children[1] as Sprite | undefined;
 		if (wordmark && mark) {
@@ -259,8 +260,8 @@ export function createWelcomeScene(
 	continueText.style.wordWrap = false;
 	root.addChild(background, content);
 	content.addChild(cards, logoLayer, pagination, cta, demoText);
-	// Splash v2 (Figma 11803:23629): each gate is a group in its own local space (origin at the
-	// gate's top-left), so landscape places it 1:1 and portrait scales the same group to a column.
+	// Splash v3 (Figma 11932:147953): each card is a group in its own local space (origin at the
+	// card's top-left), so landscape places it 1:1 and portrait scales the same group to a column.
 	const cardNodes = SPLASH_GATES.map((spec) => {
 		const group = new Container(),
 			title = text('', SPLASH_TITLE.size, 0xffffff),
@@ -272,7 +273,7 @@ export function createWelcomeScene(
 					fontWeight: '700',
 					fill: 0xf5eddb,
 					align: 'center',
-					lineHeight: SPLASH_COPY.size * 1.18,
+					lineHeight: SPLASH_COPY.size * 1.3,
 					wordWrap: true,
 					wordWrapWidth: SPLASH_COPY.width,
 					dropShadow: SHADOW,
@@ -283,10 +284,10 @@ export function createWelcomeScene(
 		title.style.wordWrap = false;
 		title.anchor.set(0.5, 0);
 		copy.anchor.set(0.5, 0);
-		title.position.set(spec.textX - spec.box.x, SPLASH_TITLE.y - spec.box.y);
-		copy.position.set(spec.textX - spec.box.x, SPLASH_COPY.y - spec.box.y);
-		const figure = 'figure' in spec ? text(spec.figure.text, 42, 0xfffaeb) : undefined;
-		if (figure && 'figure' in spec) {
+		title.position.set(spec.textX - spec.box.x, spec.titleY - spec.box.y);
+		copy.position.set(spec.textX - spec.box.x, spec.copyY - spec.box.y);
+		const figure = spec.figure ? text(spec.figure.text, 42, 0xfffaeb) : undefined;
+		if (figure && spec.figure) {
 			figure.style.stroke = { color: 0, width: 0 };
 			figure.style.dropShadow = SHADOW;
 			figure.anchor.set(0.5, 0);
@@ -299,8 +300,9 @@ export function createWelcomeScene(
 			title,
 			copy,
 			figure,
-			illus: undefined as Sprite | undefined,
-			illusY: spec.illus.y - spec.box.y,
+			// The art that hops when the last card lands: the illustration, else the figure.
+			hopper: undefined as Container | undefined,
+			hopperY: 0,
 			baseX: 0,
 			baseY: 0,
 		};
@@ -357,9 +359,9 @@ export function createWelcomeScene(
 			portrait ? 558 : SPLASH_PLATE.y + SPLASH_PLATE.height / 2,
 		);
 		labelFit(continueText, translate('PRESS TO CONTINUE').toUpperCase(), SPLASH_PLATE.size, SPLASH_PLATE.width - 40);
-		// Glyph ink centred in the plate's rim (measured: the box centre leaves the caps 4 low,
-		// the Figma text box top 595 left them visibly high; user, 2026-12-07).
-		continueText.position.set(0, -4);
+		// Glyph ink centred in the plate's blue fill (re-measured in game 2026-12-09 after the
+		// padding-0 gold text fix: -4 left the caps 5 px high, "this is not centered").
+		continueText.position.set(0, 1);
 		captionScale = continueText.scale.x;
 		demoText.visible = demo;
 		demoText.text = translate('DEMO');
@@ -417,7 +419,7 @@ export function createWelcomeScene(
 						: -intro.cards[i] * distance;
 				card.group.position.set(card.baseX, card.baseY + offset);
 				card.group.alpha = reduced ? (leaving ? exit.background : intro.alpha) : 1;
-				if (card.illus) card.illus.y = card.illusY - hop;
+				if (card.hopper) card.hopper.y = card.hopperY - hop;
 			}
 			pagination.alpha =
 				cta.alpha =
@@ -440,7 +442,7 @@ export function createWelcomeScene(
 			let from = { ...logoBox, y: logoBox.y - (reduced ? 0 : intro.logo * distance) };
 
 			if (leaving && state.logoTarget) {
-				const rect = state.logoTarget.getBoundingClientRect(),
+				const rect = visualRect(state.logoTarget),
 					origin = engine.origin;
 				const target = fitSceneImage(LOGO_ART.width, LOGO_ART.height, {
 					x: (rect.left - origin.left - content.x) / content.scale.x,
@@ -458,17 +460,20 @@ export function createWelcomeScene(
 	});
 	const art = (name: string) => image(engine, `${SPLASH_ROOT}${name}.webp`); // SPLASH_FILES
 	const install = async () => {
-		const [bg, badge, plate, gates, illus] = await Promise.all([
+		const [bg, badge, plate, frames, panels, illus] = await Promise.all([
 			art('bg'),
 			createLogoArt(engine),
 			art('continue-plate'),
-			Promise.all(SPLASH_GATES.map((g) => art(g.gate))),
-			Promise.all(SPLASH_GATES.map((g) => art(g.illus.src))),
+			Promise.all(SPLASH_GATES.map((g) => art(g.frame))),
+			Promise.all(SPLASH_GATES.map((g) => (g.panel ? art(g.panel.src) : Promise.resolve(undefined)))),
+			Promise.all(SPLASH_GATES.map((g) => (g.illus ? art(g.illus.src) : Promise.resolve(undefined)))),
 			// Canvas text keeps whatever face is ready when first drawn: load the copy face first.
 			document.fonts.load(`700 ${SPLASH_COPY.size}px GatesBar`).catch(() => []),
+			// The gate multiplier face is only ever drawn on canvas: have it ready before the first gate.
+			document.fonts.load('64px GatesMultiplier').catch(() => []),
 		]);
 		if (dead) {
-			for (const node of [bg, plate, ...gates, ...illus]) node.destroy();
+			for (const node of [bg, plate, ...frames, ...panels, ...illus]) node?.destroy();
 			badge.destroy({ children: true });
 			return;
 		}
@@ -481,15 +486,22 @@ export function createWelcomeScene(
 		plate.width = SPLASH_PLATE.width;
 		plate.height = SPLASH_PLATE.height;
 		cta.addChild(plate, continueText);
+		const place = (node: Sprite, spec: { x: number; y: number; width: number; height: number }, box: { x: number; y: number }) => {
+			node.position.set(spec.x - box.x, spec.y - box.y);
+			node.width = spec.width;
+			node.height = spec.height;
+		};
 		cardNodes.forEach((card, i) => {
-			const { box, illus: spec } = card.spec;
-			gates[i].width = box.width;
-			gates[i].height = box.height;
-			illus[i].position.set(spec.x - box.x, spec.y - box.y);
-			illus[i].width = spec.width;
-			illus[i].height = spec.height;
-			card.illus = illus[i];
-			card.group.addChild(gates[i], illus[i], ...(card.figure ? [card.figure] : []), card.title, card.copy);
+			const { box, panel, illus: illusSpec } = card.spec;
+			frames[i].width = box.width;
+			frames[i].height = box.height;
+			const backing = panels[i];
+			if (backing && panel) place(backing, panel, box);
+			const picture = illus[i];
+			if (picture && illusSpec) place(picture, illusSpec, box);
+			card.hopper = picture ?? card.figure;
+			card.hopperY = card.hopper?.y ?? 0;
+			card.group.addChild(frames[i], ...(backing ? [backing] : []), ...(picture ? [picture] : []), ...(card.figure ? [card.figure] : []), card.title, card.copy);
 		});
 		introInstalled = true;
 		engine.layout();
@@ -582,7 +594,7 @@ export function createLoadingScene(
 	});
 	void Promise.all([
 		image(engine, BASE_BACKGROUND),
-		image(engine, `${PORTRAIT_ART_ROOT}base-background.png`),
+		image(engine, PORTRAIT_BASE_BACKGROUND),
 		...Array.from({ length: 10 }, (_, i) =>
 			image(engine, `./assets/the-gates/loading/frame-0${i}.webp`),
 		),

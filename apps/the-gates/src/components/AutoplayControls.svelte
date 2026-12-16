@@ -71,7 +71,7 @@
 				disabled={countIndex <= 0}
 				onclick={() => stepCount(-1)}
 			>
-				<img draggable="false" src="./assets/the-gates/controls/bet-minus.svg" alt="" />
+				<img class="chevron-down" draggable="false" src="./assets/the-gates/buy/bet-chevron.svg" alt="" />
 			</button>
 			<output aria-live="polite" aria-atomic="true">{count}</output>
 			<button
@@ -81,7 +81,7 @@
 				disabled={countIndex >= AUTOPLAY_COUNTS.length - 1}
 				onclick={() => stepCount(1)}
 			>
-				<img draggable="false" src="./assets/the-gates/controls/bet-plus.svg" alt="" />
+				<img draggable="false" src="./assets/the-gates/buy/bet-chevron.svg" alt="" />
 			</button>
 		</div>
 	</div>

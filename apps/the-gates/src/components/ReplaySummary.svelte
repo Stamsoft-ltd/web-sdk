@@ -54,6 +54,7 @@
 		class:compact={fit.compact}
 		style={`width:${fit.width}px;height:${fit.height}px;zoom:${fit.scale}`}
 	>
+		<div class="dialog-frame" aria-hidden="true"></div>
 		<header>
 			<span class="replay-brand">{t('THE GATES')}</span>
 			<h2>{t('BET REPLAY')}</h2>
@@ -114,16 +115,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		padding: 22px 28px 18px;
-		border: 6px solid transparent;
-		border-radius: 28px;
-		background:
-			linear-gradient(145deg, #123b70, #061e40) padding-box,
-			linear-gradient(#fff18a, #ffd000 40%, #f48600) border-box;
-		box-shadow:
-			0 0 0 5px #021d42,
-			inset 0 0 0 2px #2373d2,
-			0 12px 36px #0008;
+		/* Dialog frame v2 (Figma 11865:23631): the shared rim + fill from figma.css. */
+		position: relative;
+		isolation: isolate;
+		padding: 30px 34px 26px;
+		filter: drop-shadow(0 12px 24px #0008);
 		text-align: center;
 	}
 	header {

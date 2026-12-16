@@ -1,13 +1,14 @@
 /** Read-only book presentation. All panel artwork/copy is retained Pixi; no HTML side HUD. */
 import { playGameSound } from './audio';
 import { gameArrivalFrame } from './entryMotion';
-import { Container, Graphics, Text, Sprite, NineSliceSprite, Texture, FillGradient } from 'pixi.js';
+import { CanvasSource, Container, Graphics, Text, Sprite, NineSliceSprite, Texture, FillGradient } from 'pixi.js';
 import type { GpuEngine } from './gpuRenderer';
 import { tumbleFlightTiming, tumbleDestination, tumbleFlightPoint } from './tumbleFlight';
 import type { Position } from './contract';
 import { loadAssetImage } from './imageAssets';
 import { statPanelLayout } from './panelLayout';
 import { STAT_PANEL, PIP_ON, PIP_OFF } from './art';
+import { visualRect } from './visualRect';
 export type PanelState = {
 	speed?: 'normal' | 'fast' | 'turbo';
 	width: number;
@@ -48,6 +49,31 @@ function fit(node: Text, value: string, x: number, y: number, width: number, siz
 	node.scale.set(1);
 	node.scale.set(Math.min(1, width / Math.max(1, node.width)));
 }
+/**
+ * frame_1's rim art is 966 px wide, but a 197-wide stat panel draws it at 0.43: the straight top
+ * and bottom slices were squeezed ~2.7x across, which makes the GPU sample them from a smaller
+ * (blurrier) mip level than the corners, so the edges read soft and pale between sharp corners
+ * (user 2026-12-10, "visual issue"). The middle is uniform along its length, so a 460-px copy
+ * (left 380 + right 80) keeps edge and corner minification alike.
+ */
+export const PANEL_RIM_WIDTH = 460;
+function narrowRim(image: HTMLImageElement) {
+	const canvas = document.createElement('canvas'),
+		right = 80,
+		height = image.naturalHeight;
+	canvas.width = PANEL_RIM_WIDTH;
+	canvas.height = height;
+	const context = canvas.getContext('2d');
+	if (!context) throw new Error('Texture preparation unavailable');
+	const left = PANEL_RIM_WIDTH - right;
+	context.drawImage(image, 0, 0, left, height, 0, 0, left, height);
+	context.drawImage(image, image.naturalWidth - right, 0, right, height, left, 0, right, height);
+	return new Texture({
+		source: new CanvasSource({ resource: canvas, autoGenerateMipmaps: true, scaleMode: 'linear' }),
+	});
+}
+/** Bottom of the board frame's visible rim, as a fraction of the board host height (1200 stage: 512 of 554). */
+export const CAPTION_FRAME_INK = 512 / 554;
 export function createGpuPanels(
 	engine: GpuEngine,
 	stage: HTMLElement,
@@ -87,7 +113,10 @@ export function createGpuPanels(
 	panels.addChild(bonusTotal);
 	const fsLabel = label(18, titleGold),
 		fsValue = label(28);
-	const caption = label(12),
+	// "Tumble win $x" / "Spin win $x": gold title text like the panels, sat in the strip between the
+	// board frame and the Press Play bar (user 2026-12-10: "should be better visible"; it was 12 px
+	// white at a fixed offset that fell under the bar on taller windows).
+	const caption = label(22, titleGold),
 		inline = label(27, 0xffe033),
 		orbs = new Graphics();
 	const orbValues = Array.from({ length: 3 }, () => {
@@ -102,6 +131,15 @@ export function createGpuPanels(
 	multiplier.addChild(multiplierFrame, multiLabel, multiValue);
 	fs.addChild(fsFrame, fsLabel, fsValue);
 	let dead = false;
+	const PANEL_RIM = 34.286;
+	const panelFill = new FillGradient({
+		start: { x: 0, y: 0 },
+		end: { x: 0, y: 1 },
+		colorStops: [
+			{ offset: 0, color: 0x215cc7 },
+			{ offset: 1, color: 0x0a246b },
+		],
+	});
 	const mobileGold = new FillGradient({
 		start: { x: 0, y: 0 },
 		end: { x: 0, y: 1 },
@@ -130,12 +168,14 @@ export function createGpuPanels(
 				.stroke({ color: 0x0c61f4, width: 3 * rim });
 			return;
 		}
-		const scale = Math.min(1, height / 90);
-		// Keep the opaque fill inside the native frame, including its transparent corners.
+		// frame_1 (Figma 11865:23632 at 197x120): 34.29-unit rim slices, the blue fill inset 8.57
+		// with radius 18.86. The rim texture is 2x (80 px slices).
+		const rim = PANEL_RIM * Math.min(1, height / 120),
+			scale = rim / 80;
 		background
 			.clear()
-			.roundRect(16 * scale, 12 * scale, width - 32 * scale, height - 24 * scale, 12 * scale)
-			.fill(0x172436);
+			.roundRect(rim * 0.25, rim * 0.25, width - rim * 0.5, height - rim * 0.5, rim * 0.55)
+			.fill(panelFill);
 		if (frame) {
 			frame.scale.set(scale);
 			frame.width = width / scale;
@@ -147,15 +187,15 @@ export function createGpuPanels(
 	void Promise.all([loadAssetImage(STAT_PANEL), loadAssetImage(PIP_ON), loadAssetImage(PIP_OFF)])
 		.then(([frame, on, off]) => {
 			if (dead) return;
-			const texture = engine.texture(frame);
+			const texture = narrowRim(frame);
 			for (const target of [tumbleFrame, multiplierFrame, fsFrame, bonusTotalFrame])
 				target.addChild(
 					new NineSliceSprite({
 						texture,
-						leftWidth: 30,
-						rightWidth: 30,
-						topHeight: 24,
-						bottomHeight: 24,
+						leftWidth: 80,
+						rightWidth: 80,
+						topHeight: 80,
+						bottomHeight: 80,
 					}),
 				);
 			pipOn = engine.texture(on);
@@ -176,7 +216,7 @@ export function createGpuPanels(
 	} | null = null;
 	const endpoints = () => {
 		const origin = engine.origin,
-			bounds = board.getBoundingClientRect();
+			bounds = visualRect(board);
 		const cells = flight?.positions ?? [];
 		const col = cells.length ? cells.reduce((n, p) => n + p.reel + 0.5, 0) / cells.length / 6 : 0.5;
 		const row = cells.length ? cells.reduce((n, p) => n + p.row + 0.5, 0) / cells.length / 5 : 0.5;
@@ -199,8 +239,8 @@ export function createGpuPanels(
 	};
 	const layout = () => {
 		if (!state) return;
-		const bounds = stage.getBoundingClientRect(),
-			boardBounds = board.getBoundingClientRect(),
+		const bounds = visualRect(stage),
+			boardBounds = visualRect(board),
 			origin = engine.origin;
 		const scale = bounds.width / state.width;
 		panels.position.set(bounds.left - origin.left, bounds.top - origin.top);
@@ -223,15 +263,15 @@ export function createGpuPanels(
 			titleSize = portrait ? 11 : compact ? (short ? 9 : 11) : 20,
 			valueSize = portrait ? 17 : compact ? (short ? 14 : 21) : 30,
 			gap = portrait || compact ? 3 : 7;
-		// The frame's well (inside its rims), in card px: desktop's native frame rims are 18 over
-		// and 20 under at scale 1; the drawn mobile rim is 9.5 deep at 77px tall.
+		// The frame's well, in card px: desktop's blue fill sits a quarter rim in from the edge;
+		// the drawn mobile rim is 9.5 deep at 77px tall.
 		const well = (height: number) => {
 			if (portrait || compact) {
 				const rim = 9.5 * Math.min(1, height / 77) + 1;
 				return [rim, height - rim] as const;
 			}
-			const scale = Math.min(1, height / 90);
-			return [18 * scale, height - 20 * scale] as const;
+			const inset = PANEL_RIM * Math.min(1, height / 120) * 0.25;
+			return [inset, height - inset] as const;
 		};
 		// Title over value as one block, centred in the well (trimmed text: height = ink).
 		const stack = (height: number, titleH: number, valueH: number) => {
@@ -258,7 +298,8 @@ export function createGpuPanels(
 		multiplier.position.set(mb.x, mb.y);
 		panel(tumbleFrame, tb.width, tb.height);
 		panel(multiplierFrame, mb.width, mb.height);
-		const orbRadius = portrait ? 8 : compact ? (short ? 6 : 9) : 13;
+		// Desktop pips: Figma 11869:52738, 36.3 on a 50.35 pitch.
+		const orbRadius = portrait ? 8 : compact ? (short ? 6 : 9) : 36.3 / 2.6;
 		fit(
 			tumbleLabel,
 			state.translate('TUMBLES').toUpperCase(),
@@ -279,14 +320,14 @@ export function createGpuPanels(
 		);
 		orbs.clear();
 		for (let i = 0; i < 3; i++) {
-			const x = tb.width / 2 + (i - 1) * (portrait ? 23 : compact ? 25 : 41),
+			const x = tb.width / 2 + (i - 1) * (portrait ? 23 : compact ? 25 : 50.35),
 				y = tumbleStack.value,
 				lit =
 					(flight && performance.now() - flight.started < flight.flightMs
 						? flight.target - 1
 						: state.progress) >=
 					i + 1;
-			// Restyle pips (Figma 11696:20381/20382): 36 on a 50.35 pitch, so ~1.3x the old orb.
+			// Board v2 pips (Figma 11869:52739 / 52744): ring + gem, the unlit one at 25%.
 			const size = orbRadius * 2.6;
 			orbValues[i].texture = lit ? pipOn : pipOff;
 			orbValues[i].position.set(x, y);
@@ -329,18 +370,25 @@ export function createGpuPanels(
 			height: (portrait ? 18 : compact ? 20 : 40) * scale,
 		});
 		caption.visible = !portrait && !compact && !!state.caption;
-		fit(
-			caption,
-			state.caption,
-			portrait
-				? boardBounds.right - origin.left - 86 * scale
-				: boardBounds.left - origin.left + boardBounds.width / 2,
-			portrait
-				? boardBounds.bottom - origin.top + 7 * scale
-				: boardBounds.top - origin.top + 554 * scale,
-			Math.max(1, portrait ? 156 * scale : boardBounds.width - 20 * scale),
-			portrait ? 9 * scale : 12 * scale,
-		);
+		if (caption.visible) {
+			// The frame's gold rim ends at CAPTION_FRAME_INK of the board host's height (measured in
+			// game); the bar's visible plate starts below. Centre the caption in that strip.
+			const frameBottom = boardBounds.top + boardBounds.height * CAPTION_FRAME_INK,
+				plate = [...board.ownerDocument.querySelectorAll<HTMLElement>('.pp-plate')].find(
+					(e) => e.offsetParent,
+				),
+				plateTop = plate ? visualRect(plate).top : frameBottom + 40 * scale,
+				gap = Math.max(12 * scale, plateTop - frameBottom);
+			caption.style.stroke = { color: 0x140d1f, width: 4 * scale, join: 'round' };
+			fit(
+				caption,
+				state.caption,
+				boardBounds.left - origin.left + boardBounds.width / 2,
+				(frameBottom + plateTop) / 2 - origin.top,
+				Math.max(1, boardBounds.width * 0.7),
+				Math.min(24 * scale, gap * 0.62),
+			);
+		}
 		inline.visible = !!state.inline;
 		fit(
 			inline,

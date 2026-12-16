@@ -52,3 +52,10 @@ test('bonus popup disappears before portal closure; no portal on base reopening'
 		assert.equal(bonusTransitionFrame(t, 900).portalVisible, false);
 	}
 });
+test('board re-syncs portal slot objects after the close override (user 2026-12-11: portal snapped away)', async () => {
+	const { readFile } = await import('node:fs/promises');
+	const board = await readFile(new URL('../src/game/gpuBoard.ts', import.meta.url), 'utf8');
+	const close = board.indexOf('applyPortalClose(pose.actor.skeleton'),
+		sync = board.indexOf('.updateSlotObjects()', close);
+	assert.ok(close > 0 && sync > close, 'updateSlotObjects() must run after applyPortalClose');
+});

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { visualRect } from '../game/visualRect';
 	import { onMount, untrack } from 'svelte';
 	import { useGpu } from '../game/gpuContext';
 	import type { createWelcomeScene } from '../game/gpuScene';
@@ -10,7 +11,8 @@
 		startWelcomeRotation,
 	} from '../game/welcome';
 	import { t } from '../i18n';
-	import { MASCOT_CLIPS, mascotSource, mascotStill } from '../game/mascot';
+	import { MASCOT_CLIPS, mascotSource, mascotStacked, mascotStill } from '../game/mascot';
+	import { playStacked } from '../game/stackedVideo';
 	import { ornamentDrop, LANDING_EXIT_MS } from '../game/entryMotion';
 	import { SPLASH_MASCOT } from '../game/welcome';
 	const gpu = useGpu();
@@ -101,6 +103,18 @@
 	const showCat = $derived(mascot && !layout.portrait);
 	let cat = $state<HTMLVideoElement>(),
 		catSrc = $state('');
+	// Safari: the <video> is a stacked-alpha feed drawn into this canvas (see Mascot.svelte).
+	let catCanvas = $state<HTMLCanvasElement>();
+	const catStacked = $derived(mascotStacked(catSrc));
+	$effect(() => {
+		if (!catStacked || !cat || !catCanvas) return;
+		try {
+			const player = playStacked(cat, catCanvas);
+			return () => player.destroy();
+		} catch {
+			// No WebGL: the canvas stays empty; the in-game cat shows its still instead.
+		}
+	});
 	$effect(() => {
 		if (showCat && active && !catSrc) catSrc = mascotSource(navigator.userAgent, 'base');
 	});
@@ -118,8 +132,9 @@
 		};
 	});
 	$effect(() => {
-		const element = cat;
-		if (!element || !showCat) return;
+		const element = cat,
+			shown = catStacked ? catCanvas : cat;
+		if (!element || !shown || !showCat) return;
 		let frame = 0,
 			startedAt = 0;
 		const smooth = (p: number) => p * p * (3 - 2 * p);
@@ -143,7 +158,7 @@
 			} else {
 				const p = still ? 1 : smooth(Math.min(1, (now - leaving) / LANDING_EXIT_MS));
 				const game = document.querySelector<HTMLElement>('.mascot[data-clip="base"]'),
-					rect = game?.getBoundingClientRect();
+					rect = game ? visualRect(game) : undefined;
 				if (rect && rect.width > 0) {
 					left += (rect.left - left) * p;
 					top += (rect.top - top) * p;
@@ -159,10 +174,14 @@
 						game.currentTime = element.currentTime;
 				} else alpha = 1 - p;
 			}
-			element.style.transform = `translate(${left}px, ${top}px) rotate(${rotation}rad)`;
-			element.style.width = `${w}px`;
-			element.style.height = `${h}px`;
-			element.style.opacity = String(alpha);
+			for (const node of shown === element ? [element] : [element, shown]) {
+				node.style.transform = `translate(${left}px, ${top}px) rotate(${rotation}rad)`;
+				node.style.width = `${w}px`;
+				node.style.height = `${h}px`;
+			}
+			shown.style.opacity = String(alpha);
+			// The stacked feed keeps decoding only while "visible"; it never shows.
+			if (shown !== element) element.style.opacity = '0.001';
 		};
 		frame = requestAnimationFrame(tick);
 		return () => cancelAnimationFrame(frame);
@@ -214,6 +233,8 @@
 			aria-hidden="true"
 			tabindex="-1"
 		></video>{/if}
+	{#if showCat && catSrc && catStacked}<canvas bind:this={catCanvas} class="splash-cat" aria-hidden="true"
+		></canvas>{/if}
 	<div
 		class="landing-stage"
 		class:portrait={layout.portrait}

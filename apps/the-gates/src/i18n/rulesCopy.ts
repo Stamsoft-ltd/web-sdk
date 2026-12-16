@@ -63,4 +63,12 @@ export const rulesCopy: Record<string, string> = {
 	'INFO MYSTERY EXTREME BUY': 'MYSTERY EXTREME',
 	'INFO MYSTERY EXTREME BUY COPY':
 		'Costs 400× the selected base bet, the same as Mystery Bonus. Returns 50% no bonus (exactly 2 Keys, zero payout), 35% Super or 15% Hidden. Normal cannot occur; Super and Hidden start with 15 free spins. Extreme has a separately balanced payout distribution; its higher Hidden selection chance does not mean the same Hidden payout distribution as Mystery Bonus. Target RTP is 96.1% in both modes.',
+	// Rules v3 (Figma 11932:160677) card labels.
+	'RULES MAXIMUM WIN': 'MAXIMUM WIN',
+	'RULES THEORETICAL RTP': 'THEORETICAL RTP',
+	'RULES WILD': 'WILD',
+	'RULES WILD COPY':
+		'Substitutes for paying symbols. Sticky, from Super and Hidden Gates.',
+	'RULES KEYS': 'KEYS',
+	'RULES PER SPIN': '/ SPIN',
 };

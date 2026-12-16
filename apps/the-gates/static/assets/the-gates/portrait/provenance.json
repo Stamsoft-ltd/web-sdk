@@ -2,11 +2,12 @@
   "mapping": "User confirmed backgrounds first base to last hidden; leaves reverse hidden/super/normal. Native bytes unchanged.",
   "assets": [
     {
-      "path": "base-background.png",
-      "source": "/Users/simeonhristov/Downloads/ChatGPT Image Oct 5 2026 from Figma.png",
-      "width": 360,
-      "height": 684,
-      "sha256": "3f0a60bcb9f3ee9e236f0b414f985a0c4b0403139630dfc3bda2c96307f73ab1"
+      "path": "base-background-v2.webp",
+      "source": "user-supplied 'Base game_background2.png' (4800x2680), 2026-12-10: full-height crop centred at 60% width (x 2174, 1411 wide)",
+      "width": 720,
+      "height": 1368,
+      "sha256": "a4565b9ef936d5a04b5db43862346d6d109c61d6ef8ca8bafcf8c776c01649f1",
+      "method": "tools/restyle/build-base-background.py, WebP q88"
     },
     {
       "path": "normal-background.png",

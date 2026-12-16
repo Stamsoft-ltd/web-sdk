@@ -2,23 +2,36 @@ import { PORTRAIT_LAYOUT } from './panelLayout.ts';
 
 /** Native frame opening, measured without editing the source PNG (1494 × 1052). */
 /**
- * Reel window inside the board frame art (restyle 2026-12-07, Figma 11696:20344): the frame is
- * 777x574 at (209, 9); its navy reel bed is 695x475 at (252, 56.5).
+ * Board v2 (Figma 11869:52608 base game, 2026-12-08). The board host stays the old 777x574 box at
+ * (209, 9) so the rest of the stage keeps its places; everything below is measured from it.
+ * The frame art ("Ornate Gold and Blue Gemstone Frame", 11869:55362) is 771x595 at (217, -9),
+ * so it reaches above and inside the host box.
  */
-export const BOARD_WINDOW = {
-	left: 43 / 777,
-	top: 47.5 / 574,
-	width: 695 / 777,
-	height: 475 / 574,
+export const BOARD_FRAME_BOX = {
+	left: (217 - 209) / 777,
+	top: (-9 - 9) / 574,
+	width: 771 / 777,
+	height: 595 / 574,
 };
-/** The 6x5 symbol grid inside that window: 110x89 cards on a 112.6 x 91.2 pitch. */
+/** Reel bed (Group 265 / Rectangle 355): 689.26x475.33 at (257.70, 56.50), radius 17.3, 3.844 black rim. */
+export const BOARD_WINDOW = {
+	left: (257.702 - 209) / 777,
+	top: (56.499 - 9) / 574,
+	width: 689.26 / 777,
+	height: 475.334 / 574,
+};
+export const BOARD_BED = { radius: 17.3, rim: 3.844, fill: 0x0d223f } as const;
+/**
+ * The 6x5 symbol grid (Frame 427321662): 673x448 at (267, 69). The design's 4-unit gap is cut to 2
+ * (user 2026-12-08: "spacing between should be reduced"); the cards grow into it.
+ */
 export const BOARD_CELLS = {
-	left: (264.3 - 209) / 777,
-	top: (63.9 - 9) / 574,
-	width: (937.3 - 264.3) / 777,
-	height: (517.7 - 63.9) / 574,
-	gapX: 2.6 / 777,
-	gapY: 2.2 / 574,
+	left: (267 - 209) / 777,
+	top: (69 - 9) / 574,
+	width: 673 / 777,
+	height: 448 / 574,
+	gapX: 2 / 777,
+	gapY: 2 / 574,
 };
 
 /** Desktop source + requested portrait / right-sidebar landscape adaptations. */

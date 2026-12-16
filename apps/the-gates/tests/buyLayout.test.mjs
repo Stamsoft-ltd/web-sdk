@@ -12,6 +12,7 @@ import {
 	BUY_MAX_SCALE,
 	BUY_BONUS_COUNT,
 	BUY_FEATURE_WIDTH,
+	BUY_RIM,
 	fitBuyMenu,
 } from '../src/game/buyLayout.ts';
 
@@ -35,13 +36,16 @@ test('buy menu geometry is Figma 11593:106252 plus Extreme: 2 feature cards over
 	assert.deepEqual(BUY_STEPPER, { width: 228, height: 64 });
 	assert.equal(BUY_GAP, 12);
 	assert.equal(BUY_BONUS_COUNT, 4);
-	// Both feature cards together are exactly as wide as the bonus row.
-	assert.equal(BUY_FEATURE_WIDTH * 2 + BUY_GAP, BUY_TALL_CARD.width * 4 + BUY_GAP * 3);
+	// Buy menu v2 (Figma 11869:54573): a 10-unit gold rim outside every card face. Both feature
+	// cards together (rims included) are exactly as wide as the bonus row.
+	assert.equal(BUY_RIM, 10);
+	assert.equal((BUY_FEATURE_WIDTH + BUY_RIM * 2) * 2 + BUY_GAP, (BUY_TALL_CARD.width + BUY_RIM * 2) * 4 + BUY_GAP * 3);
 	const fit = fitBuyMenu(1200, 670);
 	assert.equal(fit.layout, 'landscape');
-	assert.equal(fit.width, 1420);
-	assert.equal(fit.height, 580);
-	assert.equal(fitBuyMenu(390, 844).width, BUY_FEATURE_WIDTH);
+	assert.equal(fit.width, 1500);
+	assert.equal(fit.height, 620);
+	assert.equal(fitBuyMenu(390, 844).width, BUY_FEATURE_WIDTH + BUY_RIM * 2);
+	assert.match(read('components/BuyMenu.svelte'), /border-image: var\(--dialog-frame-gold\)/);
 	assert.match(read('components/BuyMenu.svelte'), new RegExp(`width: ${BUY_FEATURE_WIDTH}px`));
 	assert.equal(fitBuyMenu(2560, 1440).scale, BUY_MAX_SCALE);
 });
@@ -86,7 +90,7 @@ test('Game renders the BuyMenu with all six modes; cards use packaged design art
 	assert.deepEqual(MODE_OPTIONS, ['CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME']);
 	assert.deepEqual([...buy.matchAll(/key: '([A-Z_]+)'/g)].map((m) => m[1]), MODE_OPTIONS);
 	const refs = [...buy.matchAll(/["'](\.\/assets\/the-gates\/buy\/[^"']+)["']/g)].map((m) => m[1]);
-	assert.equal(new Set(refs).size, 9);
+	assert.equal(new Set(refs).size, 7);
 	for (const ref of refs)
 		assert.ok(statSync(new URL(`../static/${ref.slice(2)}`, import.meta.url)).size > 0, ref);
 	// Activate/Disable for the per-spin features, Buy for the one-shot bonuses, Low balance when unaffordable.

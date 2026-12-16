@@ -1,4 +1,5 @@
 import { ART_ROOT, BASE_GATE_ROOT, MOTION_ROOT, PORTRAIT_ART_ROOT } from './art.ts';
+import { BOARD_PORTAL_FILES, MULT_RING_FILES } from './multiplierRing.ts';
 import { WIN_LAYERS, winLayerSrc } from './winLayers.ts';
 import { loadAssetImage } from './imageAssets.ts';
 import { loadRig } from './spine.ts';
@@ -27,6 +28,10 @@ export function warmupPlan(portrait: boolean): { decode: WarmStep[]; fetch: Warm
 		// A base gate can open on the very first spin.
 		{ kind: 'rig', name: 'gate-base', atlas: 'gate-base', root: BASE_GATE_ROOT },
 		{ kind: 'rig', name: 'WILD', atlas: 'symbols' },
+		// Gate portal v6 art (Figma 11901:24242), drawn by every gate.
+		...MULT_RING_FILES.map((src): WarmStep => ({ kind: 'image', src })),
+		// The board's removal portal plays on the first winning spin.
+		...Object.values(BOARD_PORTAL_FILES).map((src): WarmStep => ({ kind: 'image', src })),
 		// The two win tiers a base spin reaches most often (layered art, decoded up front).
 		...(['sweet', 'epic'] as const).flatMap((art) =>
 			WIN_LAYERS[art].map((layer): WarmStep => ({ kind: 'image', src: winLayerSrc(art, layer.name) })),

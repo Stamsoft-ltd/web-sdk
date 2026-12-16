@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import { stateConfig } from 'state-shared';
 	import { COSTS, PAYS, SYMBOLS } from '../game/contract';
+	import { MATH_RELEASE } from '../game/mathContract';
 	import { BAR } from '../game/art';
 	import {
 		RULES_PAGES,
@@ -11,20 +12,21 @@
 		RULE_WIN_METHODS,
 		RULE_BUYS,
 		RULE_CONTROLS,
+		RULE_KEY_PAYS,
+		RULE_PAY_TIERS,
 		rulesPageIndex,
 	} from '../game/rulesPages';
 	import { t } from '../i18n';
 	import Symbol from './Symbol.svelte';
 	import Icon from './Icon.svelte';
 	import OptionsIcon from './OptionsIcon.svelte';
-	import RulesFrame from './RulesFrame.svelte';
 	import RulesArrow from './RulesArrow.svelte';
-	import FigmaLogo from './FigmaLogo.svelte';
 	let page = $state(0);
 	let availableWidth = $state(900);
 	let availableHeight = $state(440);
 	let content: HTMLDivElement;
-	const overview = [...RULE_OVERVIEW, { title: 'INFO MAX WIN', copy: 'INFO MAX WIN COPY' }];
+	const overview = RULE_OVERVIEW;
+	let overflowing = $state(false);
 	const controls = $derived(
 		RULE_CONTROLS.filter(
 			(item) =>
@@ -54,19 +56,11 @@
 	);
 	const capacity = $derived(itemCount);
 	const start = 0;
-	const cardCount = $derived(Math.min(capacity, itemCount - start));
-	const columns = $derived(narrow ? 1 : Math.min(3, cardCount));
-	const rows = $derived(Math.ceil(cardCount / columns));
-	const cardWidth = $derived(
-		Math.max(
-			1,
-			Math.min(
-				(availableWidth - (columns - 1) * 12 - 16) / columns,
-				scrollable ? Infinity : (((availableHeight - (rows - 1) * 12 - 16) / rows) * 1121) / 922,
-				narrow ? 380 : 300,
-			),
-		),
-	);
+	// Overview stat cards (Figma 11932:160834): every mode shares this RTP and cap.
+	const MAX_WIN = MATH_RELEASE.modes.BASE.maxWin.toLocaleString('en-US');
+	const RTP = `${(MATH_RELEASE.modes.BASE.rtp * 100).toFixed(2)}%`;
+	const SHOWCASE = ['GUARDIAN_MASK', 'WILD', 'KEY', 'GREEN_GEM'] as const;
+	const perSpin = (mode: string) => mode === 'CHANCE' || mode === 'FEATURE';
 	function measure(node: HTMLElement) {
 		const observer = new ResizeObserver(() => {
 			availableWidth = node.clientWidth;
@@ -114,6 +108,8 @@
 			node.style.zoom = '1';
 			// Small screens already scroll the sheet; shrinking there only costs legibility.
 			if (page.classList.contains('scrollable')) return;
+			// Past 80% it scrolls at full size instead: shrinking would only cost legibility.
+			if (page.clientHeight / page.scrollHeight < 0.8) return;
 			let zoom = 1;
 			for (let i = 0; i < 6 && page.scrollHeight > page.clientHeight + 1 && zoom > 0.8; i++) {
 				zoom = Math.max(0.8, zoom * (page.clientHeight / page.scrollHeight));
@@ -129,6 +125,17 @@
 				observer.disconnect();
 			},
 		};
+	}
+	// Cards grow to their copy (the game's rules run longer than the design's); when a page then
+	// outgrows the sheet it scrolls, with a fade at its foot so the cut reads as "more below".
+	function watchOverflow(node: HTMLElement) {
+		const sheet = node.parentElement!;
+		const check = () => (overflowing = sheet.scrollHeight > sheet.clientHeight + 1);
+		const observer = new ResizeObserver(check);
+		observer.observe(node);
+		observer.observe(sheet);
+		void document.fonts.ready.then(check);
+		return { destroy: () => observer.disconnect() };
 	}
 	async function move(direction: number) {
 		page = rulesPageIndex(page, direction);
@@ -147,19 +154,18 @@
 	}}
 />
 
+<!-- Rules v3 (Figma 11932:160677, 7 x "rules popup" 1200x670): gold title, frame_1 cards on the
+     blue sheet, round gold-ring arrows with PAGE n/7 between them. Values come from the contract. -->
 <section class="rules-book" aria-label={t('PAYTABLE')}>
 	<header class="rules-heading">
-		<h2 id="rules-page-title" class:feature-heading={page === 2}>{t(RULES_PAGES[page])}</h2>
-		{#if page === 0}<div class="rules-brand"><FigmaLogo /></div>{/if}
+		<h2 id="rules-page-title">{t(RULES_PAGES[page])}</h2>
 	</header>
-	<p class="rules-rtp">{t('RULES RTP')}</p>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div
 		class="rules-page"
 		class:scrollable
+		class:overflowing
 		use:measure
-		style:--card-width={`${cardWidth}px`}
-		style:--card-columns={columns}
 		bind:this={content}
 		data-rules-page={page + 1}
 		role="region"
@@ -167,43 +173,69 @@
 		tabindex="0"
 	>
 		{#if page === 0}
-			<div class="rules-overview">
-				{#each overview.slice(start, start + capacity) as item}<section
-						class="overview-section"
-						use:fitCopy={String(start)}
-					>
-						<h3>{t(item.title)}</h3>
-						<p>{t(item.copy)}</p>
-					</section>{/each}
+			<div class="rules-overview" use:watchOverflow>
+				<article class="rules-card overview-copy">
+					<div class="card-copy" use:fitCopy={String(start)}>
+						{#each overview.slice(start, start + capacity) as item}<section class="overview-section">
+								<h3>{t(item.title)}</h3>
+								<p>{t(item.copy)}</p>
+							</section>{/each}
+					</div>
+				</article>
+				<article class="rules-card rules-stat">
+					<span class="rules-caption">{t('RULES MAXIMUM WIN')}</span>
+					<strong>{MAX_WIN}× {t('BET')}</strong>
+				</article>
+				<article class="rules-card rules-stat">
+					<span class="rules-caption">{t('RULES THEORETICAL RTP')}</span>
+					<strong>{RTP}</strong>
+				</article>
+				<div class="rules-showcase" aria-hidden="true">
+					{#each SHOWCASE as name}<div class="showcase-symbol"><Symbol {name} decorative fit /></div>{/each}
+				</div>
+				<p class="rules-rtp">{t('RULES RTP')}</p>
 			</div>
 		{:else if page === 1}
-			<table class="rules-paytable">
-				<thead
-					><tr
-						><th scope="col">{t('SYMBOL')}</th><th scope="col">8–9</th><th scope="col">10–11</th><th
-							scope="col">12+</th
-						></tr
-					></thead
-				><tbody>
-					{#each PAYS.slice(start, start + capacity) as pays, offset}{@const i = start + offset}<tr
-							><th scope="row"
-								><div class="rules-symbol-label" data-pay-symbol={SYMBOLS[i]}>
-									<div class="rules-symbol"><Symbol name={SYMBOLS[i]} decorative fit /></div>
-									<span>{t(`SYMBOL ${SYMBOLS[i]}`)}</span>
-								</div></th
-							>{#each pays as pay}<td>{pay.toFixed(2)}×</td>{/each}</tr
-						>{/each}
-				</tbody>
-			</table>
-			<p>{t('PAYS NOTE')}</p>
+			<div class="rules-grid pay-grid" use:watchOverflow>
+				{#each PAYS.slice(start, start + capacity) as pays, offset}{@const i = start + offset}<article
+						class="rules-card pay-card"
+						data-pay-symbol={SYMBOLS[i]}
+					>
+						<div class="pay-icon"><Symbol name={SYMBOLS[i]} decorative fit /></div>
+						<dl aria-label={t(`SYMBOL ${SYMBOLS[i]}`)}>
+							{#each RULE_PAY_TIERS as [count, tier]}{@const pay = pays[tier]}<div class="pay-row">
+									<dt>{count}</dt>
+									<dd>{pay.toFixed(2)}×</dd>
+								</div>{/each}
+						</dl>
+					</article>{/each}
+				<article class="rules-card pay-card" data-pay-symbol="WILD">
+					<div class="pay-icon"><Symbol name="WILD" decorative fit /></div>
+					<div class="pay-text">
+						<h3>{t('RULES WILD')}</h3>
+						<p use:fitCopy={'wild'}>{t('RULES WILD COPY')}</p>
+					</div>
+				</article>
+				<article class="rules-card pay-card" data-pay-symbol="KEY">
+					<div class="pay-icon"><Symbol name="KEY" decorative fit /></div>
+					<dl aria-label={t('RULES KEYS')}>
+						{#each RULE_KEY_PAYS as [count, pay]}<div class="pay-row">
+								<dt>{count}</dt>
+								<dd>{pay.toFixed(2)}×</dd>
+							</div>{/each}
+					</dl>
+				</article>
+			</div>
+			<p class="rules-note">{t('PAYS NOTE')}</p>
 		{:else if page === 2 || page === 3}
-			<div class="rules-cards native-cards">
+			<div class="rules-grid rules-cards" class:ways-grid={page === 3} use:watchOverflow>
 				{#each (page === 2 ? RULE_FEATURES : RULE_WIN_METHODS).slice(start, start + capacity) as item}<article
+						class="rules-card"
 					>
 						<h3>{t(item.title)}</h3>
 						<div
 							class="card-copy"
-							use:fitCopy={page === 4 ? String(start) : String(page) + start}
+							use:fitCopy={String(page) + start}
 							role="region"
 							aria-label={t(item.title)}
 						>
@@ -212,53 +244,54 @@
 					</article>{/each}
 			</div>
 		{:else if page === 4}
-			<div class="rules-cards native-cards">
-				{#each RULE_BUYS.slice(start, start + capacity) as mode}<article>
+			<div class="rules-grid rules-cards" use:watchOverflow>
+				{#each RULE_BUYS.slice(start, start + capacity) as mode}<article class="rules-card">
 						<h3>{t(RULE_BUY_INFO[mode].title)}</h3>
-						<strong>{COSTS[mode]}× {t('BET')}</strong>
 						<div
 							class="card-copy"
-							use:fitCopy={page === 4 ? String(start) : String(page) + start}
+							use:fitCopy={String(page) + start}
 							role="region"
 							aria-label={t(mode)}
 						>
 							<p>{t(RULE_BUY_INFO[mode].copy)}</p>
 						</div>
+						<div class="buy-cost">
+							<span class="rules-caption">{t('COST')}</span>
+							<strong>{COSTS[mode]}× {t('BET')}{perSpin(mode) ? ` ${t('RULES PER SPIN')}` : ''}</strong>
+						</div>
 					</article>{/each}
 			</div>
 		{:else if page === 5}
-			<div class="rules-cards general-cards">
-				{#if start === 0}<article>
-						<RulesFrame />
-						<h3>{t('INTERRUPTED ROUNDS')}</h3>
-						<div
-							class="general-copy"
-							use:fitCopy={String(start)}
-							role="region"
-							aria-label={t('INTERRUPTED ROUNDS')}
-						>
-							<p>{t('INTERRUPTED CONTINUE')}</p>
-							<p>{t('INTERRUPTED WAGERS')}</p>
-						</div>
-					</article>
-				{/if}{#if start + capacity > 1}<article>
-						<RulesFrame />
-						<h3>{t('LEGAL NOTICE')}</h3>
-						<div
-							class="general-copy"
-							use:fitCopy={String(start)}
-							role="region"
-							aria-label={t('LEGAL NOTICE')}
-						>
-							<!-- Engine's General Game Disclaimer, verbatim (approval guideline). -->
-							<p>{t('GENERAL DISCLAIMER')}</p>
-						</div>
-					</article>{/if}
+			<div class="rules-grid rules-cards general-cards" use:watchOverflow>
+				<article class="rules-card">
+					<h3>{t('INTERRUPTED ROUNDS')}</h3>
+					<div
+						class="card-copy general-copy"
+						use:fitCopy={String(start)}
+						role="region"
+						aria-label={t('INTERRUPTED ROUNDS')}
+					>
+						<p>{t('INTERRUPTED CONTINUE')}</p>
+						<p>{t('INTERRUPTED WAGERS')}</p>
+					</div>
+				</article>
+				<article class="rules-card">
+					<h3>{t('LEGAL NOTICE')}</h3>
+					<div
+						class="card-copy general-copy"
+						use:fitCopy={String(start)}
+						role="region"
+						aria-label={t('LEGAL NOTICE')}
+					>
+						<!-- Engine's General Game Disclaimer, verbatim (approval guideline). -->
+						<p>{t('GENERAL DISCLAIMER')}</p>
+					</div>
+				</article>
 			</div>
 		{:else}
-			<div class="rules-controls" use:fitGuide>
-				{#each controls as item}<article>
-						<!-- Each control drawn as it looks in the Press Play bar (src/pressPlayBar.css). -->
+			<div class="rules-controls" use:fitGuide use:watchOverflow>
+				{#each controls as item}<article class="rules-card">
+						<!-- Each control's own glyph (Press Play bar art) on the design's gold-ring disc. -->
 						<div class="control-art" aria-hidden="true">
 							{#if item.art === 'spin'}<span class="guide-disc guide-disc--spin"
 									><img src={BAR.spin} alt="" /></span
@@ -272,16 +305,15 @@
 									><img class="guide-sign" src={BAR.minus} alt="" /></span
 								>{:else if item.art === 'menu'}<span class="guide-disc"
 									><img class="guide-menu" src={BAR.menu} alt="" /></span
-								>{:else if item.art === 'bonus'}<span class="guide-bonus"
+								>{:else if item.art === 'bonus'}<span class="guide-disc guide-disc--bonus"
 									><img src={BAR.bonusMark} alt="" /></span
 								>{:else if item.art === 'stop'}<span class="guide-disc"
 									><span class="guide-stop"></span></span
 								>{:else if item.art === 'info' || item.art === 'sound' || item.art === 'music'}<span
-									class="guide-disc guide-disc--icon"
-									><OptionsIcon name={item.art} /></span
-								>{:else if item.art === 'previous' || item.art === 'next'}<span class="guide-circle"
+									class="guide-disc guide-disc--icon"><OptionsIcon name={item.art} /></span
+								>{:else if item.art === 'previous' || item.art === 'next'}<span class="guide-disc"
 									><RulesArrow next={item.art === 'next'} /></span
-								>{:else if item.art === 'close'}<span class="guide-circle"
+								>{:else if item.art === 'close'}<span class="guide-disc guide-disc--icon"
 									><Icon name="close" /></span
 								>{:else if item.art === 'space'}<span class="guide-key">{t('SPACE KEY')}</span
 								>{:else}<span class="guide-disc guide-disc--icon"
@@ -294,305 +326,442 @@
 									/></span
 								>{/if}
 						</div>
-						<div class="control-copy">
-							<h3>{t(item.title)}</h3>
-							<p>{t(item.copy)}</p>
-						</div>
+						<h3>{t(item.title)}</h3>
+						<p>{t(item.copy)}</p>
 					</article>{/each}
 			</div>
 		{/if}
 	</div>
 	<nav class="rules-navigation" aria-label={t('RULES NAVIGATION')}>
 		<button
-			class="icon-button"
+			class="rules-round"
 			aria-label={t('PREVIOUS PAGE')}
 			disabled={page === 0}
 			onclick={() => move(-1)}><RulesArrow /></button
-		><button
-			class="icon-button"
+		><span role="status">{t('PAGE')} {page + 1}/{RULES_PAGES.length}</span><button
+			class="rules-round"
 			aria-label={t('NEXT PAGE')}
 			disabled={page === RULES_PAGES.length - 1}
 			onclick={() => move(1)}><RulesArrow next /></button
-		><span role="status"
-			>{t('PAGE')}
-			{page + 1}/{RULES_PAGES.length}</span
 		>
 	</nav>
 </section>
 
 <style>
+	/* Design units are the 1200x670 "rules popup" frames: content 1000x436 under a 28px title,
+	   57px round arrows below. Body copy is Poppins 700 (the design's Figtree ExtraBold isn't shipped). */
 	.rules-book {
 		display: flex;
 		flex-direction: column;
 		height: 100%;
 		min-height: 0;
-		color: white;
+		color: #f5eddb;
 	}
 	.rules-heading {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		position: relative;
 		flex: none;
-		min-height: 56px;
-		padding: 0 90px 12px;
+		display: flex;
+		justify-content: center;
+		padding: 0 80px 22px;
 	}
-	.rules-heading h2 {
-		color: white;
-		font-size: clamp(20px, 3vw, 32px);
-		line-height: 1.2;
+	/* Gold heading gradient + outline + soft drop: the page title, card titles and big values. */
+	:global(.modal-overlay .cartoon-modal.rules) .rules-heading h2,
+	.rules-card h3,
+	.rules-stat strong,
+	.buy-cost strong {
+		margin: 0;
+		font-family: GatesCartoon, system-ui;
+		font-weight: 400;
+		text-transform: uppercase;
+		background: linear-gradient(#ffed99, #ffc233 55%, #e68514);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+		-webkit-text-stroke: 1.5px #140d1f;
+		filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.55));
 	}
-	.rules-brand {
-		position: absolute;
-		right: 0;
-		top: 0;
-		width: 76px;
-		height: 44px;
+	/* The rules book is a .wide modal, whose dialog h2 figma.css hides and restyles: these
+	   need the modal's own specificity (Svelte's scoping class adds none). */
+	:global(.modal-overlay .cartoon-modal.rules) .rules-heading h2 {
+		display: block;
+		font-size: 28px;
+		line-height: 1.15;
+		letter-spacing: 0;
 	}
-	.rules-brand :global(.figma-logo) {
-		transform: scale(0.38);
-		transform-origin: top left;
+	.rules-card h3 {
+		flex: none;
+		font-size: 20px;
+		line-height: 1.18;
+		margin-bottom: 10px;
 	}
+	/* Copy size per region via --copy-size / --copy-lh; the face and colour are fixed. */
+	:global(.modal-overlay .cartoon-modal.rules) .rules-page :is(p, dt, dd) {
+		margin-bottom: 0;
+		font:
+			700 var(--copy-size, 12px) / var(--copy-lh, 1.3) GatesBar,
+			GatesBody,
+			sans-serif;
+		background: none;
+		color: #f5eddb;
+		-webkit-text-fill-color: #f5eddb;
+		-webkit-text-stroke: 0;
+		filter: none;
+		text-shadow: 0 3px 4px rgb(0 0 0 / 0.55);
+	}
+	.rules-page :is(p, dd) {
+		margin-top: 0;
+		margin-inline: 0;
+	}
+	.rules-caption,
+	.rules-navigation span {
+		font:
+			700 10px/1.2 GatesBar,
+			GatesBody,
+			sans-serif;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #f5eddb;
+		text-shadow: 0 3px 4px rgb(0 0 0 / 0.55);
+	}
+
 	.rules-page {
 		flex: 1;
 		min-height: 0;
 		overflow: hidden;
 		overscroll-behavior: contain;
-		padding: 8px 12px 16px;
-		scrollbar-gutter: stable;
-	}
-	.rules-page p {
-		font:
-			500 14px/1.5 GatesBody,
-			Arial,
-			sans-serif;
-		margin: 0 0 14px;
-	}
-	.overview-section {
-		margin-bottom: 22px;
-	}
-	.rules-rtp {
-		text-align: center;
-	}
-	.rules-overview {
-		max-width: 760px;
-		margin: 20px auto;
-		text-align: center;
-	}
-	.rules-paytable {
-		width: min(700px, 100%);
-		margin: 0 auto 10px;
-		border-collapse: collapse;
-		font:
-			14px GatesBody,
-			Arial,
-			sans-serif;
-	}
-	.rules-paytable th,
-	.rules-paytable td {
-		padding: 2px 10px;
-		border-bottom: 1px solid #45618b66;
-		text-align: center;
-	}
-	.rules-paytable thead {
-		color: #ffdc12;
-	}
-	.rules-symbol-label {
 		display: flex;
-		align-items: center;
-		gap: 10px;
-		text-align: left;
-		font:
-			12px/1.2 Arial,
-			sans-serif;
+		flex-direction: column;
+		container-type: size;
 	}
-	.rules-symbol-label .rules-symbol {
-		flex: none;
-	}
-	.rules-symbol {
-		width: 32px;
-		height: 32px;
-		margin: auto;
-	}
-	.rules-cards {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 16px;
-		max-width: 880px;
-		margin-inline: auto;
-		padding: 8px 0 16px;
-	}
-	.rules-cards article {
+
+	/* A frame_1 card: the same nine-slice rim as the sheet over a darker navy fill. */
+	.rules-card {
+		--dialog-fill: linear-gradient(#132e74, #0a1a47);
 		position: relative;
 		isolation: isolate;
-		flex: 0 1 calc((100% - 32px) / 3);
-		padding: 26px;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
 		min-width: 0;
+		min-height: 0;
+		padding: 26px 26px 24px;
+		text-align: center;
 	}
-	.rules-cards article::before {
+	.rules-card::before {
+		content: '';
+		position: absolute;
+		inset: calc(var(--dialog-rim) * 0.25);
+		z-index: -1;
+		border-radius: calc(var(--dialog-rim) * 0.55);
+		background: var(--dialog-fill);
+	}
+	.rules-card::after {
 		content: '';
 		position: absolute;
 		inset: 0;
 		z-index: -1;
-		background: url('./assets/the-gates/ui/modal-frame.png') center / 115.87% 122.81%
-			no-repeat;
+		pointer-events: none;
+		border-style: solid;
+		border-width: var(--dialog-rim);
+		border-image: var(--dialog-frame);
+	}
+	.card-copy {
+		flex: 1;
+	}
+	.card-copy p + p {
+		margin-top: 1em;
 	}
 
-	h3 {
-		font:
-			18px/1.2 GatesCartoon,
-			system-ui;
-		color: #ffdc12;
-		margin: 0 0 12px;
-		text-transform: uppercase;
+	.rules-grid {
+		flex: 1 0 auto;
+		display: grid;
+		gap: 20px;
+		grid-auto-rows: auto;
 	}
-	.rules-cards strong {
-		display: block;
-		margin-bottom: 10px;
-		color: #ffdc12;
-		font-family: GatesCartoon, system-ui;
+	.rules-cards {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
-	/* Fixed native visible-art ratio. Copy fits inside; cards never resize to text. */
-	.native-cards {
-		max-width: 780px;
-		align-items: flex-start;
+	/* Ways to win: 3 + 2, the second row's cards wider (Figma 11932:161482). */
+	.ways-grid {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
 	}
-	.native-cards article {
-		flex: 0 0 calc((100% - 32px) / 3);
-		aspect-ratio: 1121 / 922;
-		min-height: 0;
-		overflow: hidden;
-		box-sizing: border-box;
-		display: flex;
-		flex-direction: column;
-		padding: 20px 24px;
+	.ways-grid > :global(*) {
+		grid-column: span 2;
 	}
-	.native-cards article::before {
-		background-size: 117.66% 129.39%;
-	}
-	.native-cards h3 {
-		flex: none;
-		font-size: 15px;
-		margin-bottom: 8px;
-	}
-	.native-cards .card-copy {
-		min-height: 0;
-		overflow: hidden;
-		overscroll-behavior: contain;
+	.ways-grid > :global(:nth-child(n + 4)) {
+		grid-column: span 3;
 	}
 	.general-cards {
-		align-items: flex-start;
-		gap: 20px;
-		max-width: 780px;
+		grid-template-columns: minmax(0, 0.74fr) minmax(0, 1fr);
 	}
-	.general-cards article {
-		display: flex;
-		flex-direction: column;
-		flex: 0 0 35%;
-		aspect-ratio: 320 / 480;
-		min-height: 0;
-		overflow: hidden;
-		box-sizing: border-box;
-		padding: 30px 26px;
-		text-align: center;
-	}
-	.general-cards article::before {
-		display: none;
-	}
-	.general-cards article:last-child {
-		flex-basis: calc(65% - 20px);
-		aspect-ratio: 565 / 480;
-	}
-
-	.general-copy {
-		min-height: 0;
-		overflow: hidden;
-		overscroll-behavior: contain;
+	.general-cards .rules-card {
+		padding: 40px 34px 30px;
 	}
 	.general-cards h3 {
-		flex: none;
-		font-size: clamp(20px, 2.5vw, 28px);
-		-webkit-text-stroke: 3px #051e3d;
-		paint-order: stroke fill;
+		margin-bottom: 22px;
 	}
-
-	/* UI guide: icon beside its title and copy, in as many columns as fit. The page scrolls
-	   rather than ever clipping a control (designer feedback 2026-11-26). */
-	.rules-controls {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 10px 16px;
-		padding: 2px 4px 4px;
-	}
-	.rules-controls article {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		min-width: 0;
+	.general-copy {
 		text-align: left;
 	}
-	.rules-controls h3 {
-		font-size: 14px;
-		margin: 0 0 2px;
+	.general-copy {
+		--copy-size: 13px;
+		--copy-lh: 1.45;
 	}
-	.rules-controls p {
-		font:
-			500 11.5px/1.22 GatesBody,
-			Arial,
-			sans-serif !important;
+
+	/* Overview: copy card left; MAXIMUM WIN and RTP cards, then four symbols, right. */
+	.rules-overview {
+		flex: 1 0 auto;
+		display: grid;
+		grid-template-columns: minmax(0, 602fr) minmax(0, 370fr);
+		grid-template-rows: minmax(0, 125fr) minmax(0, 125fr) minmax(0, 150fr) auto;
+		gap: 20px 21px;
+	}
+	.overview-copy {
+		grid-row: 1 / -1;
+		padding: 34px 40px;
+		text-align: left;
+	}
+	.overview-copy .card-copy {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-evenly;
+		gap: 14px;
+		font-size: 13px;
+	}
+	.overview-section {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: 0;
+	}
+	.overview-section h3 {
+		font-size: 1.25em;
+		margin-bottom: 4px;
+	}
+	.overview-section {
+		--copy-size: 1em;
+		--copy-lh: 1.4;
+	}
+	.rules-stat {
+		justify-content: center;
+		align-items: center;
+		gap: 8px;
+		padding: 20px;
+	}
+	.rules-stat strong {
+		font-size: 28px;
+		line-height: 1.15;
+		white-space: nowrap;
+	}
+	.rules-showcase {
+		display: flex;
+		align-items: center;
+		justify-content: space-around;
+		min-height: 0;
+	}
+	.showcase-symbol {
+		width: min(76px, 22%);
+		aspect-ratio: 1;
+	}
+	.rules-overview .rules-rtp {
+		--copy-size: 10px;
+		grid-column: 2;
+		text-align: center;
+		opacity: 0.85;
+	}
+
+	/* Paytable: 4 x 3 cards, art left, 12+ / 10-11 / 8-9 rows right (Figma 11932:161024). */
+	.pay-grid {
+		flex: 1;
+		min-height: 0;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-auto-rows: minmax(0, 1fr);
+		gap: 12px;
+	}
+	.pay-card {
+		flex-direction: row;
+		align-items: center;
+		gap: 14px;
+		padding: 20px 18px 20px 24px;
+		text-align: left;
+	}
+	.pay-icon {
+		flex: none;
+		width: min(84px, 36%);
+		aspect-ratio: 1;
+	}
+	.pay-card dl {
+		display: grid;
+		gap: 4px;
 		margin: 0;
-		color: #e7eefa;
 	}
-	.control-copy {
+	.pay-row {
+		display: grid;
+		grid-template-columns: minmax(44px, auto) auto;
+		column-gap: 8px;
+	}
+	.pay-row {
+		--copy-size: 14px;
+	}
+	.pay-row :is(dt, dd) {
+		white-space: nowrap;
+	}
+	.pay-text {
+		display: flex;
+		flex-direction: column;
 		min-width: 0;
+		height: 100%;
+		justify-content: center;
+	}
+	.pay-text h3 {
+		margin-bottom: 4px;
+	}
+	.pay-text p {
+		min-height: 0;
+		overflow: hidden;
+	}
+	.rules-page .rules-note {
+		--copy-size: 11px;
+		flex: none;
+		margin-top: 8px;
+		text-align: center;
+	}
+
+	/* Feature buy: copy, then the COST line pinned to the card foot. */
+	.buy-cost {
+		flex: none;
+		display: flex;
+		align-items: baseline;
+		justify-content: center;
+		gap: 10px;
+		margin-top: 8px;
+	}
+	.buy-cost strong {
+		font-size: 18px;
+		line-height: 1.2;
+		white-space: nowrap;
+	}
+
+	/* UI guide: tall cards, round gold-ring icon, white title, short copy (Figma 11932:162061).
+	   Every control stays listed; past the design's 12 the sheet scrolls, it never clips. */
+	.rules-controls {
+		display: grid;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		grid-auto-rows: minmax(196px, auto);
+		gap: 24px 20px;
+		box-sizing: border-box;
+		align-content: start;
+	}
+	.rules-controls .rules-card {
+		align-items: center;
+		padding: 26px 14px 24px;
+	}
+	.rules-controls h3 {
+		margin: 12px 0 8px;
+		font-size: 16px;
+		background: none;
+		-webkit-text-fill-color: #fff;
+		color: #fff;
+	}
+	.rules-controls {
+		--copy-size: 11.5px;
 	}
 	.control-art {
 		flex: none;
 		display: grid;
 		place-items: center;
-		width: 50px;
-		height: 44px;
+		height: 57px;
 	}
+	.rules-page[data-rules-page='7'] {
+		overflow-y: auto;
+	}
+	.rules-page.overflowing {
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: #ffdc12 transparent;
+		mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+	}
+	.rules-page.overflowing > :global(*) {
+		margin-bottom: 28px;
+	}
+
+	/* The design's round button: dark outline, gold ring, blue face. Nav arrows and guide icons. */
+	.rules-round,
 	.guide-disc {
+		position: relative;
 		display: grid;
 		place-items: center;
-		width: 44px;
-		height: 44px;
+		box-sizing: border-box;
+		width: 57px;
+		height: 57px;
+		min-width: 0;
+		min-height: 0;
+		padding: 0;
+		border: 2.5px solid #071330;
 		border-radius: 50%;
-		background: #fff;
-		box-shadow: 0 0 0 2px rgb(0 0 0 / 0.35);
+		background: linear-gradient(#ffd60a, #f39200);
+		box-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+		color: #fff;
+	}
+	.rules-round::before,
+	.guide-disc::before {
+		content: '';
+		position: absolute;
+		inset: 5px;
+		border-radius: 50%;
+		background: linear-gradient(#0b4fc4, #00268f);
+		box-shadow: 0 0 0 1.5px #000a4d;
+	}
+	.rules-round > :global(*),
+	.guide-disc > :global(*) {
+		position: relative;
+		filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.45));
+	}
+	.rules-round :global(.rules-arrow),
+	.guide-disc :global(.rules-arrow) {
+		width: 30px;
+		height: 14px;
+	}
+	.rules-round:disabled {
+		cursor: default;
+		filter: grayscale(0.85) brightness(0.55);
+		opacity: 0.75;
 	}
 	.guide-disc > img {
-		width: 62%;
-		height: 62%;
+		width: 50%;
+		height: 50%;
 		object-fit: contain;
+		filter: brightness(0) invert(1) drop-shadow(0 2px 1px rgb(0 0 0 / 0.45));
+	}
+	.guide-disc > img.guide-sign,
+	.guide-disc > img.guide-menu {
+		width: 38%;
+		height: 38%;
+	}
+	/* SPIN is the design's solid gold disc. */
+	.guide-disc--spin::before {
+		display: none;
 	}
 	.guide-disc--spin {
-		width: 46px;
-		height: 46px;
+		background: linear-gradient(#ffe27a, #f2a21c 60%, #c96a0a);
 	}
 	.guide-disc--spin > img {
-		width: 70%;
-		height: 70%;
+		width: 64%;
+		height: 64%;
+		filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.3));
 	}
-	/* The bar's +, − and menu glyphs are white art; on the guide's white discs they go black,
-	   as the portrait bar's steppers do (pressPlayBar.css .pp-p-step .pp-sign). */
-	.guide-disc > img.guide-sign {
-		width: 42%;
-		height: 42%;
-		filter: brightness(0);
+	/* The bonus mark keeps its own colours on the bar's coral face. */
+	.guide-disc--bonus::before {
+		background: #e96e60;
 	}
-	.guide-disc > img.guide-menu {
-		width: 48%;
-		height: 48%;
-		filter: brightness(0);
+	.guide-disc--bonus > img {
+		filter: none;
 	}
 	.guide-disc--icon :global(svg) {
 		width: 26px;
 		height: 26px;
-		color: #000;
-		fill: #000;
+		color: #fff;
+		fill: #fff;
 		stroke: currentColor;
 	}
 	.guide-disc--icon :global(.option-svg),
@@ -600,381 +769,133 @@
 		stroke: none;
 	}
 	.guide-stop {
-		width: 15px;
-		height: 15px;
+		width: 16px;
+		height: 16px;
 		border-radius: 3px;
-		background: #000;
-	}
-	.guide-bonus {
-		display: grid;
-		place-items: center;
-		width: 46px;
-		height: 42px;
-		border-radius: 6px;
-		background: #e96e60;
-		box-shadow: 0 0 0 2px rgb(0 0 0 / 0.35);
-	}
-	.guide-bonus > img {
-		width: 62%;
-		height: 62%;
-		object-fit: contain;
-	}
-	.guide-circle {
-		display: grid;
-		place-items: center;
-		width: 44px;
-		height: 44px;
-		box-sizing: border-box;
-		border: 2px solid #ffdc12;
-		border-radius: 50%;
-		background: #063e91;
-		color: white;
-	}
-	.guide-circle :global(.rules-arrow) {
-		width: 26px;
-		height: 15px;
-		object-fit: contain;
-	}
-	.guide-circle :global(svg) {
-		width: 22px;
-		height: 22px;
+		background: #fff;
 	}
 	.guide-key {
 		display: grid;
 		place-items: center;
-		width: 50px;
-		height: 28px;
+		min-width: 64px;
+		height: 32px;
 		box-sizing: border-box;
+		padding: 0 8px;
 		border: 2px solid #fff;
 		border-bottom-width: 4px;
-		border-radius: 7px;
+		border-radius: 8px;
 		color: #fff;
 		font:
-			700 10px GatesBody,
-			Arial,
+			700 11px GatesBar,
+			GatesBody,
 			sans-serif;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 	}
+
 	.rules-navigation {
-		position: relative;
+		flex: none;
 		display: flex;
-		gap: 12px;
 		align-items: center;
 		justify-content: center;
-		flex: none;
-		padding: 10px 80px 0;
-	}
-	.rules-navigation button {
-		padding: 0;
-		display: grid;
-		place-items: center;
-		width: 44px;
-		height: 44px;
-		min-height: 44px;
-		border: 2px solid #ffdc12;
-		background: #063e91;
-		color: white;
-		font:
-			30px/1 Arial,
-			sans-serif;
-	}
-	.rules-navigation button :global(.rules-arrow) {
-		width: 27px;
-		height: 15px;
-		object-fit: contain;
+		gap: 46px;
+		padding-top: 16px;
 	}
 	.rules-navigation span {
-		position: absolute;
-		right: 0;
-		bottom: 12px;
-		font:
-			12px GatesBody,
-			Arial,
-			sans-serif;
-		color: #d4e3f7;
-	}
-	@media (max-width: 650px) {
-		.rules-heading {
-			padding: 0 0 14px;
-		}
-		.rules-brand {
-			display: none;
-		}
-		.rules-cards article,
-		.general-cards article:first-child,
-		.general-cards article:last-child {
-			flex-basis: 100%;
-			max-width: 380px;
-		}
-		.rules-page {
-			padding: 8px 4px;
-		}
-		.rules-navigation {
-			padding-inline: 50px;
-		}
-	}
-	@media (max-height: 500px) {
-		.rules-heading {
-			min-height: 36px;
-		}
-		.rules-heading h2 {
-			font-size: 22px;
-		}
-		.overview-section {
-			margin-bottom: 22px;
-		}
-		.rules-rtp {
-			text-align: center;
-		}
-		.rules-overview {
-			margin: 0 auto;
-		}
-		.rules-navigation button {
-			width: 44px;
-			height: 44px;
-		}
-	}
-
-	/* Every sheet fits the viewport; navigation advances the remaining content. */
-	.rules-page {
-		overflow: hidden;
-		padding: 0;
-		scrollbar-gutter: auto;
-	}
-	.rules-overview {
-		height: 100%;
-		display: grid;
-		align-content: stretch;
-		grid-auto-rows: minmax(0, 1fr);
-		gap: 10px;
-		margin: 0 auto;
-	}
-	.overview-section h3 {
-		font-size: 16px;
-		margin-bottom: 6px;
-	}
-	.overview-section p {
-		margin-bottom: 0;
-	}
-	.overview-section {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		font:
-			700 14px/1.5 GatesBody,
-			sans-serif;
-		min-height: 0;
-		overflow: hidden;
-		margin: 0;
-	}
-	.rules-cards {
-		height: 100%;
-		padding: 0;
-		gap: 12px;
-		align-content: center;
-	}
-	.native-cards {
-		max-width: none;
-	}
-	.native-cards article {
-		flex: 0 0 var(--card-width);
-		width: var(--card-width);
-		max-width: none;
-		padding: 20px 22px;
-	}
-	.native-cards .card-copy,
-	.general-copy {
-		overflow: hidden;
-		font:
-			800 12px/1.35 GatesBody,
-			sans-serif;
-	}
-	.overview-section p,
-	.card-copy p,
-	.general-copy p {
-		font: inherit !important;
-	}
-	.general-cards {
-		max-width: none;
-		align-items: center;
-		flex-wrap: nowrap;
-	}
-	.general-cards article {
-		flex: 0 0 auto !important;
-		width: min(35%, calc((100cqh - 16px) * 320 / 480));
-		max-height: 100%;
-		padding: 24px;
-	}
-	.general-cards article:last-child {
-		width: min(62%, calc((100cqh - 16px) * 565 / 480));
-	}
-	.rules-page {
-		container-type: size;
-	}
-	/* The guide is the one sheet that may outgrow the frame: it scrolls, never clips. */
-	.rules-page[data-rules-page='7'] {
-		overflow-y: auto;
-		scrollbar-width: thin;
-		scrollbar-color: #ffdc12 transparent;
-	}
-	.rules-controls {
-		box-sizing: border-box;
-		align-content: start;
-	}
-	.rules-page[data-rules-page='2'] {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-	}
-	.rules-paytable {
-		font-size: 12px;
-	}
-	.rules-page[data-rules-page='2'] > p {
-		flex: none;
-		font-size: 11px;
-		margin: 8px 0 0;
-	}
-	@media (max-width: 650px) {
-		.rules-controls {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	@media (max-width: 480px) {
-		.rules-controls {
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-	@media (max-width: 650px) {
-		.general-cards article,
-		.general-cards article:last-child {
-			width: min(100%, calc((100cqh - 12px) * 320 / 480));
-		}
-		.general-cards article:last-child {
-			aspect-ratio: 320 / 480;
-		}
-		.rules-heading {
-			min-height: 40px;
-			padding-bottom: 8px;
-		}
-		.rules-navigation {
-			padding-top: 8px;
-		}
-		.rules-navigation span {
-			font-size: 9px;
-			bottom: 0;
-		}
-	}
-	@media (max-height: 500px) {
-		.rules-heading {
-			min-height: 24px;
-			padding-bottom: 4px;
-		}
-		.rules-heading h2 {
-			font-size: 18px;
-		}
-		.rules-navigation {
-			padding-top: 4px;
-		}
-		.rules-navigation button {
-			width: 32px;
-			height: 32px;
-			min-height: 32px;
-		}
-		.rules-controls {
-			gap: 8px 18px;
-		}
-		.native-cards article {
-			padding: 16px 20px;
-		}
-		.native-cards h3 {
-			font-size: 12px;
-			margin-bottom: 5px;
-		}
-		.overview-section p {
-			font-size: 12px;
-		}
-	}
-
-	@media (max-height: 500px) {
-		.rules-heading h2 {
-			font-size: clamp(14px, 4.5vh, 20px);
-		}
-		.overview-section h3 {
-			font-size: clamp(12px, 3.8vh, 16px);
-			margin-bottom: 5px;
-		}
-		.overview-section {
-			font-size: clamp(10px, 3.2vh, 13px);
-			line-height: 1.3;
-		}
-		.rules-page p {
-			font-size: inherit;
-		}
-		.rules-navigation button {
-			width: 28px;
-			height: 28px;
-			min-height: 28px;
-		}
-		.rules-navigation button :global(.rules-arrow) {
-			width: 19px;
-			height: 11px;
-		}
-		.rules-navigation span {
-			font-size: 9px;
-			bottom: 8px;
-		}
+		min-width: 64px;
+		text-align: center;
 	}
 
 	/* Small viewports scroll whole semantic pages, never create extra sheets. */
 	.rules-page.scrollable {
+		display: block;
 		overflow-y: auto;
 		overflow-x: hidden;
-		display: block;
-		padding: 4px 8px 12px;
+		padding-bottom: 12px;
 	}
-	.scrollable .rules-overview,
-	.scrollable .rules-cards,
-	.scrollable .rules-controls {
-		height: auto;
-		align-content: start;
+	.scrollable :is(.rules-grid, .rules-overview) {
+		grid-auto-rows: auto;
+		grid-template-rows: none;
+	}
+	.scrollable .rules-card {
+		min-height: 118px;
 	}
 	.scrollable .rules-overview {
-		grid-auto-rows: auto;
-		gap: 20px;
+		grid-template-rows: repeat(4, auto);
 	}
-	.scrollable .overview-section {
+	.scrollable .pay-text p {
 		overflow: visible;
 	}
-	.scrollable .rules-cards {
-		flex-wrap: wrap;
+	.scrollable .rules-showcase {
+		min-height: 90px;
 	}
-	.scrollable .general-cards article,
-	.scrollable .general-cards article:last-child {
-		width: min(100%, 360px);
-		max-height: none;
+	@container (max-width: 900px) {
+		.pay-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
 	}
-	.scrollable .rules-controls {
-		grid-auto-rows: auto;
+	@container (max-width: 760px) {
+		.rules-controls {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
-	/* A scrolling guide fades out at its foot, so the cut reads as "more below"; the padding lets
-	   the last control scroll clear of the fade. */
-	.rules-page.scrollable[data-rules-page='7'] {
-		mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+	@container (max-width: 540px) {
+		.pay-grid,
+		.rules-cards,
+		.general-cards,
+		.rules-overview {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.pay-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.ways-grid > :global(*),
+		.ways-grid > :global(:nth-child(n + 4)) {
+			grid-column: auto;
+		}
+		.overview-copy,
+		.rules-overview .rules-rtp {
+			grid-row: auto;
+			grid-column: auto;
+		}
+		.rules-controls {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.pay-card {
+			flex-direction: column;
+			gap: 6px;
+			padding: 22px 16px;
+			text-align: center;
+		}
 	}
-	.scrollable .rules-controls {
-		padding-bottom: 28px;
+	@media (max-width: 650px) {
+		.rules-heading {
+			padding: 4px 46px 12px;
+		}
+		:global(.modal-overlay .cartoon-modal.rules) .rules-heading h2 {
+			font-size: 22px;
+			text-align: center;
+		}
 	}
-	.scrollable .rules-paytable {
-		min-height: 420px;
-	}
-
-	.rules-rtp {
-		flex: none;
-		margin: 0 0 8px;
-		text-align: center;
-		font:
-			700 clamp(9px, 1.2vw, 12px) / 1.25 GatesBody,
-			sans-serif;
+	@media (max-height: 500px) {
+		.rules-heading {
+			padding-bottom: 8px;
+		}
+		:global(.modal-overlay .cartoon-modal.rules) .rules-heading h2 {
+			font-size: 20px;
+		}
+		.overview-copy .card-copy {
+			font-size: clamp(10px, 3.2vh, 13px);
+		}
+		.rules-navigation {
+			padding-top: 6px;
+		}
+		.rules-round {
+			width: 40px;
+			height: 40px;
+		}
+		.rules-round::before {
+			inset: 3.5px;
+		}
 	}
 </style>

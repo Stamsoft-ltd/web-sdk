@@ -10,31 +10,37 @@ test('rules navigation uses sharp vector arrows, reverses next, keeps keyboard p
 	assert.match(ui, /event.key === 'ArrowRight'/);
 	assert.match(ui, /content.scrollTop = 0/);
 });
-test('native rules cards hold aspect and fit bold copy without scrolling', () => {
-	const ui = src('components/Rules.svelte'),
-		css = src('figma.css');
-	assert.match(ui, /aspect-ratio: 1121 \/ 922;\s*min-height: 0;\s*overflow: hidden/);
-	assert.match(ui, /aspect-ratio: 320 \/ 480/);
-	assert.match(ui, /aspect-ratio: 565 \/ 480/);
-	assert.match(ui, /\.native-cards \.card-copy\s*\{[^}]*min-height: 0;[^}]*overflow: hidden/);
-	assert.match(ui, /\.general-copy\s*\{[^}]*min-height: 0;[^}]*overflow: hidden/);
-	assert.match(css, /\.cartoon-modal.rules \.rules-cards p\s*\{[^}]*font-weight: 800/);
+test('rules v3 cards: frame_1 rim on navy, design grids, copy grows and the sheet scrolls', () => {
+	const ui = src('components/Rules.svelte');
+	assert.match(ui, /\.rules-card \{[^}]*--dialog-fill: linear-gradient\(#132e74, #0a1a47\)/);
+	assert.match(ui, /\.pay-grid \{[^}]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
+	assert.match(ui, /\.rules-cards \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+	assert.match(ui, /\.rules-controls \{[^}]*grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
+	// Long copy never clips: cards grow, an overflowing sheet scrolls with a fade.
+	assert.match(ui, /\.rules-page\.overflowing \{[^}]*overflow-y: auto;/);
+	assert.match(ui, /use:watchOverflow/);
+	// The page title must out-rank figma.css's `.cartoon-modal.wide h2 { display: none }`.
+	assert.match(ui, /:global\(\.modal-overlay \.cartoon-modal\.rules\) \.rules-heading h2 \{\s*display: block;/);
 	assert.match(ui, /aria-label=\{t\('LEGAL NOTICE'\)\}/);
+	assert.match(ui, /t\('GENERAL DISCLAIMER'\)/);
+	// Every mode is listed with its contract cost, Mystery Extreme included.
+	assert.match(ui, /each RULE_BUYS\.slice\(start, start \+ capacity\) as mode/);
+	assert.match(ui, /\{COSTS\[mode\]\}× \{t\('BET'\)\}/);
 });
-test('legal frame uses original nine-sliced artwork, without stretching corner pixels', () => {
+test('every dialog wears the Figma 11865:23631 frame: one nine-slice rim over the blue fill', () => {
 	const frame = src('components/RulesFrame.svelte');
-	assert.match(frame, /modal-frame.png/);
-	assert.match(frame, /grid-template-columns: 26px minmax\(0, 1fr\) 26px/);
-	const xs = [99, 199, 1120],
-		ys = [135, 235, 957],
-		widths = [100, 921, 100],
-		heights = [100, 722, 100];
-	assert.equal(xs[0] + widths.reduce((a, b) => a + b), 1220);
-	assert.equal(ys[0] + heights.reduce((a, b) => a + b), 1057);
-	for (let i = 1; i < 3; i++) {
-		assert.equal(xs[i - 1] + widths[i - 1], xs[i]);
-		assert.equal(ys[i - 1] + heights[i - 1], ys[i]);
-	}
+	assert.match(frame, /class="rules-native-frame dialog-frame"/);
+	const css = src('figma.css');
+	assert.match(css, /--dialog-frame: url\('\.\/assets\/the-gates\/dialog\/frame-1\.webp'\) 80 \/ var\(--dialog-rim\)/);
+	assert.match(css, /--dialog-fill: linear-gradient\(#215cc7, #0a246b\)/);
+	assert.match(css, /\.modal-overlay \.cartoon-modal:not\(\.wide\) \.modal-frame::after,/);
+	assert.match(css, /border-image: none;/);
+	assert.match(css, /inset: calc\(var\(--dialog-rim\) \* 0\.25\)/);
+	assert.match(src('components/Rules.svelte'), /border-image: var\(--dialog-frame\)/);
+	assert.match(src('components/ReplaySummary.svelte'), /<div class="dialog-frame" aria-hidden="true"><\/div>/);
+	const webp = readFileSync(new URL('../static/assets/the-gates/dialog/frame-1.webp', import.meta.url));
+	assert.equal(webp.toString('ascii', 12, 16), 'VP8X');
+	assert.deepEqual([webp.readUIntLE(24, 3) + 1, webp.readUIntLE(27, 3) + 1], [966, 322]);
 });
 
 test('updated info copy is separate from modal copy and matches v7.1 Key accounting', async () => {

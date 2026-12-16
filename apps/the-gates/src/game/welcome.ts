@@ -7,47 +7,76 @@ export const WELCOME_CARDS = [
 ] as const;
 
 /**
- * Splash v2 (Figma 11803:23629, 2026-12-07) on its 1200x670 stage: three temple gates carry an
- * illustration, a gold title and the copy; the logo sits above, the continue plate below and
- * Sefi in the bottom-right corner. Boxes are the Figma nodes' own.
+ * Splash v4 (Figma 11988:15053 "Splash screen v2", user 2026-12-11) on its 1200x670 stage: three
+ * temple gates with their art panels drawn in (the middle one with the max-win medallion and the
+ * live "25,000×"), a cascade of three board symbols on the left gate, the tilted Key on the right;
+ * gold titles and copy under each panel, the logo above, the continue plate below and Sefi in the
+ * bottom-right corner. Boxes are the Figma nodes' own; art built by tools/restyle/build-splash-v4.py.
  */
-export const SPLASH_ROOT = './assets/the-gates/splash-v2/';
-export const SPLASH_GATES = [
+export const SPLASH_ROOT = './assets/the-gates/splash-v4/';
+type SplashArt = { src: string; x: number; y: number; width: number; height: number };
+export type SplashCard = {
+	frame: string;
+	box: { x: number; y: number; width: number; height: number };
+	/** A separate panel layer under the illustration (v3); v4 gates carry their panel. */
+	panel?: SplashArt;
+	illus?: SplashArt;
+	textX: number;
+	titleY: number;
+	copyY: number;
+	figure?: { text: string; y: number };
+};
+export const SPLASH_GATES: readonly SplashCard[] = [
 	{
-		gate: 'gate-left',
+		frame: 'gate-left',
 		box: { x: 31, y: 174, width: 365, height: 405 },
-		illus: { src: 'illus-cascade', x: 128, y: 245, width: 172, height: 130 },
+		illus: { src: 'illus-cascade', x: 112, y: 246, width: 190, height: 129 },
 		textX: 210,
+		titleY: 392,
+		copyY: 432,
 	},
 	{
-		gate: 'gate-center',
+		frame: 'gate-center',
 		box: { x: 354, y: 159, width: 388, height: 430 },
 		illus: { src: 'illus-maxwin', x: 405, y: 164, width: 281, height: 277 },
 		textX: 545,
+		titleY: 392,
+		copyY: 432,
 		figure: { text: '25,000×', y: 276 },
 	},
 	{
-		gate: 'gate-right',
+		frame: 'gate-right',
 		box: { x: 701, y: 174, width: 365, height: 405 },
-		illus: { src: 'illus-bonus', x: 794, y: 244, width: 175, height: 129 },
+		illus: { src: 'illus-key', x: 789.1, y: 232.99, width: 182.589, height: 162.79 },
 		textX: 880,
+		titleY: 392,
+		copyY: 432,
 	},
-] as const;
-/** Every splash v2 file, for the loading warm-up and the package list. */
+];
+/** Every splash v4 file, for the loading warm-up and the package list. */
 export const SPLASH_FILES = [
-	'bg',
-	'continue-plate',
-	...SPLASH_GATES.flatMap((g) => [g.gate, g.illus.src]),
+	...new Set([
+		'bg',
+		'continue-plate',
+		...SPLASH_GATES.flatMap((g) => [
+			g.frame,
+			...(g.panel ? [g.panel.src] : []),
+			...(g.illus ? [g.illus.src] : []),
+		]),
+	]),
 ].map((name) => `${SPLASH_ROOT}${name}.webp`);
-export const SPLASH_TITLE = { y: 392, size: 25, width: 270 } as const;
-export const SPLASH_COPY = { y: 432, size: 15, width: 220 } as const;
-export const SPLASH_LOGO = { x: 417, y: 6, width: 256, height: 192 } as const;
-export const SPLASH_PLATE = { x: 401, y: 578, width: 288, height: 70, textY: 595, size: 19 } as const;
+export const SPLASH_TITLE = { size: 25, width: 270 } as const;
+export const SPLASH_COPY = { size: 15, width: 220 } as const;
+/** The logo art's ink box inside the design's logo node (417,6 265x199, object-cover). */
+export const SPLASH_LOGO = { x: 421, y: 30, width: 257, height: 149 } as const;
+export const SPLASH_PLATE = { x: 401, y: 578, width: 288, height: 70, size: 19 } as const;
 /**
- * Sefi's corner on the splash (Figma "mascot" node box). The live base-game video plays here and
- * flies to its in-game box when the player continues (user, 2026-12-07).
+ * Sefi's corner on the splash. The live base-game video plays here and flies to its in-game box
+ * when the player continues (user, 2026-12-07). Matched to the v4 design still's INK (1009,440 to
+ * 1169,626 in its 220 node at 980,425): same ink height, feet line and centre (the video frames
+ * Sefi differently from the still), so the box is the video's height-limited square.
  */
-export const SPLASH_MASCOT = { x: 980, y: 425, width: 220, height: 220 } as const;
+export const SPLASH_MASCOT = { x: 990, y: 434, width: 193, height: 193 } as const;
 /** Portrait shows one gate at a time, this wide, under the logo. */
 export const SPLASH_PORTRAIT_GATE = { x: 30, y: 172, width: 300 } as const;
 

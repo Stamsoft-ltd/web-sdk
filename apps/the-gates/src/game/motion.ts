@@ -25,6 +25,35 @@ export type Wave = {
 	tail: number;
 	mysteryTease?: boolean;
 };
+
+/**
+ * Gold column glow over each Mystery tease reel (user 2026-12-11: "show the 2 keys and then have
+ * suspense for the others, like we do in other games"). Timing is the Mystery entry's own
+ * (cellMotion / mysteryTeaseReel): each of reels 3-6 glows from the moment the reel before it lands
+ * until its own cells land. A skip (cut) drops the windows.
+ */
+export function teaseWindows(wave: Wave, offsets: number[][]) {
+	if (!wave.mysteryTease || wave.kind !== 'spin' || wave.cut !== null) return [];
+	const landed = offsets.map((column, reel) =>
+		Math.max(
+			...column.map((offset, row) => {
+				const m = cellMotion(wave, reel, row, offset);
+				return m.delay + m.duration;
+			}),
+			0,
+		),
+	);
+	return [2, 3, 4, 5]
+		.filter((reel) => reel < landed.length)
+		.map((reel) => ({ reel, from: landed[reel - 1], to: landed[reel] }));
+}
+/** Glow strength for one tease window: eases in, breathes while waiting, flares and fades on landing. */
+export function teaseGlow(elapsed: number, window: { from: number; to: number }) {
+	if (elapsed < window.from || elapsed > window.to + 260) return 0;
+	if (elapsed > window.to) return 1.2 * (1 - (elapsed - window.to) / 260);
+	const t = elapsed - window.from;
+	return Math.min(1, t / 180) * (0.7 + 0.3 * Math.sin(t / 95));
+}
 export function skipAdjust(delay: number, duration: number, cut: number | null, tail = 130) {
 	if (cut === null || delay + duration <= cut) return { delay, duration };
 	const end = Math.min(delay + duration, cut + tail);

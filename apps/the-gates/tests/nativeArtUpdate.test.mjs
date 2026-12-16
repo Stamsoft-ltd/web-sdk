@@ -62,6 +62,8 @@ test('Wild keeps its motion rig and Key-style layer; stat titles stay translated
 
 test('stat fills stay inset behind the native ornamental frame at every breakpoint', () => {
 	const panels = source('game/gpuPanels.ts');
-	assert.match(panels, /16 \* scale,\s*12 \* scale,\s*width - 32 \* scale,\s*height - 24 \* scale/);
+	// frame_1: blue fill inset a quarter rim (8.57 of 34.29), radius 0.55 rim, under 80px 2x slices.
+	assert.match(panels, /roundRect\(rim \* 0.25, rim \* 0.25, width - rim \* 0.5, height - rim \* 0.5, rim \* 0.55\)/);
+	assert.match(panels, /leftWidth: 80,/);
 	assert.doesNotMatch(panels, /roundRect\(2, 2, width - 4, height - 4, 10\)/);
 });

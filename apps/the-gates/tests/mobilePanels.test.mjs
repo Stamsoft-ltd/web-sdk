@@ -93,8 +93,8 @@ test('all four stat cards use ornate frames only on desktop; no Remaining label 
 	assert.doesNotMatch(panels, /String\(i \+ 1\)/);
 	assert.doesNotMatch(src('components/ScenePanels.svelte'), /REMAINING/);
 	const desktop = statPanelLayout(1200, 583, true);
-	assert.deepEqual(desktop.freeSpins, { x: 1000, y: 118, width: 175, height: 115 });
-	assert.deepEqual(desktop.totalWin, { x: 1000, y: 240, width: 175, height: 115 });
+	assert.deepEqual(desktop.freeSpins, { x: 1000, y: 60, width: 175, height: 115 });
+	assert.deepEqual(desktop.totalWin, { x: 1000, y: 182, width: 175, height: 115 });
 });
 
 test('base, Chance and Feature gate metadata cannot reveal bonus-only cards', async () => {

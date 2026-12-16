@@ -5,6 +5,11 @@
  * bonus row (704px, the width portrait already used) to keep both rows flush.
  */
 export const BUY_GAP = 12;
+/**
+ * Buy menu v2 (Figma 11869:54573, 2026-12-08): every card wears the gold frame_1 rim, 10 units
+ * outside its face (the card sizes below are the faces).
+ */
+export const BUY_RIM = 10;
 export const BUY_WIDE_CARD = { width: 525, height: 166 };
 export const BUY_TALL_CARD = { width: 346, height: 326 };
 export const BUY_STEPPER = { width: 228, height: 64 };
@@ -14,21 +19,23 @@ export const BUY_MARGIN = 24;
 export const BUY_CLOSE_CLEARANCE = 60;
 export const BUY_MAX_SCALE = 1.6;
 export const BUY_BONUS_COUNT = 4;
-/** Two feature cards span the bonus row: (4 x 346 + 3 x 12 - 12) / 2. */
-export const BUY_FEATURE_WIDTH = BUY_TALL_CARD.width * 2 + BUY_GAP;
+/** Two feature cards (rims included) span the bonus row: 2 x (366) + 12 - 2 x 10. */
+export const BUY_FEATURE_WIDTH = (BUY_TALL_CARD.width + BUY_RIM * 2) * 2 + BUY_GAP - BUY_RIM * 2;
+const WIDE_OUTER = BUY_WIDE_CARD.height + BUY_RIM * 2,
+	TALL_OUTER = { width: BUY_TALL_CARD.width + BUY_RIM * 2, height: BUY_TALL_CARD.height + BUY_RIM * 2 };
 
 export type BuyLayout = 'landscape' | 'portrait';
 export type BuyFit = { layout: BuyLayout; width: number; height: number; scale: number };
 
 /** 2 feature cards in one row, the 4 bonus cards in the next. */
 const landscape = {
-	width: BUY_TALL_CARD.width * BUY_BONUS_COUNT + BUY_GAP * (BUY_BONUS_COUNT - 1),
-	height: BUY_WIDE_CARD.height + BUY_TALL_CARD.height + BUY_STEPPER.height + BUY_GAP * 2,
+	width: TALL_OUTER.width * BUY_BONUS_COUNT + BUY_GAP * (BUY_BONUS_COUNT - 1),
+	height: WIDE_OUTER + TALL_OUTER.height + BUY_STEPPER.height + BUY_GAP * 2,
 };
 /** Narrow screens: feature cards stacked full width, bonus cards 2 + 2. */
 const portrait = {
-	width: BUY_TALL_CARD.width * 2 + BUY_GAP,
-	height: BUY_WIDE_CARD.height * 2 + BUY_TALL_CARD.height * 2 + BUY_STEPPER.height + BUY_GAP * 4,
+	width: TALL_OUTER.width * 2 + BUY_GAP,
+	height: WIDE_OUTER * 2 + TALL_OUTER.height * 2 + BUY_STEPPER.height + BUY_GAP * 4,
 };
 
 export function fitBuyMenu(viewportWidth: number, viewportHeight: number): BuyFit {

@@ -1,10 +1,21 @@
 <script lang="ts">
+	import { visualRect } from '../game/visualRect';
 	import { portalPalette } from '../game/portalClose';
 	import { applyPortalClose, drawPortalClose } from '../game/portalCloseVfx';
 	import { PORTRAIT_ART_ROOT } from '../game/art';
 	import { playGameSound } from '../game/audio';
 	import { untrack, onMount } from 'svelte';
-	import { Container, Text, Matrix, Graphics } from 'pixi.js';
+	import { Container, FillGradient, Text, Matrix, Graphics, Sprite } from 'pixi.js';
+	import { artTier } from '../game/art';
+	import { loadAssetImage } from '../game/imageAssets';
+	import {
+		BONUS_LAYERS,
+		bonusLayerFrame,
+		bonusLayerPivot,
+		bonusLayerSrc,
+		type BonusLayer,
+	} from '../game/bonusLayers';
+	import { winStageFit } from '../game/winLayers';
 	import { Physics } from '@esotericsoftware/spine-core';
 	import { useGpu } from '../game/gpuContext';
 	import { runtime } from '../game/playback.svelte';
@@ -50,15 +61,20 @@
 			remove = () => {},
 			bounds: DOMRect;
 		const layout = () => {
-			bounds = element.getBoundingClientRect();
+			bounds = visualRect(element);
 		};
 		const observer = new ResizeObserver(() => {
 			layout();
 			engine.invalidate();
 		});
 		observer.observe(element);
+		// Bonus won and the bonus summary share the v8 layered art (Figma 11948:6133): the summary
+		// swaps YOU WON for a live BONUS COMPLETE and puts the counting total on the plate.
+		const layered: BonusLayer[] | null = BONUS_LAYERS[artTier(tier)];
 		void Promise.all([
-			loadRig(`bonus-${tier}`, `bonus-${tier}`, MOTION_ROOT),
+			layered
+				? Promise.all(layered.map((layer) => loadAssetImage(bonusLayerSrc(artTier(tier), layer.name))))
+				: loadRig(`bonus-${tier}`, `bonus-${tier}`, MOTION_ROOT),
 			loadRig(
 				`gate-${tier}`,
 				`gate-${tier}`,
@@ -75,8 +91,24 @@
 					content = new Container(),
 					gate = engine.pose(gateData),
 					award = new Container(),
-					pose = engine.pose(data);
-				pose.actor.playIntro('enter', 'idle');
+					pose = layered ? null : engine.pose(data as Exclude<typeof data, HTMLImageElement[]>);
+				pose?.actor.playIntro('enter', 'idle');
+				const overlayElement = element.closest<HTMLElement>('[data-pixi-overlay]') ?? element;
+				const stage = new Container();
+				const views = (layered ?? []).map((layer, i) => {
+					const pivot = bonusLayerPivot(layer.name),
+						sprite = new Sprite(engine.texture((data as HTMLImageElement[])[i])),
+						view = new Container();
+					sprite.anchor.set(pivot.x, pivot.y);
+					sprite.width = layer.width;
+					sprite.height = layer.height;
+					view.addChild(sprite);
+					view.label = layer.name;
+					stage.addChild(view);
+					return { layer, view, base: { x: layer.x + pivot.x * layer.width, y: layer.y + pivot.y * layer.height } };
+				});
+				let relayoutPlate = () => {},
+					plateCount: Text | null = null;
 				const makeText = (text: string, size: number, color = 0xfff3ad) => {
 					const label = new Text({
 						text,
@@ -109,6 +141,71 @@
 					value.position.y = top + valueH / 2;
 					caption.position.y = top + valueH + AWARD_GAP + captionH / 2;
 				};
+				// Live spin count on the shared plate (v7, Figma frame_1 300x90 + "10" / "FREE SPINS":
+				// white Titan One with a navy outline, the number larger).
+				const plate = views.find((v) => v.layer.name === 'spins-plate');
+				if (plate) {
+					const spinText = (text: string, size: number) =>
+						new Text({
+							text,
+							style: {
+								fontFamily: 'GatesCartoon',
+								fontSize: size,
+								fill: 0xffffff,
+								stroke: { color: 0x0a1f52, width: size * 0.16, join: 'round' },
+								dropShadow: { color: 0x000000, alpha: 0.35, blur: 2, distance: 2, angle: Math.PI / 2 },
+							},
+						});
+					const count = spinText(isSummary ? format(target, target) : String(spinCount), 40),
+						words = spinText(t(isSummary ? 'TOTAL WIN' : 'FREE SPINS').toUpperCase(), 21);
+					const line = new Container();
+					line.addChild(count, words);
+					relayoutPlate = () => {
+						words.x = count.width + 8;
+						words.y = (count.height - words.height) / 2 + 3;
+						line.pivot.set((count.width + 8 + words.width) / 2, count.height / 2);
+						line.y = -3;
+						line.scale.set(1);
+						line.scale.set(Math.min(1, (plate.layer.width - 70) / Math.max(1, line.width)));
+					};
+					relayoutPlate();
+					plateCount = count;
+					plate.view.addChild(line);
+				}
+				// Summary: BONUS COMPLETE in YOU WON's place, in the gold heading gradient.
+				const youWon = views.find((v) => v.layer.name === 'text-you-won');
+				if (isSummary && youWon) {
+					youWon.view.removeChildren();
+					const done = new Text({
+						text: t('BONUS COMPLETE').toUpperCase(),
+						style: {
+							fontFamily: 'GatesCartoon',
+							fontSize: 52,
+							fill: new FillGradient({
+								type: 'linear',
+								start: { x: 0, y: 0 },
+								end: { x: 0, y: 1 },
+								colorStops: [
+									{ offset: 0, color: '#ffed99' },
+									{ offset: 0.55, color: '#ffc233' },
+									{ offset: 1, color: '#e58514' },
+								],
+								textureSpace: 'local',
+							}),
+							stroke: { color: 0x140d1f, width: 6, join: 'round' },
+							// Pixi 8.8.1 draws gradient text a padding-width off its box: keep it 0.
+							padding: 0,
+							dropShadow: { color: 0x000000, alpha: 0.55, blur: 4, distance: 3, angle: Math.PI / 2 },
+						},
+					});
+					const pivot = bonusLayerPivot('text-you-won');
+					done.anchor.set(0.5);
+					done.pivot.x = -1.5;
+					done.position.set((0.5 - pivot.x) * youWon.layer.width, (0.5 - pivot.y) * youWon.layer.height);
+					// Wider than YOU WON's box is fine; keep it within the banner's width.
+					done.scale.set(Math.min(1, 560 / Math.max(1, done.width), (youWon.layer.height + 8) / Math.max(1, done.height)));
+					youWon.view.addChild(done);
+				}
 				heading.visible = isSummary;
 				heading.position.y = -240;
 				const reserve = value.getLocalBounds().width;
@@ -117,7 +214,8 @@
 				stackAward();
 				award.addChild(value, caption);
 				root.addChild(gate.view, content);
-				content.addChild(pose.view, award, heading);
+				if (pose) content.addChild(pose.view, award, heading);
+				else content.addChild(stage);
 				const closeFx = new Graphics();
 				root.addChild(closeFx);
 				const started = performance.now();
@@ -135,15 +233,21 @@
 							finish: runtime.finishCount,
 							transition: runtime.bonusTransition,
 						}));
-						pose.begin();
-						if (state.reduced) pose.actor.sample('setup', 0);
-						else pose.actor.update(dt * (isSummary ? 1 : 0.7));
 						const elapsed = now - started;
+						if (pose) {
+							pose.begin();
+							if (state.reduced) pose.actor.sample('setup', 0);
+							else pose.actor.update(dt * (isSummary ? 1 : 0.7));
+						}
 						if (state.finish && finishAt === null) finishAt = elapsed;
 						if (isSummary) {
 							const count = celebrationCount(target, elapsed, 1050, state.reduced, finishAt);
 							if (count.done && runtime.counting) runtime.counting = false;
 							const text = untrack(() => format(count.value, target));
+							if (plateCount && plateCount.text !== text) {
+								plateCount.text = text;
+								relayoutPlate();
+							}
 							if (value.text !== text) {
 								value.text = text;
 								value.scale.set(
@@ -156,20 +260,35 @@
 							origin = engine.origin,
 							cx = bounds.left - origin.left + bounds.width / 2,
 							cy = bounds.top - origin.top + bounds.height / 2;
-						pose.view.position.set(cx, cy);
-						pose.view.scale.set(scale, -scale);
-						const bone = pose.actor.skeleton.findBone('award')!;
-						award.setFromMatrix(
-							new Matrix(
-								scale * bone.a,
-								-scale * bone.c,
-								-scale * bone.b,
-								scale * bone.d,
-								cx + scale * bone.worldX,
-								cy - scale * bone.worldY,
-							),
-						);
-						award.alpha = pose.actor.skeleton.findSlot('award')?.color.a ?? 1;
+						if (pose) {
+							pose.view.position.set(cx, cy);
+							pose.view.scale.set(scale, -scale);
+							const bone = pose.actor.skeleton.findBone('award')!;
+							award.setFromMatrix(
+								new Matrix(
+									scale * bone.a,
+									-scale * bone.c,
+									-scale * bone.b,
+									scale * bone.d,
+									cx + scale * bone.worldX,
+									cy - scale * bone.worldY,
+								),
+							);
+							award.alpha = pose.actor.skeleton.findSlot('award')?.color.a ?? 1;
+						} else {
+							// Layered art fills the whole overlay like the win screens.
+							const full = visualRect(overlayElement),
+								fit = winStageFit(full.width, full.height);
+							stage.scale.set(fit.scale);
+							stage.position.set(full.left - origin.left + fit.x, full.top - origin.top + fit.y);
+							for (const v of views) {
+								const f = bonusLayerFrame(v.layer.name, elapsed, state.reduced);
+								v.view.position.set(v.base.x + f.x, v.base.y + f.y);
+								v.view.scale.set(f.scaleX, f.scaleY);
+								v.view.rotation = f.rotation;
+								v.view.alpha = f.alpha;
+							}
+						}
 						heading.position.set(cx, cy - 270 * scale);
 						heading.scale.set(scale);
 						const transition = bonusTransitionFrame(state.transition, now);
@@ -230,7 +349,9 @@
 									state.reduced,
 								);
 							}
-							if (!transition.portalVisible) {
+							// The layered v7 won screens have nothing behind the banner: the rig's old
+							// lifebuoy rim + swirl would show as a white ring (user 2026-12-09).
+							if (!transition.portalVisible || layered) {
 								for (const name of ['portal-vortex', 'portal-rim']) {
 									const slot = gate.actor.skeleton.findSlot(name);
 									if (slot) slot.color.a = 0;
@@ -245,7 +366,7 @@
 						element.dataset.bonusTransition = state.transition?.kind ?? 'hold';
 						element.dataset.bonusScale = transition.artScale.toFixed(3);
 
-						const playing = pose.actor.state.getCurrent(0)?.animation?.name ?? 'setup';
+						const playing = pose?.actor.state.getCurrent(0)?.animation?.name ?? 'layers-v6';
 						if (element.dataset.spinePlaying !== playing) element.dataset.spinePlaying = playing;
 						const text = value.text;
 						if (element.dataset.displayedAmount !== text) element.dataset.displayedAmount = text;

@@ -10,8 +10,8 @@ const asset = (p) => readFileSync(new URL('../static/assets/the-gates/' + p, imp
 test('stat cards stack title and value as one block centred in the frame well', () => {
 	const panels = src('game/gpuPanels.ts');
 	assert.match(panels, /y = \(top \+ bottom\) \/ 2 - \(titleH \+ gap \+ valueH\) \/ 2/);
-	// Desktop well = inside the native frame's rims (stat-frame.png: rows 3–18 and 111–128).
-	assert.match(panels, /return \[18 \* scale, height - 20 \* scale\] as const;/);
+	// Desktop well = the frame_1 blue fill, a quarter rim in from the edge (Figma 11869:52733).
+	assert.match(panels, /const inset = PANEL_RIM \* Math.min\(1, height \/ 120\) \* 0.25;/);
 	for (const card of ['multiLabel', 'fsLabel', 'bonusTotalLabel']) assert.match(panels, new RegExp(`placeCard\\(\\s*${card},`));
 	assert.match(panels, /const tumbleStack = stack\(tb.height, tumbleLabel.height, orbRadius \* 2 \+ 2\)/);
 });
@@ -23,21 +23,15 @@ test('bonus plaque centres the amount and its caption in the navy well', () => {
 	assert.equal((art.match(/stackAward\(\);/g) ?? []).length, 2); // initial + every count-up tick
 });
 
-test('bet +/− are a matched, anti-aliased vector pair everywhere they appear', () => {
-	const plus = asset('controls/bet-plus.svg'),
-		minus = asset('controls/bet-minus.svg');
-	for (const svg of [plus, minus]) {
-		assert.doesNotMatch(svg, /crispEdges|preserveAspectRatio="none"/);
-		assert.match(svg, /width="51" height="51"/);
-		assert.match(svg, /<rect x="16" y="23" width="20" height="5.8828" rx="2.9414"/);
-	}
-	const controls = src('components/AutoplayControls.svelte');
-	assert.match(controls, /src="\.\/assets\/the-gates\/controls\/bet-minus\.svg"/);
-	assert.match(controls, /src="\.\/assets\/the-gates\/controls\/bet-plus\.svg"/);
+test('steppers use the design\'s chevron pair (one vector, the down one rotated)', () => {
+	// Buy menu, and since dialog contents v2 (Figma 11891:55698, 2026-12-08) the autoplay count;
+	// the old round bet +/− discs (controls/bet-*.svg) retired with it.
+	for (const file of ['components/BuyMenu.svelte', 'components/AutoplayControls.svelte'])
+		assert.equal((src(file).match(/buy\/bet-chevron\.svg/g) ?? []).length, 2, file);
+	assert.match(src('components/AutoplayControls.svelte'), /class="chevron-down"/);
+	assert.match(src('figma.css'), /\.autoplay-count-button img\.chevron-down \{\s*rotate: 180deg;/);
 	for (const file of ['components/Game.svelte', 'components/AutoplayControls.svelte', 'components/BuyMenu.svelte'])
-		assert.doesNotMatch(src(file), /bet-decrease\.png|\}bet-plus\.svg/);
-	// The buy menu stepper uses the design's own chevron pair (one vector, the down one rotated).
-	assert.equal((src('components/BuyMenu.svelte').match(/buy\/bet-chevron\.svg/g) ?? []).length, 2);
+		assert.doesNotMatch(src(file), /bet-decrease\.png|controls\/bet-(plus|minus)\.svg/);
 });
 
 test('portrait popover is attached to the bar plate from its left edge', () => {
@@ -64,4 +58,29 @@ test('UI guide draws the Press Play bar controls and never clips', () => {
 	assert.equal(RULE_CONTROLS.filter((c) => c.title === 'SPIN').length, 1);
 	assert.ok(RULE_CONTROLS.some((c) => c.title === 'SPACE KEY' && c.art === 'space'));
 	assert.match(src('i18n/index.ts'), /'SPACE KEY': 'Space'/);
+});
+
+test('dialog contents v2 (Figma 11891:55698): design-sized autoplay sheet, pill toggles, design Button (gold confirm, blue cancel)', () => {
+	const css = src('figma.css'),
+		v2 = css.slice(css.indexOf('/* ===== Dialog contents v2'));
+	assert.ok(v2.length > 100, 'v2 block present');
+	assert.match(v2, /aspect-ratio: 556 \/ 497;/);
+	assert.match(v2, /--u: calc\(100cqw \/ 556\);/);
+	// Toggle: brown off, gold radial on, knob slides 2.43 -> 31.22 units.
+	assert.match(v2, /background: #583a00;/);
+	assert.match(v2, /input:checked \{\s*background: radial-gradient\([^)]*#ebbc54 34%, #b98227\);/);
+	assert.match(v2, /input:checked::before \{\s*left: calc\(var\(--t\) \* 31\.22\);/);
+	// Every dialog button: blue fill inset 5 + the small gold frame_1 rim.
+	assert.match(v2, /background: linear-gradient\(#2f6bd8, #0b2461\);/);
+	// Button component (Figma 11932:162255): gold rim, Gold = confirm, Blue = cancel on the left.
+	assert.match(v2, /background: linear-gradient\(#fff1b0, #ebbc54 50%, #b9741a\);/);
+	assert.match(v2, /background: linear-gradient\(#ffe27a, #f2a21c 60%, #c96a0a\);/);
+	assert.match(v2, /\.modal-overlay \.quiet-button::before,[^{]*\{\s*background: linear-gradient\(#2f6bd8, #0b2461\);/);
+	assert.match(v2, /\.confirmation-actions \.quiet-button \{\s*order: -1;/);
+	// The confirmation-actions selector outranks the older 3-class quiet-button rule (BACK).
+	assert.match(
+		v2,
+		/\.modal-overlay :is\(\.gold-button, \.quiet-button\),\s*\.modal-overlay \.confirmation-actions :is\(\.gold-button, \.quiet-button\),\s*\.replay-summary \.gold-button \{/,
+	);
+	assert.doesNotMatch(v2, /\.quiet-button::before \{\s*background: linear-gradient\(#22345f/);
 });

@@ -8,9 +8,11 @@
 		mascotRate,
 		mascotSeamless,
 		mascotSource,
+		mascotStacked,
 		mascotStill,
 		type MascotClip,
 	} from '../game/mascot';
+	import { playStacked } from '../game/stackedVideo';
 
 	let {
 		clip,
@@ -46,6 +48,10 @@
 	const seamless = $derived(mascotSeamless(clip));
 	const rate = $derived(mascotRate(clip));
 	let video = $state<HTMLVideoElement>();
+	// Safari: the <video> is a stacked-alpha H.264 feed (colour over alpha) drawn into this
+	// canvas by WebGL; the canvas is what shows. Other engines show the VP9-alpha <video>.
+	let canvas = $state<HTMLCanvasElement>();
+	const stacked = $derived(mascotStacked(src));
 	// Downloads once the splash is up (`warm`, loader finished, network idle) so the cat is
 	// decoded by the time the player enters; never during the loader itself.
 	let src = $state('');
@@ -91,6 +97,15 @@
 		return () => clearTimeout(timer);
 	});
 	$effect(() => {
+		if (!stacked || !video || !canvas) return;
+		try {
+			const player = playStacked(video, canvas);
+			return () => player.destroy();
+		} catch {
+			failed = 'error';
+		}
+	});
+	$effect(() => {
 		if (onarrive && arrived) onarrive();
 	});
 	// A returning one-shot that can't play (reduced motion, still fallback) is skipped.
@@ -117,6 +132,7 @@
 {#if src}<video
 		bind:this={video}
 		class="mascot"
+		class:feed={stacked}
 		class:arrived={playing}
 		class:reduced
 		class:once
@@ -141,6 +157,19 @@
 		onended={() => onend?.()}
 		style={`left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;--mascot-entry:${MASCOT_ENTRY_MS}ms`}
 	></video>{/if}
+{#if src && stacked}<canvas
+		bind:this={canvas}
+		class="mascot"
+		class:arrived={playing}
+		class:reduced
+		class:once
+		class:seamless={seamless || instant}
+		class:suppressed
+		class:concealed
+		data-clip={clip}
+		aria-hidden="true"
+		style={`left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;--mascot-entry:${MASCOT_ENTRY_MS}ms`}
+	></canvas>{/if}
 {#if still}<img
 		class="mascot arrived"
 		class:reduced
@@ -158,7 +187,9 @@
 <style>
 	.mascot {
 		position: absolute;
-		z-index: 0;
+		/* Over the Press Play bar (.pp-deck, z 6): Sefi sits on the floor in front of its right end
+		   (user 2026-12-11). pointer-events: none below keeps the bar's buttons clickable. */
+		z-index: 7;
 		/* No backdrop or poster: the alpha channel must show the temple through. */
 		background: transparent;
 		pointer-events: none;
@@ -169,6 +200,15 @@
 		transition:
 			opacity 220ms ease,
 			visibility 0s linear 220ms;
+	}
+	/* The stacked feed must stay "visible" to keep Safari decoding it, but never shows. */
+	.mascot.feed,
+	.mascot.feed.arrived {
+		opacity: 0.001;
+		visibility: visible;
+		animation: none;
+		filter: none;
+		transition: none;
 	}
 	.mascot.arrived {
 		opacity: 1;

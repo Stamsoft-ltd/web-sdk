@@ -134,7 +134,7 @@
     "finished": 2.18,
     "rewardHoldMs": 750,
     "impactShake": "stage bone only; runtime camera wiring pending",
-    "sequence": "slide in \u2192 crash + little shake \u2192 slide open + reward spins/grows out \u2192 upright readable reward \u2192 reward removed \u2192 portal closes",
+    "sequence": "slide in → crash + little shake → slide open + reward spins/grows out → upright readable reward → reward removed → portal closes",
     "source": "intact native leaf used twice; right side mirrored, never clipped reference-only leaves"
   },
   "gateSparks": {
@@ -257,12 +257,12 @@
     },
     {
       "path": "gates/super-leaf-original.png",
-      "sha256": "cd53db386e017c84d07875ab39171dd45a459e97cd4e079231243171b63a2463",
+      "sha256": "45d4314e29082447048ad14b49a257760199f5330912b4fd38fc4fe17c3c35d6",
       "nodeId": "11232:26346"
     },
     {
       "path": "gates/hidden-leaf-original.png",
-      "sha256": "2a0200aabaec2df868ff86c5c40a1fbb8a40c18c0ee1c9c2c40d70fa340f2a0d",
+      "sha256": "d5496dbdc5bb6e1fcdb30e804a801a37f93916a8dec09c8b3b1f41feb64118a9",
       "nodeId": "11232:18603"
     }
   ],
@@ -271,10 +271,10 @@
     "Bonus end/MAX WIN artwork and final screen geometry still pending"
   ],
   "integration": {
-    "landing": "reveal movement completion \u2192 land once \u2192 idle; do not restart on speed/skip change",
+    "landing": "reveal movement completion → land once → idle; do not restart on speed/skip change",
     "paying": "cascadeWin positions only; never infer wins visually",
-    "removal": "tumbleRemove \u2192 portal opens behind full-size source \u2192 slow continuous shrink/twist inward \u2192 tiny source disappears \u2192 portal shrinks uniformly closed in 60ms; canonical 1000ms, runtime Normal 820ms / Fast 500ms / Turbo 180ms; seed eventId + cell/symbol; no shards",
-    "presentation": "enter once \u2192 idle \u2192 exit on existing dismissal; amounts/counts remain localized dynamic UI",
+    "removal": "tumbleRemove → portal opens behind full-size source → slow continuous shrink/twist inward → tiny source disappears → portal shrinks uniformly closed in 60ms; canonical 1000ms, runtime Normal 820ms / Fast 500ms / Turbo 180ms; seed eventId + cell/symbol; no shards",
+    "presentation": "enter once → idle → exit on existing dismissal; amounts/counts remain localized dynamic UI",
     "reducedMotion": "clear tracks + setToSetupPose + setup animation; no looping or squash"
   }
 }

@@ -6,11 +6,20 @@ export function multiplierRewardText(reward: Reward) {
 	return reward.kind === 'addMultiplier' ? `+${reward.value}×` : `×${reward.value}`;
 }
 
+/**
+ * "+N×" on the portal plaque (Figma 11901:24242): the 64px label at this scale puts the cream
+ * digits ~36 rig units tall, 39% of the 92.7-unit plaque, as in the design. Long values shrink
+ * to PLAQUE_TEXT_MAX_WIDTH and the plaque widens around them.
+ */
+export const PLAQUE_TEXT_FIT = 0.8;
+export const PLAQUE_TEXT_MAX_WIDTH = 168;
+
 export function rewardVisual(reward: Reward | null | undefined) {
 	if (reward?.kind === 'multiplyMultiplier')
-		return { fill: 0x96f8ff, accent: 0x39e1ff, background: 0x082e4b, badge: 'diamond' as const };
+		return { fill: 0xd2f8ff, accent: 0x39c8ff, background: 0x163a96, badge: 'diamond' as const };
 	if (reward?.kind === 'addMultiplier')
-		return { fill: 0xffe698, accent: 0xffc340, background: 0x492505, badge: 'rounded' as const };
+		// Figma 11901:24242: cream lettering with a gold outline on the blue plaque.
+		return { fill: 0xfbefd3, accent: 0xe8ac48, background: 0x1d4fc0, badge: 'rounded' as const };
 	return { fill: 0xfff6ae, accent: 0xffe24a, background: 0x331346, badge: null };
 }
 

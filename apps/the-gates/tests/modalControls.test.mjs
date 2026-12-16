@@ -9,7 +9,8 @@ test('HTML modals own focus without moving the GPU canvas into a native dialog',
 	assert.match(modal, /aria-modal="true"/);
 	assert.match(modal, /installModalFocus\(overlay, \{ close, locked \}\)/);
 	assert.doesNotMatch(modal, /showModal|HTMLDialogElement|<dialog/);
-	assert.match(modal, /if !locked\}[\s\S]*?modal-screen-close/);
+	assert.match(modal, /if !locked && !rules\}[\s\S]*?modal-screen-close/);
+	assert.match(modal, /if !locked && rules\}<button class="rules-close"/);
 	const css = source('figma.css');
 	assert.match(css, /\.modal-overlay\s*\{[^}]*position: fixed;[^}]*z-index: 80/);
 	assert.match(css, /\.modal-overlay \.modal-screen-close\s*\{[^}]*position: fixed/);

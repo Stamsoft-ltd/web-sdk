@@ -9,6 +9,8 @@ import { ART_ROOT, UI_ART_ROOT, MOTION_ROOT, SYMBOL_TILES } from '../src/game/ar
 import { samePixelPng } from './png-encoding.mjs';
 import { WIN_LAYER_FILES } from '../src/game/winLayers.ts';
 import { SPLASH_FILES } from '../src/game/welcome.ts';
+import { BONUS_LAYER_FILES } from '../src/game/bonusLayers.ts';
+import { BOARD_PORTAL_FILES, MULT_RING_FILES } from '../src/game/multiplierRing.ts';
 
 const app = fileURLToPath(new URL('../', import.meta.url));
 const roots = { ART_ROOT, UI_ART_ROOT, MOTION_ROOT };
@@ -93,8 +95,10 @@ export async function runtimeAssets() {
 		...Array.from({ length: 10 }, (_, i) => `frame-0${i}.webp`),
 	])
 		add(`assets/the-gates/loading/${file}`);
-	for (const tier of ['base', 'normal', 'super', 'hidden'])
+	for (const tier of ['normal', 'super', 'hidden'])
 		add(`assets/the-gates/portrait/${tier}-background.png`);
+	// Base v2 (user 2026-12-10), tools/restyle/build-base-background.py.
+	add('assets/the-gates/portrait/base-background-v2.webp');
 
 	add('assets/the-gates/portrait/provenance.json');
 	add('assets/the-gates/win-coins/provenance.json');
@@ -118,12 +122,23 @@ export async function runtimeAssets() {
 		add(`${ART_ROOT}backgrounds/${tier}-original.png`);
 		add(`${ART_ROOT}bonus/${tier}-title.png`);
 	}
-	// Win screens v6: layered art, paths built from WIN_LAYERS.
+	// Win screens v7 (Figma 11932:158358): layered art, paths built from WIN_LAYERS.
 	for (const file of WIN_LAYER_FILES) add(file.replace(/^\.\//, ''));
-	add('assets/the-gates/wins-v6/provenance.json');
-	// Splash v2 (Figma 11803:23629): paths built from SPLASH_GATES.
+	add('assets/the-gates/wins-v7/provenance.json');
+	// Bonus won screens v7 (Figma 11891:72863/73106/70289): paths built from BONUS_LAYERS.
+	for (const file of BONUS_LAYER_FILES) add(file.replace(/^\.\//, ''));
+	add('assets/the-gates/bonus-v7/provenance.json');
+	// Gate portal v6 (Figma 11901:24242): paths built from MULT_RING_LAYERS.
+	for (const file of MULT_RING_FILES) add(file.replace(/^\.\//, ''));
+	add('assets/the-gates/multiplier-v6/provenance.json');
+	// Board removal portal (boardPortal.ts): restyled old swirl + shade-free ring copy.
+	for (const file of Object.values(BOARD_PORTAL_FILES)) add(file.replace(/^\.\//, ''));
+	add('assets/the-gates/board-portal/provenance.json');
+	// Splash v4 (Figma 11988:15053): paths built from SPLASH_GATES.
 	for (const file of SPLASH_FILES) add(file);
-	add('assets/the-gates/splash-v2/provenance.json');
+	add('assets/the-gates/splash-v4/provenance.json');
+	// Dialog frame v2 (Figma 11865:23631): the rim image is referenced from figma.css.
+	add('assets/the-gates/dialog/provenance.json');
 	rig('./assets/the-gates/gates-base/', 'gate-base');
 	add(`${MOTION_ROOT}symbols-base.atlas`);
 	add('assets/the-gates/gates-base/portal-provenance.json');
@@ -132,25 +147,25 @@ export async function runtimeAssets() {
 	// Mascot loop plays as a <video>; the source scanner only knows image/rig extensions.
 	for (const file of [
 		'sefi-v3.webm',
-		'sefi-v3.mp4',
+		'sefi-v3-stacked.mp4',
 		'sefi-evil.webm',
-		'sefi-evil.mp4',
+		'sefi-evil-stacked.mp4',
 		'sefi-god.webm',
-		'sefi-god.mp4',
+		'sefi-god-stacked.mp4',
 		'sefi-water.webm',
-		'sefi-water.mp4',
+		'sefi-water-stacked.mp4',
 		'sefi-v3-still.webp',
 		'sefi-bigwin.webm',
-		'sefi-bigwin.mp4',
+		'sefi-bigwin-stacked.mp4',
 		'sefi-bigwin-still.webp',
 		'sefi-godloop.webm',
-		'sefi-godloop.mp4',
+		'sefi-godloop-stacked.mp4',
 		'sefi-godloop-still.webp',
 		'sefi-evilloop.webm',
-		'sefi-evilloop.mp4',
+		'sefi-evilloop-stacked.mp4',
 		'sefi-evilloop-still.webp',
 		'sefi-waterloop.webm',
-		'sefi-waterloop.mp4',
+		'sefi-waterloop-stacked.mp4',
 		'sefi-waterloop-still.webp',
 		'sefi-water-still.webp',
 		'sefi-evil-still.webp',

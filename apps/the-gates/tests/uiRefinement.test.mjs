@@ -39,7 +39,7 @@ test('coins have larger bounded fountains and launch behind title instead of fro
 	assert.equal(WIN_COIN_ORIGIN_Y, 0.45833);
 	const coins = source('components/WinCoins.svelte'),
 		win = source('components/WinScreen.svelte');
-	assert.match(coins, /source\?\.getBoundingClientRect/);
+	assert.match(coins, /source \? visualRect\(source\)/);
 	assert.match(coins, /Math.min\(width \* 0\.08, 80\),\s+originY,/);
 	assert.doesNotMatch(coins, /y: height \* 0\.72/);
 	assert.match(coins, /if \(!engine \|\| !element \|\| reduced\) return/);

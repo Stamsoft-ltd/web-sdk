@@ -4,16 +4,18 @@
   "assets": [
     {
       "path": "backgrounds/hidden-original.png",
-      "bytes": 1530853,
-      "sha256": "9e5c8ee331996bf54786f87edb25c3d37f14db3ca9cfca63fad65df0abb330e1",
+      "bytes": 594570,
+      "sha256": "67366dc5bd77a7b18dce24f567b3d7a44aad76f50ddb99e37afb1b8d1f51f199",
       "width": 1672,
       "height": 941,
       "mode": "RGB",
       "alphaBounds": null,
-      "nodeId": "11232:15851",
+      "nodeId": "11737:30886",
       "exportScale": null,
       "status": "ready",
-      "notes": []
+      "notes": [
+        "Swapped 2026-12-08 to the Egyptian Palace Sunset Terrace 11737:30886 (frame 11737:30885; raw fill, original bytes; was the Super background)."
+      ]
     },
     {
       "path": "backgrounds/normal-original.png",
@@ -32,17 +34,18 @@
     },
     {
       "path": "backgrounds/super-original.png",
-      "bytes": 594570,
-      "sha256": "67366dc5bd77a7b18dce24f567b3d7a44aad76f50ddb99e37afb1b8d1f51f199",
+      "bytes": 510222,
+      "sha256": "ec7c5660f37fa320767bb877408dc98bc1e90418c412b5b174201a8b2589785d",
       "width": 1672,
       "height": 941,
       "mode": "RGB",
       "alphaBounds": null,
-      "nodeId": "11737:30886",
+      "nodeId": "11737:26212",
       "exportScale": null,
       "status": "ready",
       "notes": [
-        "Restyle 2026-12-07 from Figma 11737:30886"
+        "Restyle 2026-12-07 from Figma 11737:30886",
+        "Swapped 2026-12-08 to the Sunlit Celestial Terrace 11737:26212 (frame 11737:26211): 16:9 band y=7..822 of the 1448x1086 raw, LANCZOS to 1672x941."
       ]
     },
     {
@@ -101,17 +104,18 @@
     },
     {
       "path": "gates/hidden-leaf-original.png",
-      "bytes": 1468339,
-      "sha256": "2a0200aabaec2df868ff86c5c40a1fbb8a40c18c0ee1c9c2c40d70fa340f2a0d",
+      "bytes": 838285,
+      "sha256": "d5496dbdc5bb6e1fcdb30e804a801a37f93916a8dec09c8b3b1f41feb64118a9",
       "width": 1005,
       "height": 1565,
       "mode": "RGB",
       "alphaBounds": null,
-      "nodeId": "11232:18603",
+      "nodeId": "11737:31575",
       "exportScale": null,
       "status": "ready",
       "notes": [
-        "Whole native source leaf. Left/right share source; mirror only per Figma transform. Vectorized variants may differ; verify before integration."
+        "Whole native source leaf. Left/right share source; mirror only per Figma transform. Vectorized variants may differ; verify before integration.",
+        "Swapped 2026-12-08 to the gemstone mosaic gate 11737:29426 (gate_v6 raw fill 1292x2010, LANCZOS to the rig bounds 1005x1565; Figma pairs it with the palace terrace 11737:30885)."
       ]
     },
     {
@@ -132,17 +136,18 @@
     },
     {
       "path": "gates/super-leaf-original.png",
-      "bytes": 1431637,
-      "sha256": "cd53db386e017c84d07875ab39171dd45a459e97cd4e079231243171b63a2463",
+      "bytes": 748530,
+      "sha256": "45d4314e29082447048ad14b49a257760199f5330912b4fd38fc4fe17c3c35d6",
       "width": 1006,
       "height": 1564,
       "mode": "RGB",
       "alphaBounds": null,
-      "nodeId": "11232:26346",
+      "nodeId": "11737:25132",
       "exportScale": null,
       "status": "ready",
       "notes": [
-        "Whole native source leaf. Left/right share source; mirror only per Figma transform. Vectorized variants may differ; verify before integration."
+        "Whole native source leaf. Left/right share source; mirror only per Figma transform. Vectorized variants may differ; verify before integration.",
+        "Swapped 2026-12-08 to the blue/gold chevron gate 11737:25132 (raw image fill, original bytes; Figma pairs it with the celestial terrace 11737:26211)."
       ]
     },
     {

@@ -1,0 +1,20 @@
+{
+	"fileKey": "XnhcL9KfnIfkShPq3yF1EK",
+	"date": "2026-12-08",
+	"files": {
+		"frame-1.webp": {
+			"node": "11865:23632",
+			"name": "frame_1 / 9-slice",
+			"sha256": "0289c62de1d0571e18591534d94485bfacb29ad51a02da2e1161f9ccb3b69e3d",
+			"bytes": 23914,
+			"method": "The component's slice image (one 2172x724 rim at 4.5x, transparent centre; original in tools/restyle/source/dialog/frame-1-rim.png, sha256 7aaa475c2fa24e4f64ff87f3e418d7b0a9e8f09ef6717c6cbf7ad551de7f0974) LANCZOS to 2x 966x322, WebP q95. Used as a CSS border-image, slice 80 (= the component's 40-unit corners); the blue fill (#215cc7 -> #0a246b, inset 10, radius 22) is CSS."
+		},
+		"frame-1-gold.webp": {
+			"node": "11869:52733",
+			"name": "frame_1 210x130 (TUMBLES / MULTIPLIER panels)",
+			"sha256": "feac9b772164843108837b8225b2451344e1edb1582c412f547ddfc8018ff796",
+			"bytes": 23648,
+			"method": "frame-1 rim with the instance's 'tint #EBBC54' (mix-blend color) baked in: SetLum(#EBBC54, Lum(rim)) per pixel, alpha unchanged; 966x322, slice 80, WebP q95."
+		}
+	}
+}

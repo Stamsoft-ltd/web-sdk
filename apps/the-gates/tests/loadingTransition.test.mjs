@@ -57,7 +57,7 @@ test('bonus presentation accepts tap and Enter after guard but not while doors t
 });
 test('loader dims native base background and keeps lockup on its own bright layer', () => {
 	const scene = src('game/gpuScene.ts');
-	assert.match(scene, /PORTRAIT_ART_ROOT\}base-background.png/);
+	assert.match(scene, /image\(engine, PORTRAIT_BASE_BACKGROUND\)/);
 	assert.match(scene, /alpha: 0.62/);
 	assert.match(scene, /wordWidth = size \* 2.65/);
 	assert.match(scene, /shade, brand/);

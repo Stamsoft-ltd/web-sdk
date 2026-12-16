@@ -1,0 +1,28 @@
+{
+	"source": "Figma 11932:158358 \"Win screens\" (Sweet 11932:158359, Wild 158527, Epic 158693, Mythic 158859, Legendary 159025, Max 159191)",
+	"date": "2026-12-09",
+	"builder": "tools/restyle/build-wins-v7.py",
+	"method": "Raw Figma fills contained in their node boxes @2x (WebP q90); right wing = mirrored left; Sweet banner = bonus-v7 banner with the #1E8FE0 colour-blend hexagon baked in. Banner and plate are shared with bonus-v7; the amount is drawn live.",
+	"sha256": {
+		"epic/text-tier.webp": "f2168081a1d0757eaf2da7d229001164abac6d56baef31bb11b4b3f1491b9f4d",
+		"epic/wing-left.webp": "241c56fb305a9733e67c2c327ef79b95ce16ba1f6a1b19bf866dbdcde802a47e",
+		"epic/wing-right.webp": "f73727e09bdde35674f2c136c54811ce754add107cae3e1eb1921113a23be94d",
+		"legendary/text-tier.webp": "40d3a676859b88bab7ca3171af051ce88073de6eab07e057b2391e7aa2dac6b6",
+		"legendary/wing-left.webp": "9d657ab6d1a76e2dc5951aa8e9351307b5d4dde3e981700030db7f62db656052",
+		"legendary/wing-right.webp": "f7069bd3bc273695fa1ddd2d841dec7b571b9693bca38c629eb8cb9106271267",
+		"max/text-tier.webp": "99c3072e707d7d795abb3d038ece91fe1eae8a5ba0e6d5768edd2b5e8c93e493",
+		"max/wing-left.webp": "1857928fa2f7cfdb8f19d234d2dfffacc0ad501a17b7e4a09ca242ce0d057f56",
+		"max/wing-right.webp": "aa213db122191b36dba5c437c9a1236ab174f5070848081623ce5a5d95bbb4d5",
+		"mythic/text-tier.webp": "1f29311593d69145bcc9d6620f8d44e5bdab59e390baee2b004c013088c870a7",
+		"mythic/wing-left.webp": "71fd225d4e667dc950eeceeecff89ed3dcad06d69f3df143383ac383ecbb388f",
+		"mythic/wing-right.webp": "6158191d5e080409696b8d1a9bf058294ec1f1ab80a56a63e444d9c64a3fb1b6",
+		"sweet/banner.webp": "80bcd84cdb20ff2947ca3e0f030137d15d470dffa8361ddfe88a5c7127c6009d",
+		"sweet/text-tier.webp": "077394d6a2df5e6f864cb9e8c0b6edc21ba6c369a739f2300cba5ee95dc5a2c3",
+		"sweet/wing-left.webp": "ae44acdfc5e5e72b3b38c580e89db8ec8b20fc2fb3cf6c73a5a7f8b8acbe987e",
+		"sweet/wing-right.webp": "786e0fe26a746b45d8e3146d58906845b5e66e70539609ad32402e9bc694c34c",
+		"text-win.webp": "40dd731acc28cfafa6f8d5fe581b9b6d9ee988b6d7704ecbff2fcb3b3f504464",
+		"wild/text-tier.webp": "443323c5b5d74c35869757639eaa4a00c5a2c5f8493f29ef8baeb9b5befd4d18",
+		"wild/wing-left.webp": "b1fbe34fee00ce2956165d47127cb97fb26ce8d4598247d1e84daf44fd5ee562",
+		"wild/wing-right.webp": "6e5ecfff1799a012606e34365c32701b64f26c496a05b4874dd9dae023d8a260"
+	}
+}

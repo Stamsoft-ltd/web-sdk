@@ -1,0 +1,21 @@
+{
+	"source": "Figma 11948:6133 \"Bonus popups \u00b7 win-screen style\" (YOU WON / tier word / BONUS, v8) over the v7 wings, banner and plate (Figma 11891:72863, 11891:73106, 11891:70289)",
+	"date": "2026-12-09",
+	"builder": "tools/restyle/build-bonus-v7.py",
+	"method": "Wings/banner: raw Figma fills stretched to their node boxes @2x; v8 words: raw fills contained in their boxes @2x (WebP q90); right wing = mirrored left; spins plate = frame_1 gold rim + dialog blue fill. The design's \"10 FREE SPINS\" text and the summary total are drawn live.",
+	"sha256": {
+		"banner.webp": "6fcadf8952287176c67c4f4101058a6f7c86a0cb3d1bc32e5d91c1fbc924098e",
+		"hidden/text-tier.webp": "7187d9f6dee63f92c0d712c2f75020ae88df52939c2fab06b05fdf38f5d47b72",
+		"hidden/wing-left.webp": "bc256056f153c11a89b28d1a8b2c8d6255d1bf40861bf4442d5b21ed251d3410",
+		"hidden/wing-right.webp": "7ddbbf435d1b0a160ba3581c28703fbb0f3bf521d2af6bf0fae76369352b832e",
+		"normal/text-tier.webp": "a31350ed205c681452182facf5a54316bdc2ff9f9d23bfc7fd0b9152c2cddb22",
+		"normal/wing-left.webp": "1c94e39d0a681aabce9374484d2e99fb16d314e133ae3943c48cfb429ff559fa",
+		"normal/wing-right.webp": "55c5b5b7c0d194b08337b4a0630d99e7d3b8066802515df2f858431ff242bd84",
+		"spins-plate.webp": "e2515092a61ed944133a42f761e4bba5d399fbc6827d9cc6b840df1f9da3aebc",
+		"super/text-tier.webp": "0bfbb7e9ab32745eb0b8e58a0aba1a0368dcae8266c6bbb55bb97d62bb8667a1",
+		"super/wing-left.webp": "f0e52657afafb6721302efbc50fe9c7d460afa390d416306a37d3f98f70c7e29",
+		"super/wing-right.webp": "155e9c9c7b1304cf8b22698d9fd15780de5fa8dda8ec4a9fc79c1e8fc5873c33",
+		"text-bonus.webp": "332ab7bc83cc0b783d22674ed47f05444ac5c9198d8b119aa9e57cca15aefb31",
+		"text-you-won.webp": "1fb926926fd64fc0180c9cf7702de884f6659709b9c9d0dc9d3a53fb93ad1546"
+	}
+}

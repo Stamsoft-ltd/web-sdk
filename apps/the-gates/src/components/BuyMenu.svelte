@@ -96,6 +96,7 @@
 						aria-pressed={mode === card.key}
 						disabled={!available(card.key)}
 					>
+						<span class="card-face">
 						<img class="feature-glow" src="./assets/the-gates/buy/card-glow.svg" alt="" draggable="false" />
 						<span class="feature-shade"></span>
 						<img class="feature-art" src={card.art} alt="" draggable="false" />
@@ -107,6 +108,8 @@
 							<span class="feature-price"><FitNumber text={money(betAmount * COSTS[card.key])} /></span>
 							<span class="feature-action"><span class="action-label">{action(card.key)}</span></span>
 						</span>
+						</span>
+						<span class="card-rim" aria-hidden="true"></span>
 					</button>{/each}
 			</div>
 			<div class="buy-bonuses">
@@ -118,6 +121,7 @@
 						title={available(card.key) ? t(card.key) : t('ERROR BALANCE')}
 						disabled={!available(card.key)}
 					>
+						<span class="card-face">
 						<img class="bonus-art" src={card.art} alt="" draggable="false" />
 						<span class="bonus-shade"></span>
 						<span class="bonus-copy">
@@ -125,11 +129,11 @@
 							<span class="buy-desc">{t(`${card.key} DESC`)}</span>
 							<span class="bonus-price"><FitNumber text={money(betAmount * COSTS[card.key])} /></span>
 							<span class="bonus-action">
-								<img class="bonus-rim" src="./assets/the-gates/buy/buy-button-rim.png" alt="" draggable="false" />
-								<img class="bonus-face" src="./assets/the-gates/buy/buy-button-face.png" alt="" draggable="false" />
 								<span class="action-label">{action(card.key)}</span>
 							</span>
 						</span>
+						</span>
+						<span class="card-rim" aria-hidden="true"></span>
 					</button>{/each}
 			</div>
 			<div class="buy-stepper" in:cardIn|global={{ index: 2 + BONUSES.length }} aria-label={t('BASE BET')}>
@@ -192,9 +196,11 @@
 		box-sizing: border-box;
 		position: relative;
 		display: block;
-		overflow: clip;
-		border: 1px solid #edbd4f;
-		border-radius: 13px;
+		/* Buy menu v2 (Figma 11869:54573): the face clips the art; the gold frame_1 rim sits
+		   10 units outside it (margin), over everything. */
+		overflow: visible;
+		margin: 10px;
+		border-radius: 22px;
 		cursor: pointer;
 		isolation: isolate;
 		transition:
@@ -221,6 +227,21 @@
 		box-shadow:
 			0 0 0 2px #ffd500,
 			0 0 22px rgba(255, 213, 0, 0.55);
+	}
+	.card-face {
+		position: absolute;
+		inset: 0;
+		overflow: clip;
+		border-radius: inherit;
+	}
+	.card-rim {
+		position: absolute;
+		inset: -10px;
+		z-index: 2;
+		pointer-events: none;
+		border-style: solid;
+		border-width: 40px;
+		border-image: var(--dialog-frame-gold);
 	}
 	.buy-card img {
 		position: absolute;
@@ -276,8 +297,8 @@
 
 	/* Feature cards (Extra chance / Feature spin). */
 	.feature-card {
-		/* Half the 4-card bonus row (BUY_FEATURE_WIDTH); the design's 525px predates Extreme. */
-		width: 704px;
+		/* Half the 4-card bonus row, rims included (BUY_FEATURE_WIDTH); the design's 510px face predates Extreme. */
+		width: 724px;
 		height: 166px;
 		background: linear-gradient(180deg, #1082f3 5.422%, #5774e3 55.12%, #d36a9f 104.82%);
 	}
@@ -295,64 +316,124 @@
 		height: 165px;
 		background: linear-gradient(to left, #0e2340 55.357%, rgba(0, 0, 0, 0) 87.572%);
 	}
+	/* Feature card v2 (user's design, 2026-12-09): bigger art standing on the bar, the gold
+	   heading gradient for the title and the price, white copy, and ACTIVATE as the design's
+	   Button component (Blue: gold rim, blue fill, white Titan One). */
+	/* The art stands on the price bar, centred over the price (bar segment 40..402). */
 	[data-mode='CHANCE'] .feature-art {
-		left: 17px;
+		left: 141px;
 		top: -10px;
-		width: 189px;
-		height: 142px;
+		width: 160px;
+		height: 120px;
 	}
 	[data-mode='FEATURE'] .feature-art {
-		left: 25px;
-		top: -1px;
-		width: 195px;
-		height: 130px;
+		left: 131px;
+		top: -6px;
+		width: 180px;
+		height: 120px;
+	}
+	.feature-card .feature-glow {
+		left: 81px;
+		top: -90px;
+	}
+	.feature-art {
+		z-index: 1;
+		filter: drop-shadow(0 6px 8px rgb(8 6 30 / 0.45));
 	}
 	.feature-copy {
 		position: absolute;
-		top: 21px;
-		right: 27px;
-		width: 228px;
+		top: 16px;
+		right: 22px;
+		width: 340px;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 5px;
+		gap: 4px;
+	}
+	.feature-copy .buy-title {
+		font-size: 26px;
+		line-height: 1.18;
+		letter-spacing: 0;
+		background: linear-gradient(#ffed99, #ffc233 55%, #e68514);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+		-webkit-text-stroke: 1.5px #140d1f;
+		text-shadow: none;
+		filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.55));
 	}
 	.feature-copy .buy-desc {
-		-webkit-line-clamp: 3;
-		font-size: 11px;
-		font-weight: 600;
-		line-height: 1.21;
-		letter-spacing: 0.33px;
-		color: #d7f0ff;
+		-webkit-line-clamp: 2;
+		font-size: 14px;
+		font-weight: 700;
+		line-height: 1.3;
+		letter-spacing: 0;
+		color: #f5eddb;
+		text-shadow: 0 2px 3px rgb(0 0 0 / 0.5);
 	}
 	.feature-bar {
 		position: absolute;
-		left: 25px;
-		right: 25px;
-		top: 109px;
-		height: 44px;
+		left: 40px;
+		right: 22px;
+		top: 104px;
+		height: 48px;
 		display: flex;
-		border-radius: 63px;
-		background: rgba(0, 0, 0, 0.2);
-		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+		align-items: center;
+		border-radius: 25px;
+		background: linear-gradient(90deg, rgb(28 30 70 / 0.55), rgb(28 30 70 / 0.35));
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
 	}
 	.feature-price {
 		flex: 1;
 		min-width: 0;
-		padding: 0 14px;
-		font: 700 30px/44px GatesBar, GatesBody, sans-serif;
-		color: #fff;
+		padding: 0 18px;
+		font: 400 32px/50px GatesCartoon, system-ui;
 		text-align: center;
+		background: linear-gradient(#ffed99, #ffc233 55%, #e68514);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+		-webkit-text-stroke: 1.5px #140d1f;
+		filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.55));
 	}
+	/* Button component, type Blue: gold gradient rim + 2px outline, inset blue fill with a shine. */
 	.feature-action {
-		flex: 0 0 269px;
+		position: relative;
+		isolation: isolate;
+		flex: 0 0 300px;
+		align-self: stretch;
+		margin: -3px -2px -3px 0;
 		display: grid;
 		place-items: center;
-		border-radius: 63px;
-		background: #fff;
+		box-sizing: border-box;
+		border: 2px solid #140d1f;
+		border-radius: 21.5px;
+		background: linear-gradient(#fff1b0, #ebbc54 50%, #b9741a);
+		box-shadow: 0 4px 0 rgb(0 0 0 / 0.45);
 	}
-	.feature-card:hover:not(:disabled) .feature-action {
-		background: #eaf5ff;
+	.feature-action::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 4px;
+		border: 1.5px solid #140d1f;
+		border-radius: 17.5px;
+		background: linear-gradient(#2f6bd8, #0b2461);
+		box-shadow: inset 0 3px 2px rgb(255 255 255 / 0.3);
+	}
+	.feature-action .action-label {
+		font-size: 18px;
+		line-height: 1.18;
+		letter-spacing: 0;
+		color: #fff;
+		text-shadow: 0 3px 4px rgb(0 0 0 / 0.55);
+		-webkit-text-stroke: 1px #140d1f;
+		paint-order: stroke fill;
+	}
+	.feature-card:hover:not(:disabled) .feature-action::before {
+		filter: brightness(1.15);
 	}
 
 	/* Bonus cards (Normal / Super / Mystery / Mystery Extreme). */
@@ -433,31 +514,39 @@
 		place-items: center;
 		flex: none;
 		width: 288px;
-		height: 51.564px;
+		height: 52px;
 		box-sizing: border-box;
-		border: 0.905px solid #000;
-		border-radius: 28.044px;
-		background: #021d42;
 	}
-	.bonus-rim {
-		left: 3.8px;
-		top: 1.85px;
-		width: 278.557px;
-		height: 46.064px;
-		border-radius: 23.52px;
+	/* Figma "Button" (11869:54924): blue gradient inset 5 with radius 11 and a top highlight,
+	   under the gold rim at 20-unit slices. */
+	.bonus-action::before,
+	.bonus-action::after {
+		content: '';
+		position: absolute;
+		pointer-events: none;
 	}
-	.bonus-face {
-		left: 16.6px;
-		top: 6.58px;
-		width: 252.973px;
-		height: 36.594px;
-		box-sizing: border-box;
-		border: 1.809px solid #000;
-		border-radius: 19.902px;
-		box-shadow: 0 0 1.809px #fd6404;
+	.bonus-action::before {
+		inset: 5px;
+		border-radius: 11px;
+		background: linear-gradient(#2f6bd8, #0b2461);
+		box-shadow: inset 0 3px 2px rgba(255, 255, 255, 0.3);
 	}
-	.bonus-card:hover:not(:disabled) .bonus-face {
-		filter: brightness(1.08);
+	.bonus-action::after {
+		inset: 0;
+		border-style: solid;
+		border-width: 20px;
+		border-image: var(--dialog-frame-gold-small);
+	}
+	.bonus-card:hover:not(:disabled) .bonus-action::before {
+		filter: brightness(1.12);
+	}
+	.bonus-action .action-label {
+		z-index: 1;
+		font-size: 18px;
+		line-height: normal;
+		letter-spacing: 0;
+		color: #fff;
+		text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
 	}
 
 	/* Bet stepper. */

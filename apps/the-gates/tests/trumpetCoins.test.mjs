@@ -16,13 +16,13 @@ test('trumpet blasts wait for the horns to land, then repeat with a fast attack'
 	assert.ok(HORN_BELL.u < 0.5 && HORN_MOUTH.u > 0.5);
 });
 
-test('coins fire from the banner gems on the blast beat; the bonus summary keeps the centre fountain', () => {
+test('coins fire from the banner tips on the blast beat; the bonus summary keeps the centre fountain', () => {
 	const art = src('components/GpuWinArt.svelte'),
 		coins = src('components/WinCoins.svelte');
 	// Emitters exist from the first frame, so the centre fallback never fires under a win screen.
 	assert.match(art, /hornBells\.list = reduced \? \[\] : gemBells\(0\)/);
 	assert.match(art, /hornBells\.list = state\.reduced \|\| state\.exitAt \? \[\] : gemBells\(root\.y\)/);
-	assert.match(art, /l\.name === 'gem-left' \|\| l\.name === 'gem-right'/);
+	assert.match(art, /WIN_COIN_ORIGINS\.map\(\(o\) => \(\{/);
 	assert.match(coins, /if \(bells\.length\)/);
 	assert.match(coins, /hornBells\.cycle !== lastBlast/);
 	assert.match(coins, /for \(const bell of bells\)/);

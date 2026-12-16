@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { visualRect } from '../game/visualRect';
 	import { runtime } from '../game/playback.svelte';
 	import { Container, Sprite } from 'pixi.js';
 	import { loadAssetImage } from '../game/imageAssets';
@@ -28,7 +29,7 @@
 			width = engine.app.screen.width;
 			height = engine.app.screen.height;
 			const canvas = engine.origin,
-				art = source?.getBoundingClientRect();
+				art = source ? visualRect(source) : undefined;
 			originX = art ? art.left - canvas.left + art.width / 2 : width / 2;
 			originY = art ? art.top - canvas.top + art.height * WIN_COIN_ORIGIN_Y : height / 2;
 			element.dataset.originX = String(originX);

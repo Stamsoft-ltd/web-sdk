@@ -1,0 +1,44 @@
+{
+	"source": "Figma 11901:24242 'Multiplier +25× · v6 style' (multiplier_layers 11901:24243, 320x320, fills @4x)",
+	"date": "2026-12-08",
+	"method": "Each layer cropped to its alpha bounds and scaled to @2x (0.5), WebP q90. The 'text' layer is not shipped: the reward value is drawn live. Sources in tools/restyle/source/multiplier-v6/.",
+	"boxesDesignUnits": {
+		"disc": [
+			41.0,
+			41.0,
+			238.5,
+			238.5
+		],
+		"ring": [
+			7.0,
+			10.5,
+			310.0,
+			309.5
+		],
+		"gems": [
+			7.0,
+			8.0,
+			308.0,
+			308.5
+		],
+		"plaque": [
+			65.0,
+			121.5,
+			192.0,
+			84.5
+		],
+		"sparkles": [
+			41.5,
+			9.5,
+			235.0,
+			269.0
+		]
+	},
+	"sha256": {
+		"disc.webp": "0a3ed4bbff5f04c673905e9ea4cd84027218d47a6c25016a60a58905add52ec3",
+		"ring.webp": "08dd87ab8786e84d00ddf3653589864bb2c6bb33a6f8965058af4e0c347764e1",
+		"gems.webp": "19adac29abe68d636c3c0cd3c53bf5dbc0f8aa97529882e62dbefd2e3e1af27c",
+		"plaque.webp": "10324a5d6d7aa593ef0e7ecf2c92fbe3106762f0310841da1f2ec368ef771b29",
+		"sparkles.webp": "40f4016c32d3403b9ce5195e478bfe31b332c1bf71219008e28e72781e65c03d"
+	}
+}

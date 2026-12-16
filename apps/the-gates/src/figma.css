@@ -48,8 +48,8 @@
 }
 .game-logo {
 	position: absolute;
-	/* Centred over the 196px stat cards at x 13 (centre 111). */
-	left: 12.21px;
+	/* Centred over the 197px stat cards at x 13 (centre 111.5). */
+	left: 12.71px;
 	top: -1px;
 	z-index: 3;
 }
@@ -840,89 +840,6 @@
 		right: -30px;
 	}
 }
-.cartoon-modal.rules {
-	background:
-		linear-gradient(#14253b, #14253b) padding-box,
-		linear-gradient(#edbd4f, #fdcb02 50%, #f67f00) border-box;
-	border: 8px solid transparent;
-	border-radius: 20px;
-	box-shadow:
-		0 0 0 4px #071e35,
-		inset 0 0 0 3px #081c31;
-}
-.cartoon-modal.rules .rules-heading h2 {
-	display: block;
-	color: white;
-}
-.cartoon-modal.rules .rules-page p {
-	font:
-		700 14px/1.5 GatesBody,
-		sans-serif;
-}
-.cartoon-modal.rules .rules-cards p {
-	font-size: 12px;
-	line-height: 1.45;
-	margin-bottom: 0;
-}
-
-.cartoon-modal.rules .rules-heading h2.feature-heading {
-	color: #ffdc12;
-}
-.cartoon-modal.rules .rules-paytable {
-	max-width: 880px;
-	border-collapse: separate;
-	border-spacing: 3px 0;
-}
-.cartoon-modal.rules .rules-paytable thead th {
-	background: #173f9e;
-	border: 1px solid #f7c741;
-	border-radius: 4px;
-}
-.cartoon-modal.rules .rules-paytable th:first-child {
-	width: 38%;
-}
-.cartoon-modal.rules .rules-paytable .rules-symbol {
-	margin-left: 4px;
-}
-.cartoon-modal.rules .rules-controls {
-	gap: 14px 20px;
-	padding-block: 8px;
-}
-.cartoon-modal.rules .rules-controls p {
-	font:
-		400 11px/1.4 Arial,
-		sans-serif;
-	margin: 0;
-}
-.cartoon-modal.rules .rules-controls h3 {
-	font-size: 14px;
-	margin-bottom: 8px;
-}
-.cartoon-modal.rules .rules-controls .control-art {
-	height: 44px;
-	margin-bottom: 8px;
-}
-.cartoon-modal.rules .rules-controls .control-art img {
-	max-height: 44px;
-}
-.cartoon-modal.rules .rules-page[data-rules-page='5'] > p {
-	font-size: 12px;
-}
-.cartoon-modal.rules .rules-symbol-label .rules-symbol {
-	margin: 0;
-}
-@media (max-width: 650px) {
-	.cartoon-modal.rules .rules-symbol-label {
-		flex-direction: column;
-		gap: 2px;
-		font-size: 10px;
-		text-align: center;
-	}
-	.cartoon-modal.rules .rules-paytable :is(td, th) {
-		padding: 2px 4px;
-		font-size: 11px;
-	}
-}
 
 .figma-layout.compact {
 	--hud-axis: 746px;
@@ -1256,21 +1173,6 @@
 	overflow: hidden;
 }
 
-/* Rules cards: bold readable copy; an inner scroll region handles long locales. */
-.cartoon-modal.rules .rules-cards p {
-	font-weight: 800;
-	text-align: center;
-}
-.cartoon-modal.rules .general-cards p {
-	font:
-		800 12px/1.45 GatesBody,
-		Arial,
-		sans-serif;
-	margin-bottom: 18px;
-}
-.cartoon-modal.rules .general-cards p:last-child {
-	margin-bottom: 0;
-}
 
 /* Fitted card content is centered independently of inherited modal padding. */
 .cartoon-modal.fit-wide .modal-content.fitted {
@@ -1466,15 +1368,6 @@
 	}
 }
 
-/* Reserve a separate close-button lane above mobile rules, not over the frame. */
-.figma-temple.mobile-scene ~ .modal-overlay:has(> .cartoon-modal.rules) {
-	padding: max(52px, calc(env(safe-area-inset-top) + 42px)) 28px 16px;
-}
-.figma-temple.mobile-scene ~ .modal-overlay > .cartoon-modal.rules {
-	width: min(960px, calc(100dvw - 64px));
-	height: min(600px, calc(100dvh - 92px));
-	max-height: 100%;
-}
 
 /* Additional popover scaling beyond the game-stage zoom on small screens. */
 
@@ -1887,3 +1780,419 @@
 /* Extreme is a separate buy, not a renamed old Mystery action. */
 .cartoon-modal .mode-card.extreme h3 { color: #a9f6ff; }
 .cartoon-modal .mode-card.extreme .mode-art { filter: hue-rotate(135deg); }
+
+/* Dialog frame v2 (Figma 11865:23631 "frame_1 / 9-slice", 2026-12-08): every dialog wears one
+   resizable gold rim over a blue gradient. The rim is the component's slice image (40-unit
+   corners, transparent centre) as a border-image; the fill sits 10/40 of the rim inside the
+   outer edge with a 22/40 radius, like the component. */
+:root {
+	--dialog-rim: 40px;
+	--dialog-frame: url('./assets/the-gates/dialog/frame-1.webp') 80 / var(--dialog-rim) / 0 stretch;
+	--dialog-fill: linear-gradient(#215cc7, #0a246b);
+	/* The same rim with the cards' / side panels' 'tint #EBBC54' baked in. */
+	--dialog-frame-gold: url('./assets/the-gates/dialog/frame-1-gold.webp') 80 / 40px / 0 stretch;
+	--dialog-frame-gold-small: url('./assets/the-gates/dialog/frame-1-gold.webp') 80 / 20px / 0 stretch;
+}
+@media (max-height: 450px), (max-width: 600px) {
+	:root {
+		--dialog-rim: 28px;
+	}
+}
+.dialog-frame,
+.modal-overlay .cartoon-modal:not(.wide) .modal-frame,
+.modal-overlay .cartoon-modal.rules .modal-frame {
+	display: block;
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	overflow: visible;
+	pointer-events: none;
+	background: none;
+	border: 0;
+	/* Older skins set border-image with explicit widths, which draw even at border-width 0. */
+	border-image: none;
+}
+/* Fill first, rim after: a child's negative z-index would still paint over the parent's own border. */
+.dialog-frame::before,
+.modal-overlay .cartoon-modal:not(.wide) .modal-frame::before,
+.modal-overlay .cartoon-modal.rules .modal-frame::before {
+	content: '';
+	position: absolute;
+	inset: calc(var(--dialog-rim) * 0.25);
+	border-radius: calc(var(--dialog-rim) * 0.55);
+	background: var(--dialog-fill);
+}
+.dialog-frame::after,
+.modal-overlay .cartoon-modal:not(.wide) .modal-frame::after,
+.modal-overlay .cartoon-modal.rules .modal-frame::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-style: solid;
+	border-width: var(--dialog-rim);
+	border-image: var(--dialog-frame);
+}
+.modal-overlay .cartoon-modal:not(.wide) .modal-frame img,
+.modal-overlay .cartoon-modal.rules .modal-frame img {
+	display: none;
+}
+/* The panels' own skins (dark fill, gradient border, ring shadow) would show past the rim. */
+.modal-overlay .cartoon-modal:not(.wide),
+.modal-overlay .cartoon-modal.compact-confirm,
+.modal-overlay .cartoon-modal.rules {
+	background: none;
+	border-color: transparent;
+	box-shadow: none;
+}
+/* The rules book keeps its transparent 8px border (content stays put); the frame covers it. */
+.modal-overlay .cartoon-modal.rules .modal-frame {
+	inset: -8px;
+}
+
+/* ===== Dialog contents v2 (Figma 11891:55698 "Base game 4", 2026-12-08) =======================
+   The autoplay sheet at the design's 556x497 (1 unit = --u), and the same type + controls in every
+   dialog: Titan One labels in a white-to-sky gradient, gold gradient titles, gold/brown pill
+   toggles, white chevron steppers, and the blue button in the small gold frame_1 rim. */
+.modal-overlay > .cartoon-modal.autoplay-sheet {
+	width: max(
+		min(46.33dvw, 82.99dvh),
+		min(420px, calc(100dvw - 24px), calc((100dvh - 24px) * 1.1187))
+	);
+	aspect-ratio: 556 / 497;
+}
+.modal-overlay .autoplay-sheet .modal-body {
+	--u: calc(100cqw / 556);
+	padding: calc(var(--u) * 58) calc(var(--u) * 53) calc(var(--u) * 62);
+}
+.autoplay-sheet .autoplay-controls {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	align-items: stretch;
+	gap: calc(var(--u) * 10);
+}
+.autoplay-sheet .autoplay-switches {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: calc(var(--u) * 16);
+}
+.autoplay-sheet .autoplay-switches > label {
+	flex-direction: row;
+	justify-content: space-between;
+	min-height: 0;
+	gap: calc(var(--u) * 12);
+}
+/* Label + value type: white into sky blue, soft navy drop. */
+.autoplay-sheet .autoplay-switches > label > span,
+.autoplay-count-stepper output,
+.modal-overlay .cartoon-modal .modal-body p,
+.replay-summary :is(dt, .replay-brand) {
+	background: radial-gradient(60% 100% at 50% 52%, #fff 47%, #d6eafa 74%, #add5f5);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+	-webkit-text-stroke: 0;
+	text-shadow: none;
+	filter: drop-shadow(0 0.11em 0.11em rgb(2 2 88 / 0.41));
+}
+.autoplay-sheet .autoplay-switches > label > span {
+	font:
+		calc(var(--u) * 20.08) / 1.02 GatesCartoon,
+		system-ui;
+	letter-spacing: calc(var(--u) * 1.43);
+	text-transform: uppercase;
+}
+/* Gold title: NUMBER OF SPINS, dialog headings, the replay heading. */
+.autoplay-count-title,
+.modal-overlay .cartoon-modal h2,
+.replay-summary h2 {
+	background: radial-gradient(70% 180% at 50% 52%, #ebbc54 34%, #d29f3e 67%, #b98227);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+	-webkit-text-stroke: 0;
+	text-shadow: none;
+	filter: drop-shadow(0 0.11em 0.11em rgb(2 2 88 / 0.41));
+	letter-spacing: 0.07em;
+}
+.autoplay-sheet .autoplay-count-title {
+	font-size: calc(var(--u) * 20.08);
+	line-height: 1.02;
+	-webkit-text-stroke: 0;
+}
+.autoplay-sheet .autoplay-count-picker {
+	gap: calc(var(--u) * 17);
+	justify-items: center;
+}
+.autoplay-sheet .autoplay-count-stepper {
+	grid-template-columns: calc(var(--u) * 34) calc(var(--u) * 64) calc(var(--u) * 34);
+	gap: calc(var(--u) * 24);
+}
+.autoplay-sheet .autoplay-count-stepper output {
+	font-size: calc(var(--u) * 30);
+	letter-spacing: calc(var(--u) * 1.26);
+	line-height: 1.3;
+}
+.autoplay-sheet .autoplay-count-button {
+	width: calc(var(--u) * 34);
+	height: calc(var(--u) * 34);
+	border-radius: 0;
+}
+.autoplay-count-button img {
+	height: auto;
+	aspect-ratio: 34 / 19;
+	filter: drop-shadow(0 calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) rgb(2 2 88 / 0.41));
+}
+.autoplay-count-button img.chevron-down {
+	rotate: 180deg;
+}
+.autoplay-count-button:disabled {
+	filter: none;
+	opacity: 0.35;
+}
+.modal-overlay .autoplay-sheet .autoplay-policy {
+	font-size: calc(var(--u) * 12);
+	color: #c5dcff;
+}
+/* Toggle button (Figma 11891:55628): 62x33.2 pill, 2-unit black ring, white knob with a black ring. */
+.autoplay-sheet .autoplay-switches input,
+.autoplay-switches input {
+	--t: var(--u, 1px);
+	position: relative;
+	order: 0;
+	box-sizing: border-box;
+	width: calc(var(--t) * 62);
+	height: calc(var(--t) * 33.21);
+	flex: 0 0 calc(var(--t) * 62);
+	border: calc(var(--t) * 2) solid #000;
+	border-radius: 999px;
+	background: #583a00;
+}
+.autoplay-sheet .autoplay-switches input:checked,
+.autoplay-switches input:checked {
+	background: radial-gradient(170% 87% at 50% 53%, #ebbc54 34%, #b98227);
+}
+.autoplay-sheet .autoplay-switches input::before,
+.autoplay-switches input::before,
+.autoplay-sheet .autoplay-switches input:checked::before,
+.autoplay-switches input:checked::before {
+	position: absolute;
+	top: 50%;
+	left: calc(var(--t) * 2.43);
+	box-sizing: border-box;
+	width: calc(var(--t) * 24.36);
+	height: calc(var(--t) * 24.36);
+	margin: 0;
+	border: calc(var(--t) * 2) solid #000;
+	background: #fff;
+	transform: translateY(-50%);
+	transition: left 120ms;
+}
+.autoplay-sheet .autoplay-switches input:checked::before,
+.autoplay-switches input:checked::before {
+	left: calc(var(--t) * 31.22);
+}
+.autoplay-switches input:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 3px;
+}
+/* Dialog buttons = the design's Button component (Figma 11932:162255, 2026-12-09): a gold
+   gradient rim (#fff1b0 > #ebbc54 > #b9741a) with a 2px #140d1f outline and 4px of padding,
+   around a 1.5px-outlined fill with a top shine. Type Gold (confirm/CTA, .gold-button) fills
+   #ffe27a > #f2a21c > #c96a0a; type Blue (cancel/neutral, .quiet-button) fills #2f6bd8 > #0b2461.
+   White Titan One 18 with a soft drop. The confirmation-actions selector outranks the older
+   3-class quiet-button rule. */
+.modal-overlay :is(.gold-button, .quiet-button),
+.modal-overlay .confirmation-actions :is(.gold-button, .quiet-button),
+.replay-summary .gold-button {
+	position: relative;
+	isolation: isolate;
+	min-height: 56px;
+	padding: 12px 24px;
+	border: 2px solid #140d1f;
+	border-radius: 21.5px;
+	background: linear-gradient(#fff1b0, #ebbc54 50%, #b9741a);
+	box-shadow: 0 4px 0 rgb(0 0 0 / 0.45);
+	color: #fff;
+	font:
+		18px/1.18 GatesCartoon,
+		system-ui;
+	letter-spacing: 0;
+	text-transform: uppercase;
+	-webkit-text-stroke: 0;
+	text-shadow: 0 3px 4px rgb(0 0 0 / 0.55);
+	cursor: pointer;
+}
+.modal-overlay .autoplay-sheet .autoplay-start {
+	width: calc(var(--u) * 325);
+	height: calc(var(--u) * 70);
+	min-height: 0;
+	margin: 0;
+	padding: 0 calc(var(--u) * 20);
+	align-self: center;
+	font-size: calc(var(--u) * 18);
+	border-radius: calc(var(--u) * 21.5);
+}
+.modal-overlay :is(.gold-button, .quiet-button)::before,
+.replay-summary .gold-button::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 4px;
+	border: 1.5px solid #140d1f;
+	border-radius: 17.5px;
+	background: linear-gradient(#ffe27a, #f2a21c 60%, #c96a0a);
+	box-shadow: inset 0 3px 2px rgb(255 255 255 / 0.3);
+	pointer-events: none;
+}
+.modal-overlay .quiet-button::before,
+.modal-overlay .autoplay-sheet .autoplay-start::before {
+	background: linear-gradient(#2f6bd8, #0b2461);
+}
+.modal-overlay :is(.gold-button, .quiet-button)::after,
+.replay-summary .gold-button::after {
+	content: none;
+}
+/* Cancel on the left, confirm on the right (Figma 11932:159749). */
+.modal-overlay .confirmation-actions .quiet-button {
+	order: -1;
+}
+/* Confirm dialogs (Figma 11932:159745): gold-to-amber title, plain white uppercase body. */
+.modal-overlay .cartoon-modal:has(.confirmation-actions) h2 {
+	background: linear-gradient(#ffed99, #ffc233 55%, #e68514);
+	-webkit-background-clip: text;
+	background-clip: text;
+	filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.55));
+	letter-spacing: 0;
+}
+.modal-overlay .cartoon-modal:has(.confirmation-actions) .modal-body p {
+	background: none;
+	color: #fff;
+	-webkit-text-fill-color: #fff;
+	filter: none;
+	text-shadow: 0 3px 4px rgb(0 0 0 / 0.55);
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+}
+.modal-overlay :is(.gold-button, .quiet-button):not(:disabled):hover::before,
+.replay-summary .gold-button:not(:disabled):hover::before {
+	filter: brightness(1.15);
+}
+.modal-overlay :is(.gold-button, .quiet-button):not(:disabled):active,
+.replay-summary .gold-button:not(:disabled):active {
+	scale: 0.97;
+}
+.modal-overlay :is(.gold-button, .quiet-button):disabled,
+.replay-summary .gold-button:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+/* ===== Autoplay v3 (Figma 11932:159752 "Base game 8", 2026-12-09) ===========================
+   Same 556x497 sheet; every label, the NUMBER OF SPINS title and the count are the gold heading
+   gradient (Titan One 20, count 28) with the soft drop; toggles off = navy #062e85; START
+   AUTOPLAY is the Button component, Blue, size L (321x70, 5-unit padding). */
+.autoplay-sheet .autoplay-switches > label > span,
+.autoplay-sheet .autoplay-count-title,
+.autoplay-sheet .autoplay-count-stepper output {
+	background: linear-gradient(#ffed99, #ffc233 55%, #e68514);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+	filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 2) rgb(0 0 0 / 0.55));
+	letter-spacing: 0;
+}
+.autoplay-sheet .autoplay-switches > label > span,
+.autoplay-sheet .autoplay-count-title {
+	font-size: calc(var(--u) * 20);
+	line-height: 1.18;
+}
+.autoplay-sheet .autoplay-count-stepper output {
+	font-size: calc(var(--u) * 28);
+	line-height: 1.15;
+}
+.autoplay-sheet .autoplay-switches input:not(:checked) {
+	background: #062e85;
+}
+.modal-overlay .autoplay-sheet .autoplay-start {
+	width: calc(var(--u) * 321);
+	height: calc(var(--u) * 70);
+	border-radius: calc(var(--u) * 26.9);
+}
+.modal-overlay .autoplay-sheet .autoplay-start::before {
+	inset: calc(var(--u) * 5);
+	border-radius: calc(var(--u) * 21.9);
+}
+
+/* ===== Rules v3 (Figma 11932:160677 "rules popup" x7, 2026-12-09) ============================
+   The 1080x622 sheet (frame_1 rim, blue fill) with its close inside, top right: the design's
+   round button (dark outline, gold ring, blue face, white X). Pages are in Rules.svelte. */
+.modal-overlay > .cartoon-modal.rules {
+	position: relative;
+	box-sizing: border-box;
+	width: min(1080px, calc(100dvw - 24px));
+	height: min(622px, calc(100dvh - 24px));
+	padding: 22px 40px 28px;
+	border-width: 0;
+}
+.modal-overlay .cartoon-modal.rules .modal-frame {
+	inset: 0;
+}
+.modal-overlay .cartoon-modal.rules .rules-close {
+	position: absolute;
+	z-index: 3;
+	top: 27.5px;
+	right: 33.5px;
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: 57px;
+	height: 57px;
+	min-width: 0;
+	min-height: 0;
+	padding: 0;
+	border: 2.5px solid #071330;
+	border-radius: 50%;
+	background: linear-gradient(#ffd60a, #f39200);
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+	color: #fff;
+}
+.modal-overlay .cartoon-modal.rules .rules-close::before {
+	content: '';
+	position: absolute;
+	inset: 5px;
+	border-radius: 50%;
+	background: linear-gradient(#0b4fc4, #00268f);
+	box-shadow: 0 0 0 1.5px #000a4d;
+}
+.modal-overlay .cartoon-modal.rules .rules-close svg {
+	position: relative;
+	width: 22px;
+	height: 22px;
+	stroke: #fff;
+	stroke-width: 3.6px;
+	filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.45));
+}
+@media (max-height: 500px), (max-width: 650px) {
+	.modal-overlay > .cartoon-modal.rules {
+		width: calc(100dvw - 16px);
+		height: calc(100dvh - 16px);
+		padding: 14px 18px 14px;
+	}
+	.modal-overlay .cartoon-modal.rules .rules-close {
+		top: 12px;
+		right: 14px;
+		width: 40px;
+		height: 40px;
+	}
+	.modal-overlay .cartoon-modal.rules .rules-close::before {
+		inset: 3.5px;
+	}
+	.modal-overlay .cartoon-modal.rules .rules-close svg {
+		width: 16px;
+		height: 16px;
+	}
+}
