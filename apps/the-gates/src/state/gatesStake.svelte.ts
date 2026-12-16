@@ -77,7 +77,7 @@ const modeTitle = () => {
 							: mode === 'SUPER'
 								? 'MODE SUPER TITLE'
 								: 'BET MODE BASE TITLE';
-	return stateI18nDerived.translate(key);
+	return stateI18nDerived.translate(mode === 'DEGEN' ? 'MODE DEGEN TITLE' : key);
 };
 
 const bootReady = () => {

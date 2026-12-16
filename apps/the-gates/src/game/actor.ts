@@ -1,3 +1,4 @@
+import { isOneShotMode } from './modes';
 import { stateBet } from 'state-shared';
 import { createPrimaryMachines, createIntermediateMachines, createGameActor } from 'utils-xstate';
 import { restorePrefix } from './reducer';
@@ -33,7 +34,7 @@ export function createGatesActor() {
 				stateBet.autoSpinsCounter = 0;
 				throw error;
 			}
-			if (['BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'].includes(stateBet.activeBetModeKey))
+			if (isOneShotMode(stateBet.activeBetModeKey))
 				stateBet.activeBetModeKey = 'BASE';
 		},
 		checkIsBonusGame: (bet) => bet.state.some((e) => e.type === 'freeSpinTrigger'),

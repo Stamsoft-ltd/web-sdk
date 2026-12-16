@@ -50,6 +50,8 @@
 		{ key: 'MYSTERY_EXTREME', art: './assets/the-gates/buy/mystery-bonus.webp' },
 	] as const;
 
+	const SINGLE_SPINS = [{ key: 'DEGEN' }] as const;
+
 	const action = (key: Mode) =>
 		!available(key)
 			? t('LOW BALANCE')
@@ -136,6 +138,14 @@
 						<span class="card-rim" aria-hidden="true"></span>
 					</button>{/each}
 			</div>
+			{#each SINGLE_SPINS as card (card.key)}
+				<button class="gold-button single-spin-buy" data-mode={card.key}
+					disabled={busy || !available(card.key)} onclick={() => choose(card.key)}
+					title={t(`${card.key} DESC`)}>
+					<span>{t(card.key)} · 1000×</span>
+					<span><FitNumber text={money(betAmount * COSTS[card.key])} /> · {action(card.key)}</span>
+				</button>
+			{/each}
 			<div class="buy-stepper" in:cardIn|global={{ index: 2 + BONUSES.length }} aria-label={t('BASE BET')}>
 				<button
 					class="stepper-arrow down"
@@ -161,6 +171,12 @@
 </div>
 
 <style>
+	/* Functional placeholder only; final menu design and icons belong to frontend. */
+	.single-spin-buy {
+		width: 100%; height: 48px; flex: none; display: flex;
+		align-items: center; justify-content: space-between; gap: 12px;
+	}
+
 	.buy-overlay {
 		padding: 0;
 		background: rgba(3, 19, 43, 0.45);

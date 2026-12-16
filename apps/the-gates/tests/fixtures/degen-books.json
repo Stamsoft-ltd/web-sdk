@@ -1,0 +1,867 @@
+[
+  {
+    "mode": "DEGEN",
+    "id": 0,
+    "events": [
+      {
+        "index": 0,
+        "type": "spinStart",
+        "spinId": 0,
+        "gameType": "basegame",
+        "tier": null,
+        "freeSpin": 0,
+        "multiplier": 1000,
+        "multiplierActive": true,
+        "stickyPositions": [],
+        "gateProgressStart": 0
+      },
+      {
+        "index": 1,
+        "type": "reveal",
+        "board": [
+          [
+            {
+              "name": "GUARDIAN_MASK"
+            },
+            {
+              "name": "GUARDIAN_MASK"
+            },
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "GREEN_GEM"
+            },
+            {
+              "name": "GUARDIAN_MASK"
+            }
+          ],
+          [
+            {
+              "name": "GUARDIAN_MASK"
+            },
+            {
+              "name": "RED_GEM"
+            },
+            {
+              "name": "CRYSTAL_ORB"
+            },
+            {
+              "name": "SACRED_EYE"
+            },
+            {
+              "name": "RUNE_CHALICE"
+            }
+          ],
+          [
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "GUARDIAN_MASK"
+            },
+            {
+              "name": "GUARDIAN_MASK"
+            },
+            {
+              "name": "GUARDIAN_MASK"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            }
+          ],
+          [
+            {
+              "name": "CRYSTAL_ORB"
+            },
+            {
+              "name": "SACRED_EYE"
+            },
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "BLUE_GEM"
+            },
+            {
+              "name": "BLUE_GEM"
+            }
+          ],
+          [
+            {
+              "name": "RUNE_CHALICE"
+            },
+            {
+              "name": "RED_GEM"
+            },
+            {
+              "name": "PURPLE_GEM"
+            },
+            {
+              "name": "GUARDIAN_MASK"
+            },
+            {
+              "name": "GUARDIAN_MASK"
+            }
+          ],
+          [
+            {
+              "name": "PURPLE_GEM"
+            },
+            {
+              "name": "GUARDIAN_MASK"
+            },
+            {
+              "name": "GUARDIAN_MASK"
+            },
+            {
+              "name": "GUARDIAN_MASK"
+            },
+            {
+              "name": "GREEN_GEM"
+            }
+          ]
+        ],
+        "spinId": 0,
+        "cascadeIndex": 0,
+        "gameType": "basegame",
+        "numReels": 6,
+        "numRows": 5,
+        "paddingPositions": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "anticipation": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movements": []
+      },
+      {
+        "index": 2,
+        "type": "cascadeWin",
+        "spinId": 0,
+        "cascadeIndex": 1,
+        "wins": [
+          {
+            "symbol": "GUARDIAN_MASK",
+            "size": 12,
+            "positions": [
+              {
+                "reel": 0,
+                "row": 0
+              },
+              {
+                "reel": 0,
+                "row": 1
+              },
+              {
+                "reel": 0,
+                "row": 4
+              },
+              {
+                "reel": 1,
+                "row": 0
+              },
+              {
+                "reel": 2,
+                "row": 1
+              },
+              {
+                "reel": 2,
+                "row": 2
+              },
+              {
+                "reel": 2,
+                "row": 3
+              },
+              {
+                "reel": 4,
+                "row": 3
+              },
+              {
+                "reel": 4,
+                "row": 4
+              },
+              {
+                "reel": 5,
+                "row": 1
+              },
+              {
+                "reel": 5,
+                "row": 2
+              },
+              {
+                "reel": 5,
+                "row": 3
+              }
+            ],
+            "rawAmount": 5000
+          }
+        ],
+        "rawAmount": 5000,
+        "rawSpinWin": 5000
+      },
+      {
+        "index": 3,
+        "type": "gateProgress",
+        "spinId": 0,
+        "cascadeIndex": 1,
+        "progress": 1
+      },
+      {
+        "index": 4,
+        "type": "spinWin",
+        "spinId": 0,
+        "rawAmount": 5000,
+        "multiplier": 1000,
+        "uncappedAmount": 5000000,
+        "amount": 2500000,
+        "cascades": 1,
+        "scatterCount": 0,
+        "scatterAmount": 0,
+        "capped": true
+      },
+      {
+        "index": 5,
+        "type": "setTotalWin",
+        "amount": 2500000
+      },
+      {
+        "index": 6,
+        "type": "maxWin",
+        "amount": 2500000
+      },
+      {
+        "index": 7,
+        "type": "setWin",
+        "amount": 2500000,
+        "winLevel": 10
+      },
+      {
+        "index": 8,
+        "type": "finalWin",
+        "amount": 2500000
+      }
+    ],
+    "payoutMultiplier": 2500000,
+    "criteria": "degen",
+    "baseGameWins": 25000.0,
+    "freeGameWins": 0
+  },
+  {
+    "mode": "DEGEN",
+    "id": 1,
+    "events": [
+      {
+        "index": 0,
+        "type": "spinStart",
+        "spinId": 0,
+        "gameType": "basegame",
+        "tier": null,
+        "freeSpin": 0,
+        "multiplier": 1000,
+        "multiplierActive": true,
+        "stickyPositions": [],
+        "gateProgressStart": 0
+      },
+      {
+        "index": 1,
+        "type": "reveal",
+        "board": [
+          [
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "BLUE_GEM"
+            },
+            {
+              "name": "SACRED_EYE"
+            },
+            {
+              "name": "CRYSTAL_ORB"
+            },
+            {
+              "name": "GUARDIAN_MASK"
+            }
+          ],
+          [
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "RUNE_CHALICE"
+            },
+            {
+              "name": "RED_GEM"
+            },
+            {
+              "name": "CRYSTAL_ORB"
+            },
+            {
+              "name": "SACRED_EYE"
+            }
+          ],
+          [
+            {
+              "name": "RUNE_CHALICE"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "CRYSTAL_ORB"
+            },
+            {
+              "name": "RUNE_CHALICE"
+            },
+            {
+              "name": "GREEN_GEM"
+            }
+          ],
+          [
+            {
+              "name": "RUNE_CHALICE"
+            },
+            {
+              "name": "CRYSTAL_ORB"
+            },
+            {
+              "name": "CRYSTAL_ORB"
+            },
+            {
+              "name": "GREEN_GEM"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            }
+          ],
+          [
+            {
+              "name": "BLUE_GEM"
+            },
+            {
+              "name": "CRYSTAL_ORB"
+            },
+            {
+              "name": "SACRED_EYE"
+            },
+            {
+              "name": "GREEN_GEM"
+            },
+            {
+              "name": "SACRED_EYE"
+            }
+          ],
+          [
+            {
+              "name": "PURPLE_GEM"
+            },
+            {
+              "name": "GREEN_GEM"
+            },
+            {
+              "name": "GREEN_GEM"
+            },
+            {
+              "name": "PURPLE_GEM"
+            },
+            {
+              "name": "AMBER_GEM"
+            }
+          ]
+        ],
+        "spinId": 0,
+        "cascadeIndex": 0,
+        "gameType": "basegame",
+        "numReels": 6,
+        "numRows": 5,
+        "paddingPositions": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "anticipation": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movements": []
+      },
+      {
+        "index": 2,
+        "type": "spinWin",
+        "spinId": 0,
+        "rawAmount": 0,
+        "multiplier": 1000,
+        "uncappedAmount": 0,
+        "amount": 0,
+        "cascades": 0,
+        "scatterCount": 0,
+        "scatterAmount": 0,
+        "capped": false
+      },
+      {
+        "index": 3,
+        "type": "setTotalWin",
+        "amount": 0
+      },
+      {
+        "index": 4,
+        "type": "setWin",
+        "amount": 0,
+        "winLevel": 1
+      },
+      {
+        "index": 5,
+        "type": "finalWin",
+        "amount": 0
+      }
+    ],
+    "payoutMultiplier": 0,
+    "criteria": "degen",
+    "baseGameWins": 0.0,
+    "freeGameWins": 0
+  },
+  {
+    "mode": "DEGEN",
+    "id": 2,
+    "events": [
+      {
+        "index": 0,
+        "type": "spinStart",
+        "spinId": 0,
+        "gameType": "basegame",
+        "tier": null,
+        "freeSpin": 0,
+        "multiplier": 1000,
+        "multiplierActive": true,
+        "stickyPositions": [],
+        "gateProgressStart": 0
+      },
+      {
+        "index": 1,
+        "type": "reveal",
+        "board": [
+          [
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "CRYSTAL_ORB"
+            },
+            {
+              "name": "BLUE_GEM"
+            }
+          ],
+          [
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "RUNE_CHALICE"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "PURPLE_GEM"
+            },
+            {
+              "name": "GREEN_GEM"
+            }
+          ],
+          [
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "CRYSTAL_ORB"
+            },
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "RUNE_CHALICE"
+            }
+          ],
+          [
+            {
+              "name": "SACRED_EYE"
+            },
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "SACRED_EYE"
+            },
+            {
+              "name": "PURPLE_GEM"
+            },
+            {
+              "name": "SACRED_EYE"
+            }
+          ],
+          [
+            {
+              "name": "PURPLE_GEM"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "SACRED_EYE"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "PURPLE_GEM"
+            }
+          ],
+          [
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "RUNE_CHALICE"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "GREEN_GEM"
+            },
+            {
+              "name": "RED_GEM"
+            }
+          ]
+        ],
+        "spinId": 0,
+        "cascadeIndex": 0,
+        "gameType": "basegame",
+        "numReels": 6,
+        "numRows": 5,
+        "paddingPositions": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "anticipation": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movements": []
+      },
+      {
+        "index": 2,
+        "type": "cascadeWin",
+        "spinId": 0,
+        "cascadeIndex": 1,
+        "wins": [
+          {
+            "symbol": "AMBER_GEM",
+            "size": 8,
+            "positions": [
+              {
+                "reel": 0,
+                "row": 0
+              },
+              {
+                "reel": 0,
+                "row": 1
+              },
+              {
+                "reel": 0,
+                "row": 2
+              },
+              {
+                "reel": 1,
+                "row": 0
+              },
+              {
+                "reel": 2,
+                "row": 2
+              },
+              {
+                "reel": 2,
+                "row": 3
+              },
+              {
+                "reel": 3,
+                "row": 1
+              },
+              {
+                "reel": 5,
+                "row": 0
+              }
+            ],
+            "rawAmount": 20
+          }
+        ],
+        "rawAmount": 20,
+        "rawSpinWin": 20
+      },
+      {
+        "index": 3,
+        "type": "gateProgress",
+        "spinId": 0,
+        "cascadeIndex": 1,
+        "progress": 1
+      },
+      {
+        "index": 4,
+        "type": "tumbleRemove",
+        "spinId": 0,
+        "cascadeIndex": 1,
+        "positions": [
+          {
+            "reel": 0,
+            "row": 0
+          },
+          {
+            "reel": 0,
+            "row": 1
+          },
+          {
+            "reel": 0,
+            "row": 2
+          },
+          {
+            "reel": 1,
+            "row": 0
+          },
+          {
+            "reel": 2,
+            "row": 2
+          },
+          {
+            "reel": 2,
+            "row": 3
+          },
+          {
+            "reel": 3,
+            "row": 1
+          },
+          {
+            "reel": 5,
+            "row": 0
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "type": "reveal",
+        "board": [
+          [
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "RUNE_CHALICE"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "CRYSTAL_ORB"
+            },
+            {
+              "name": "BLUE_GEM"
+            }
+          ],
+          [
+            {
+              "name": "RUNE_CHALICE"
+            },
+            {
+              "name": "RUNE_CHALICE"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "PURPLE_GEM"
+            },
+            {
+              "name": "GREEN_GEM"
+            }
+          ],
+          [
+            {
+              "name": "BLUE_GEM"
+            },
+            {
+              "name": "RED_GEM"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "CRYSTAL_ORB"
+            },
+            {
+              "name": "RUNE_CHALICE"
+            }
+          ],
+          [
+            {
+              "name": "RUNE_CHALICE"
+            },
+            {
+              "name": "SACRED_EYE"
+            },
+            {
+              "name": "SACRED_EYE"
+            },
+            {
+              "name": "PURPLE_GEM"
+            },
+            {
+              "name": "SACRED_EYE"
+            }
+          ],
+          [
+            {
+              "name": "PURPLE_GEM"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "SACRED_EYE"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "PURPLE_GEM"
+            }
+          ],
+          [
+            {
+              "name": "AMBER_GEM"
+            },
+            {
+              "name": "RUNE_CHALICE"
+            },
+            {
+              "name": "SUN_MEDALLION"
+            },
+            {
+              "name": "GREEN_GEM"
+            },
+            {
+              "name": "RED_GEM"
+            }
+          ]
+        ],
+        "spinId": 0,
+        "cascadeIndex": 1,
+        "gameType": "basegame",
+        "numReels": 6,
+        "numRows": 5,
+        "paddingPositions": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "anticipation": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movements": [
+          {
+            "reel": 2,
+            "fromRow": 0,
+            "toRow": 2,
+            "name": "SUN_MEDALLION"
+          },
+          {
+            "reel": 2,
+            "fromRow": 1,
+            "toRow": 3,
+            "name": "CRYSTAL_ORB"
+          },
+          {
+            "reel": 3,
+            "fromRow": 0,
+            "toRow": 1,
+            "name": "SACRED_EYE"
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "type": "spinWin",
+        "spinId": 0,
+        "rawAmount": 20,
+        "multiplier": 1000,
+        "uncappedAmount": 20000,
+        "amount": 20000,
+        "cascades": 1,
+        "scatterCount": 0,
+        "scatterAmount": 0,
+        "capped": false
+      },
+      {
+        "index": 7,
+        "type": "setTotalWin",
+        "amount": 20000
+      },
+      {
+        "index": 8,
+        "type": "setWin",
+        "amount": 20000,
+        "winLevel": 9
+      },
+      {
+        "index": 9,
+        "type": "finalWin",
+        "amount": 20000
+      }
+    ],
+    "payoutMultiplier": 20000,
+    "criteria": "degen",
+    "baseGameWins": 200.0,
+    "freeGameWins": 0
+  }
+]

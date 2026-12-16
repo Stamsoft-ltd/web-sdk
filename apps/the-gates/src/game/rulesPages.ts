@@ -44,6 +44,7 @@ export const RULE_BUY_INFO = Object.fromEntries(
 				'SUPER BONUS BUY',
 				'MYSTERY BONUS BUY',
 				'MYSTERY EXTREME BUY',
+				'DEGEN BUY',
 			][i],
 		),
 	]),

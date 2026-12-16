@@ -43,7 +43,7 @@ test('buy menu geometry is Figma 11593:106252 plus Extreme: 2 feature cards over
 	const fit = fitBuyMenu(1200, 670);
 	assert.equal(fit.layout, 'landscape');
 	assert.equal(fit.width, 1500);
-	assert.equal(fit.height, 620);
+	assert.equal(fit.height, 680);
 	assert.equal(fitBuyMenu(390, 844).width, BUY_FEATURE_WIDTH + BUY_RIM * 2);
 	assert.match(read('components/BuyMenu.svelte'), /border-image: var\(--dialog-frame-gold\)/);
 	assert.match(read('components/BuyMenu.svelte'), new RegExp(`width: ${BUY_FEATURE_WIDTH}px`));
@@ -87,7 +87,7 @@ test('Game renders the BuyMenu with all six modes; cards use packaged design art
 	assert.match(menu, /available=\{availableMode\}/);
 	assert.match(menu, /\{choose\}/);
 	const buy = read('components/BuyMenu.svelte');
-	assert.deepEqual(MODE_OPTIONS, ['CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME']);
+	assert.deepEqual(MODE_OPTIONS, ['CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME', 'DEGEN']);
 	assert.deepEqual([...buy.matchAll(/key: '([A-Z_]+)'/g)].map((m) => m[1]), MODE_OPTIONS);
 	const refs = [...buy.matchAll(/["'](\.\/assets\/the-gates\/buy\/[^"']+)["']/g)].map((m) => m[1]);
 	assert.equal(new Set(refs).size, 7);

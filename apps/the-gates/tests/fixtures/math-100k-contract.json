@@ -42,6 +42,12 @@
         "cost": 400,
         "events": "books_MYSTERY_EXTREME.jsonl.zst",
         "weights": "lookUpTable_MYSTERY_EXTREME_0.csv"
+      },
+      {
+        "name": "DEGEN",
+        "cost": 1000,
+        "events": "books_DEGEN.jsonl.zst",
+        "weights": "lookUpTable_DEGEN_0.csv"
       }
     ]
   },
@@ -108,6 +114,13 @@
         "max_win": 25000,
         "feature": false,
         "buyBonus": true
+      },
+      "DEGEN": {
+        "cost": 1000,
+        "rtp": 0.961,
+        "max_win": 25000,
+        "feature": true,
+        "buyBonus": false
       }
     },
     "symbols": [
@@ -486,7 +499,7 @@
         "5": 50.0
       },
       "keyPayoutScope": "entry-spin-once-not-gate-multiplied",
-      "modelVersion": "the-gates-mystery-no-bonus-tease-20261214",
+      "modelVersion": "the-gates-hard-bonus-density-20261216",
       "superDurationPolicy": {
         "version": "super-duration-30-500-1pct-20261126",
         "longSpins": 30,
@@ -496,12 +509,13 @@
         "recoupBonusPayoutX": 300,
         "minimumConditionalRecoupProbability": 0.8,
         "rewardKindTargetsWhenWildEligible": {
-          "addMultiplier": 0.445,
+          "addMultiplier": 0.449,
           "multiplyMultiplier": 0.15,
           "stickyWild": 0.25,
           "extraSpin": 0.15,
-          "retrigger": 0.005
-        }
+          "retrigger": 0.001
+        },
+        "rewardEligibility": "Nominal weights; exclude unavailable Wild/retrigger/extraSpin rewards and renormalize under bonusDensityPolicy."
       },
       "mysteryExtreme": {
         "mix": {
@@ -545,20 +559,41 @@
           "hidden": 0.15
         },
         "noBonusPayout": 0
+      },
+      "bonusDensityPolicy": {
+        "version": "bonus-density-stationary-50pct-5blank-20261216",
+        "maximumBlankFraction": 0.5,
+        "maximumConsecutiveBlanks": 5,
+        "maximumRetriggers": 1,
+        "maximumAddedSpins": 30,
+        "maximumTotalSpins": 45,
+        "stationaryAfterSpin15": true,
+        "superRewardKindWeights": {
+          "addMultiplier": 449,
+          "multiplyMultiplier": 150,
+          "stickyWild": 250,
+          "extraSpin": 150,
+          "retrigger": 1
+        },
+        "hiddenRewardKindWeights": {
+          "addMultiplier": 40,
+          "multiplyMultiplier": 15,
+          "stickyWild": 25,
+          "extraSpin": 15,
+          "retrigger": 5
+        }
       }
     }
   },
   "plan": {
-    "buildProfile": "user-approved-100k-mystery-no-bonus-20261214",
-    "minimumBooksPerMode": 100000,
+    "modelVersion": "the-gates-hard-bonus-density-20261216",
     "poolCounts": {
       "zero": 20000,
       "base": 20000,
       "feature": 20000,
       "normal": 100000,
       "super": 100000,
-      "hidden": 20000,
-      "mystery_none": 20000
+      "hidden": 20000
     },
     "modeCounts": {
       "BASE": 260000,
@@ -567,94 +602,1133 @@
       "BONUS": 100000,
       "SUPER": 100000,
       "MYSTERY": 220000,
-      "MYSTERY_EXTREME": 140000
+      "MYSTERY_EXTREME": 140000,
+      "DEGEN": 100000
     },
-    "source": "/Users/simeonhristov/Documents/GitHub/math-sdk/games/0_0_the_gates/symbol-staging",
-    "seed": 20261203,
-    "modelVersion": "the-gates-mystery-no-bonus-tease-20261214",
-    "status": "PREPARED_FRESH_LEGAL_SYMBOL_SUPPORT_PENDING_FIT",
-    "interpretation": "100k minimum; Extreme20k blank+100k Super+20k Hidden, no Normal. Shared bonus inputs/laws retained; new legal entry boards.",
-    "symbolParticipationPolicy": {
-      "version": "bonus-symbol-participation-20261211",
-      "premiumSymbols": [
-        "GUARDIAN_MASK",
-        "SUN_MEDALLION",
-        "SACRED_EYE",
-        "RUNE_CHALICE",
-        "CRYSTAL_ORB"
-      ],
-      "minimumPremiumClusterShare": 0.25,
-      "minimumPremiumBonusRate": 0.7,
-      "minimumEachSymbolClusterShare": 0.02,
-      "conditionalOn": "each actual bonus tier; count evaluated paid clusters only"
-    },
-    "symbolProposal": {
-      "version": "premium-candidate-diversity-20261211",
-      "seed": 20261211,
-      "freshCanonicalPlansPerTier": 5000,
-      "allFreshPlansAndFeatureEntriesFullyReplayed": true
-    },
-    "mysteryEntryPolicy": {
-      "version": "mystery-entry-r1-r2-tease-r3-r6-20261214",
-      "firstKeyReels": [
-        0,
-        1
-      ],
-      "anticipationReels": [
-        2,
-        3,
-        4,
-        5
-      ],
-      "lastBonusKeyReel": 5,
-      "extremeMix": {
-        "none": 0.5,
-        "super": 0.35,
-        "hidden": 0.15
+    "minimumBooksPerMode": 100000,
+    "seed": 20261216,
+    "bonusDensityPolicy": {
+      "version": "bonus-density-stationary-50pct-5blank-20261216",
+      "maximumBlankFraction": 0.5,
+      "maximumConsecutiveBlanks": 5,
+      "maximumRetriggers": 1,
+      "maximumAddedSpins": 30,
+      "maximumTotalSpins": 45,
+      "stationaryAfterSpin15": true,
+      "superRewardKindWeights": {
+        "addMultiplier": 449,
+        "multiplyMultiplier": 150,
+        "stickyWild": 250,
+        "extraSpin": 150,
+        "retrigger": 1
       },
-      "noBonusPayout": 0
-    }
+      "hiddenRewardKindWeights": {
+        "addMultiplier": 40,
+        "multiplyMultiplier": 15,
+        "stickyWild": 25,
+        "extraSpin": 15,
+        "retrigger": 5
+      }
+    },
+    "scope": "New complete8-mode release because previous seven payloads absent; same existing per-mode costs, mixes, payout/max/tail policies. DEGEN payload reused unchanged."
   },
   "validation": {
     "status": "PASS_LOCAL_UPLOAD_FORMAT_AND_EXACT_MATH",
-    "model": "the-gates-mystery-no-bonus-tease-20261214",
-    "statisticalProductionSignoff": true,
-    "warnings": [],
+    "model": "the-gates-hard-bonus-density-20261216",
+    "drawsPerMode": 20000000000,
+    "seed": 20261216,
+    "simulationMethod": "Fixed-seed multinomial draws from the actual finite LUT, not fresh engine MC",
+    "publicationAcceptance": "NOT_UPLOADED_OR_STUDIO_ACCEPTED",
     "modes": {
       "BASE": {
         "records": 260000,
-        "rtp": 0.961
+        "rtp": 0.961,
+        "exactRtp": "50596649999999999/52650000000000000",
+        "sha256": "9c5725b9fbc6af16580c33fc988ed8dd92db75dd2c45f4739202a1e7c1b223c2",
+        "lookupSha256": "2f1a9b248a24275386bfe90edd7a1f82e94692b7c9a8486d15bee9629b761166",
+        "zstdFrames": 1,
+        "decodedSha256": "be38f8c9daf61c2cd3ef9693243f67e80802dfb94fae938de33d8da75e2103a0",
+        "independentSerializationScan": true,
+        "allChangedOutcomesFullyReplayed": true,
+        "density": {
+          "super": {
+            "records": 100000,
+            "maximumBlankFraction": 0.5,
+            "maximumBlankStreak": 5,
+            "maximumPlayedSpins": 45,
+            "maximumAddedSpins": 30,
+            "maximumRetriggers": 1,
+            "weightedPayingSpinShare": 0.7740097732916742
+          },
+          "hidden": {
+            "records": 20000,
+            "maximumBlankFraction": 0.5,
+            "maximumBlankStreak": 5,
+            "maximumPlayedSpins": 45,
+            "maximumAddedSpins": 30,
+            "maximumRetriggers": 1,
+            "weightedPayingSpinShare": 0.7341327006056205
+          }
+        },
+        "superDuration": {
+          "hasSuper": true,
+          "longThresholdSpins": 30,
+          "longMinimumBonusX": 500,
+          "longProbabilityExact": "3000173/375000000",
+          "longProbability": 0.008000461333333334,
+          "mediumThresholdSpins": 20,
+          "recoupMinimumBonusX": 300,
+          "recoupProbabilityGiven20Plus": 0.8010110319826406,
+          "probability20Plus": 0.090529854,
+          "payoutScope": "bonus only; entry credit excluded",
+          "weightedCounts": {
+            "super": 1404000000000,
+            "30plus": 11232647712,
+            "20plus": 127103915016,
+            "20plusRecoup": 101811638136
+          }
+        },
+        "symbolParticipation": {
+          "version": "bonus-symbol-participation-20261211",
+          "tiers": {
+            "normal": {
+              "premiumClusterShare": 0.25350816123109055,
+              "premiumBonusRate": 0.995486728,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.020101747451539403,
+                "SUN_MEDALLION": 0.037790277180685054,
+                "SACRED_EYE": 0.04815720484445879,
+                "RUNE_CHALICE": 0.061739129325810715,
+                "CRYSTAL_ORB": 0.0857198024285966,
+                "RED_GEM": 0.1063909774944308,
+                "BLUE_GEM": 0.1295838976009309,
+                "GREEN_GEM": 0.14854785170948276,
+                "PURPLE_GEM": 0.17333324557772453,
+                "AMBER_GEM": 0.18863586638634045
+              },
+              "exactRatios": {
+                "premiumClusterShare": "11005874567/43414281077",
+                "premiumBonusRate": "124435841/125000000"
+              },
+              "weightedCounts": {
+                "bonuses": 11700000000000,
+                "clusters": 225754261600400,
+                "premiumClusters": 57230547748400,
+                "premiumBonus": 11647194717600,
+                "GUARDIAN_MASK": 4538055152800,
+                "SUN_MEDALLION": 8531316120600,
+                "SACRED_EYE": 10871694220400,
+                "RUNE_CHALICE": 13937871552800,
+                "CRYSTAL_ORB": 19351610701800,
+                "RED_GEM": 24018216565200,
+                "BLUE_GEM": 29254117118200,
+                "GREEN_GEM": 33535310575000,
+                "PURPLE_GEM": 39130718866200,
+                "AMBER_GEM": 42585350727400
+              }
+            },
+            "super": {
+              "premiumClusterShare": 0.3237832231601274,
+              "premiumBonusRate": 0.9984603755555556,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.04798968102699211,
+                "SUN_MEDALLION": 0.054372129595651596,
+                "SACRED_EYE": 0.06289772477841513,
+                "RUNE_CHALICE": 0.07082177577857528,
+                "CRYSTAL_ORB": 0.08770191198049329,
+                "RED_GEM": 0.10353707430972266,
+                "BLUE_GEM": 0.11980908415849975,
+                "GREEN_GEM": 0.1356750750166039,
+                "PURPLE_GEM": 0.15094770028187923,
+                "AMBER_GEM": 0.16624784307316706
+              },
+              "exactRatios": {
+                "premiumClusterShare": "27521647967/85000228543",
+                "premiumBonusRate": "449307169/450000000"
+              },
+              "weightedCounts": {
+                "bonuses": 1404000000000,
+                "clusters": 26520071305416,
+                "premiumClusters": 8586754165704,
+                "premiumBonus": 1401838367280,
+                "GUARDIAN_MASK": 1272689762760,
+                "SUN_MEDALLION": 1441952753904,
+                "SACRED_EYE": 1668052146072,
+                "RUNE_CHALICE": 1878198543624,
+                "CRYSTAL_ORB": 2325860959344,
+                "RED_GEM": 2745810593448,
+                "BLUE_GEM": 3177345454920,
+                "GREEN_GEM": 3598112663808,
+                "PURPLE_GEM": 4003143774864,
+                "AMBER_GEM": 4408904652672
+              }
+            },
+            "hidden": {
+              "premiumClusterShare": 0.3434664883290694,
+              "premiumBonusRate": 0.9999792733333334,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.06146838929176054,
+                "SUN_MEDALLION": 0.05887204900099529,
+                "SACRED_EYE": 0.06375255251703534,
+                "RUNE_CHALICE": 0.07154471525957595,
+                "CRYSTAL_ORB": 0.08782878225970228,
+                "RED_GEM": 0.10159381401851196,
+                "BLUE_GEM": 0.1164794556396142,
+                "GREEN_GEM": 0.13239384858955416,
+                "PURPLE_GEM": 0.14455361249244847,
+                "AMBER_GEM": 0.1615127809308018
+              },
+              "exactRatios": {
+                "premiumClusterShare": "41349082347/120387530522",
+                "premiumBonusRate": "149996891/150000000"
+              },
+              "weightedCounts": {
+                "bonuses": 175500000000,
+                "clusters": 4695113690358,
+                "premiumClusters": 1612614211533,
+                "premiumBonus": 175496362470,
+                "GUARDIAN_MASK": 288601076088,
+                "SUN_MEDALLION": 276410963244,
+                "SACRED_EYE": 299325482118,
+                "RUNE_CHALICE": 335910572088,
+                "CRYSTAL_ORB": 412366117995,
+                "RED_GEM": 476994507054,
+                "BLUE_GEM": 546884286819,
+                "GREEN_GEM": 621604171032,
+                "PURPLE_GEM": 678695645004,
+                "AMBER_GEM": 758320868916
+              }
+            }
+          }
+        },
+        "tailProbabilities": {
+          "500000": 6.041979626590693e-06,
+          "1000000": 3.0079578708452043e-06,
+          "2500000": 2.867777777777778e-09
+        },
+        "cvar001X": 347.1895636315859,
+        "simulation": {
+          "draws": 20000000000,
+          "sampleRtp": 0.9608831630749992,
+          "standardError": 0.00027812987637446503,
+          "approx95Interval": [
+            0.9603380285173052,
+            0.9614282976326932
+          ],
+          "statisticalConvergencePassed": true
+        }
       },
       "CHANCE": {
         "records": 260000,
-        "rtp": 0.961
+        "rtp": 0.961,
+        "exactRtp": "961/1000",
+        "sha256": "9c5725b9fbc6af16580c33fc988ed8dd92db75dd2c45f4739202a1e7c1b223c2",
+        "lookupSha256": "0dd34d1bb16511ca6a7f82ac5268a16ff3f6196eca7546ff867abd8577836ded",
+        "zstdFrames": 1,
+        "decodedSha256": "be38f8c9daf61c2cd3ef9693243f67e80802dfb94fae938de33d8da75e2103a0",
+        "independentSerializationScan": true,
+        "allChangedOutcomesFullyReplayed": true,
+        "density": {
+          "super": {
+            "records": 100000,
+            "maximumBlankFraction": 0.5,
+            "maximumBlankStreak": 5,
+            "maximumPlayedSpins": 45,
+            "maximumAddedSpins": 30,
+            "maximumRetriggers": 1,
+            "weightedPayingSpinShare": 0.7740097732916742
+          },
+          "hidden": {
+            "records": 20000,
+            "maximumBlankFraction": 0.5,
+            "maximumBlankStreak": 5,
+            "maximumPlayedSpins": 45,
+            "maximumAddedSpins": 30,
+            "maximumRetriggers": 1,
+            "weightedPayingSpinShare": 0.7341327006056205
+          }
+        },
+        "superDuration": {
+          "hasSuper": true,
+          "longThresholdSpins": 30,
+          "longMinimumBonusX": 500,
+          "longProbabilityExact": "3000173/375000000",
+          "longProbability": 0.008000461333333334,
+          "mediumThresholdSpins": 20,
+          "recoupMinimumBonusX": 300,
+          "recoupProbabilityGiven20Plus": 0.8010110319826406,
+          "probability20Plus": 0.090529854,
+          "payoutScope": "bonus only; entry credit excluded",
+          "weightedCounts": {
+            "super": 4212000000000,
+            "30plus": 33697943136,
+            "20plus": 381311745048,
+            "20plusRecoup": 305434914408
+          }
+        },
+        "symbolParticipation": {
+          "version": "bonus-symbol-participation-20261211",
+          "tiers": {
+            "normal": {
+              "premiumClusterShare": 0.25350816123109055,
+              "premiumBonusRate": 0.995486728,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.020101747451539403,
+                "SUN_MEDALLION": 0.037790277180685054,
+                "SACRED_EYE": 0.04815720484445879,
+                "RUNE_CHALICE": 0.061739129325810715,
+                "CRYSTAL_ORB": 0.0857198024285966,
+                "RED_GEM": 0.1063909774944308,
+                "BLUE_GEM": 0.1295838976009309,
+                "GREEN_GEM": 0.14854785170948276,
+                "PURPLE_GEM": 0.17333324557772453,
+                "AMBER_GEM": 0.18863586638634045
+              },
+              "exactRatios": {
+                "premiumClusterShare": "11005874567/43414281077",
+                "premiumBonusRate": "124435841/125000000"
+              },
+              "weightedCounts": {
+                "bonuses": 35100000000000,
+                "clusters": 677262784801200,
+                "premiumClusters": 171691643245200,
+                "premiumBonus": 34941584152800,
+                "GUARDIAN_MASK": 13614165458400,
+                "SUN_MEDALLION": 25593948361800,
+                "SACRED_EYE": 32615082661200,
+                "RUNE_CHALICE": 41813614658400,
+                "CRYSTAL_ORB": 58054832105400,
+                "RED_GEM": 72054649695600,
+                "BLUE_GEM": 87762351354600,
+                "GREEN_GEM": 100605931725000,
+                "PURPLE_GEM": 117392156598600,
+                "AMBER_GEM": 127756052182200
+              }
+            },
+            "super": {
+              "premiumClusterShare": 0.3237832231601274,
+              "premiumBonusRate": 0.9984603755555556,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.04798968102699211,
+                "SUN_MEDALLION": 0.054372129595651596,
+                "SACRED_EYE": 0.06289772477841513,
+                "RUNE_CHALICE": 0.07082177577857528,
+                "CRYSTAL_ORB": 0.08770191198049329,
+                "RED_GEM": 0.10353707430972266,
+                "BLUE_GEM": 0.11980908415849975,
+                "GREEN_GEM": 0.1356750750166039,
+                "PURPLE_GEM": 0.15094770028187923,
+                "AMBER_GEM": 0.16624784307316706
+              },
+              "exactRatios": {
+                "premiumClusterShare": "27521647967/85000228543",
+                "premiumBonusRate": "449307169/450000000"
+              },
+              "weightedCounts": {
+                "bonuses": 4212000000000,
+                "clusters": 79560213916248,
+                "premiumClusters": 25760262497112,
+                "premiumBonus": 4205515101840,
+                "GUARDIAN_MASK": 3818069288280,
+                "SUN_MEDALLION": 4325858261712,
+                "SACRED_EYE": 5004156438216,
+                "RUNE_CHALICE": 5634595630872,
+                "CRYSTAL_ORB": 6977582878032,
+                "RED_GEM": 8237431780344,
+                "BLUE_GEM": 9532036364760,
+                "GREEN_GEM": 10794337991424,
+                "PURPLE_GEM": 12009431324592,
+                "AMBER_GEM": 13226713958016
+              }
+            },
+            "hidden": {
+              "premiumClusterShare": 0.3434664883290694,
+              "premiumBonusRate": 0.9999792733333334,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.06146838929176054,
+                "SUN_MEDALLION": 0.05887204900099529,
+                "SACRED_EYE": 0.06375255251703534,
+                "RUNE_CHALICE": 0.07154471525957595,
+                "CRYSTAL_ORB": 0.08782878225970228,
+                "RED_GEM": 0.10159381401851196,
+                "BLUE_GEM": 0.1164794556396142,
+                "GREEN_GEM": 0.13239384858955416,
+                "PURPLE_GEM": 0.14455361249244847,
+                "AMBER_GEM": 0.1615127809308018
+              },
+              "exactRatios": {
+                "premiumClusterShare": "41349082347/120387530522",
+                "premiumBonusRate": "149996891/150000000"
+              },
+              "weightedCounts": {
+                "bonuses": 526500000000,
+                "clusters": 14085341071074,
+                "premiumClusters": 4837842634599,
+                "premiumBonus": 526489087410,
+                "GUARDIAN_MASK": 865803228264,
+                "SUN_MEDALLION": 829232889732,
+                "SACRED_EYE": 897976446354,
+                "RUNE_CHALICE": 1007731716264,
+                "CRYSTAL_ORB": 1237098353985,
+                "RED_GEM": 1430983521162,
+                "BLUE_GEM": 1640652860457,
+                "GREEN_GEM": 1864812513096,
+                "PURPLE_GEM": 2036086935012,
+                "AMBER_GEM": 2274962606748
+              }
+            }
+          }
+        },
+        "tailProbabilities": {
+          "500000": 1.8125938624121556e-05,
+          "1000000": 9.023873525166192e-06,
+          "2500000": 8.603333333333334e-09
+        },
+        "cvar001X": 764.2621930505502,
+        "simulation": {
+          "draws": 20000000000,
+          "sampleRtp": 0.9609809560475004,
+          "standardError": 0.00024080518467400327,
+          "approx95Interval": [
+            0.9605089778855394,
+            0.9614529342094615
+          ],
+          "statisticalConvergencePassed": true
+        }
       },
       "FEATURE": {
         "records": 240000,
-        "rtp": 0.961
+        "rtp": 0.961,
+        "exactRtp": "961/1000",
+        "sha256": "16116900946039371d2669d75720b1060ea96e66afcf3d56e13291521a12dcca",
+        "lookupSha256": "9986368c5c32336ec964a00c97d4082fe79ca9044d3d75dea52ab68918a0c0d0",
+        "zstdFrames": 1,
+        "decodedSha256": "a540a1510f0c3ba9b012fb72bc466d5bfeb43aa799bdfa5189f39d9c7a01f024",
+        "independentSerializationScan": true,
+        "allChangedOutcomesFullyReplayed": true,
+        "density": {
+          "super": {
+            "records": 100000,
+            "maximumBlankFraction": 0.5,
+            "maximumBlankStreak": 5,
+            "maximumPlayedSpins": 45,
+            "maximumAddedSpins": 30,
+            "maximumRetriggers": 1,
+            "weightedPayingSpinShare": 0.7740097732916742
+          },
+          "hidden": {
+            "records": 20000,
+            "maximumBlankFraction": 0.5,
+            "maximumBlankStreak": 5,
+            "maximumPlayedSpins": 45,
+            "maximumAddedSpins": 30,
+            "maximumRetriggers": 1,
+            "weightedPayingSpinShare": 0.7341327006056205
+          }
+        },
+        "superDuration": {
+          "hasSuper": true,
+          "longThresholdSpins": 30,
+          "longMinimumBonusX": 500,
+          "longProbabilityExact": "3000173/375000000",
+          "longProbability": 0.008000461333333334,
+          "mediumThresholdSpins": 20,
+          "recoupMinimumBonusX": 300,
+          "recoupProbabilityGiven20Plus": 0.8010110319826406,
+          "probability20Plus": 0.090529854,
+          "payoutScope": "bonus only; entry credit excluded",
+          "weightedCounts": {
+            "super": 19147500000000,
+            "30plus": 153188833380,
+            "20plus": 1733420379465,
+            "20plusRecoup": 1388488847015
+          }
+        },
+        "symbolParticipation": {
+          "version": "bonus-symbol-participation-20261211",
+          "tiers": {
+            "normal": {
+              "premiumClusterShare": 0.25350816123109055,
+              "premiumBonusRate": 0.995486728,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.020101747451539403,
+                "SUN_MEDALLION": 0.037790277180685054,
+                "SACRED_EYE": 0.04815720484445879,
+                "RUNE_CHALICE": 0.061739129325810715,
+                "CRYSTAL_ORB": 0.0857198024285966,
+                "RED_GEM": 0.1063909774944308,
+                "BLUE_GEM": 0.1295838976009309,
+                "GREEN_GEM": 0.14854785170948276,
+                "PURPLE_GEM": 0.17333324557772453,
+                "AMBER_GEM": 0.18863586638634045
+              },
+              "exactRatios": {
+                "premiumClusterShare": "11005874567/43414281077",
+                "premiumBonusRate": "124435841/125000000"
+              },
+              "weightedCounts": {
+                "bonuses": 33210000000000,
+                "clusters": 640794788696520,
+                "premiumClusters": 162446708608920,
+                "premiumBonus": 33060114236880,
+                "GUARDIAN_MASK": 12881095010640,
+                "SUN_MEDALLION": 24215812680780,
+                "SACRED_EYE": 30858885902520,
+                "RUNE_CHALICE": 39562112330640,
+                "CRYSTAL_ORB": 54928802684340,
+                "RED_GEM": 68174783942760,
+                "BLUE_GEM": 83036686281660,
+                "GREEN_GEM": 95188689247500,
+                "PURPLE_GEM": 111071040474060,
+                "AMBER_GEM": 120876880141620
+              }
+            },
+            "super": {
+              "premiumClusterShare": 0.3237832231601274,
+              "premiumBonusRate": 0.9984603755555556,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.04798968102699211,
+                "SUN_MEDALLION": 0.054372129595651596,
+                "SACRED_EYE": 0.06289772477841513,
+                "RUNE_CHALICE": 0.07082177577857528,
+                "CRYSTAL_ORB": 0.08770191198049329,
+                "RED_GEM": 0.10353707430972266,
+                "BLUE_GEM": 0.11980908415849975,
+                "GREEN_GEM": 0.1356750750166039,
+                "PURPLE_GEM": 0.15094770028187923,
+                "AMBER_GEM": 0.16624784307316706
+              },
+              "exactRatios": {
+                "premiumClusterShare": "27521647967/85000228543",
+                "premiumBonusRate": "449307169/450000000"
+              },
+              "weightedCounts": {
+                "bonuses": 19147500000000,
+                "clusters": 361675972450465,
+                "premiumClusters": 117104612099585,
+                "premiumBonus": 19118020040950,
+                "GUARDIAN_MASK": 17356714553025,
+                "SUN_MEDALLION": 19665092845710,
+                "SACRED_EYE": 22748595774155,
+                "RUNE_CHALICE": 25614534625385,
+                "CRYSTAL_ORB": 31719674301310,
+                "RED_GEM": 37446872035645,
+                "BLUE_GEM": 43332067021425,
+                "GREEN_GEM": 49070414693920,
+                "PURPLE_GEM": 54594156288610,
+                "AMBER_GEM": 60127850311280
+              }
+            },
+            "hidden": {
+              "premiumClusterShare": 0.3434664883290694,
+              "premiumBonusRate": 0.9999792733333334,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.06146838929176054,
+                "SUN_MEDALLION": 0.05887204900099529,
+                "SACRED_EYE": 0.06375255251703534,
+                "RUNE_CHALICE": 0.07154471525957595,
+                "CRYSTAL_ORB": 0.08782878225970228,
+                "RED_GEM": 0.10159381401851196,
+                "BLUE_GEM": 0.1164794556396142,
+                "GREEN_GEM": 0.13239384858955416,
+                "PURPLE_GEM": 0.14455361249244847,
+                "AMBER_GEM": 0.1615127809308018
+              },
+              "exactRatios": {
+                "premiumClusterShare": "41349082347/120387530522",
+                "premiumBonusRate": "149996891/150000000"
+              },
+              "weightedCounts": {
+                "bonuses": 292500000000,
+                "clusters": 7825189483930,
+                "premiumClusters": 2687690352555,
+                "premiumBonus": 292493937450,
+                "GUARDIAN_MASK": 481001793480,
+                "SUN_MEDALLION": 460684938740,
+                "SACRED_EYE": 498875803530,
+                "RUNE_CHALICE": 559850953480,
+                "CRYSTAL_ORB": 687276863325,
+                "RED_GEM": 794990845090,
+                "BLUE_GEM": 911473811365,
+                "GREEN_GEM": 1036006951720,
+                "PURPLE_GEM": 1131159408340,
+                "AMBER_GEM": 1263868114860
+              }
+            }
+          }
+        },
+        "tailProbabilities": {
+          "500000": 1.349232664691358e-05,
+          "1000000": 5.660282486419753e-06,
+          "2500000": 3.3333333333333334e-08
+        },
+        "cvar001X": 1032.5976719734279,
+        "simulation": {
+          "draws": 20000000000,
+          "sampleRtp": 0.9610369651275001,
+          "standardError": 2.263321558481548e-05,
+          "approx95Interval": [
+            0.9609926040249539,
+            0.9610813262300464
+          ],
+          "statisticalConvergencePassed": true
+        }
       },
       "BONUS": {
         "records": 100000,
-        "rtp": 0.961
+        "rtp": 0.961,
+        "exactRtp": "961/1000",
+        "sha256": "9d65fb078cf4fb67a96d199fa563dffb45671ac2f63d66cd8ec3e7f566dc110d",
+        "lookupSha256": "477a4e6eca05f2d296723d0487b89c65917167d968691e96c886bf4ee4a65b5c",
+        "zstdFrames": 1,
+        "decodedSha256": "6d9ca39f4a04dbb44b821343721a4eb1b65040f0b539ba96a2c7a7981010fee6",
+        "independentSerializationScan": true,
+        "allChangedOutcomesFullyReplayed": true,
+        "density": {},
+        "superDuration": {
+          "hasSuper": false
+        },
+        "symbolParticipation": {
+          "version": "bonus-symbol-participation-20261211",
+          "tiers": {
+            "normal": {
+              "premiumClusterShare": 0.25350816123109055,
+              "premiumBonusRate": 0.995486728,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.020101747451539403,
+                "SUN_MEDALLION": 0.037790277180685054,
+                "SACRED_EYE": 0.04815720484445879,
+                "RUNE_CHALICE": 0.061739129325810715,
+                "CRYSTAL_ORB": 0.0857198024285966,
+                "RED_GEM": 0.1063909774944308,
+                "BLUE_GEM": 0.1295838976009309,
+                "GREEN_GEM": 0.14854785170948276,
+                "PURPLE_GEM": 0.17333324557772453,
+                "AMBER_GEM": 0.18863586638634045
+              },
+              "exactRatios": {
+                "premiumClusterShare": "11005874567/43414281077",
+                "premiumBonusRate": "124435841/125000000"
+              },
+              "weightedCounts": {
+                "bonuses": 5265000000000000,
+                "clusters": 101589417720180000,
+                "premiumClusters": 25753746486780000,
+                "premiumBonus": 5241237622920000,
+                "GUARDIAN_MASK": 2042124818760000,
+                "SUN_MEDALLION": 3839092254270000,
+                "SACRED_EYE": 4892262399180000,
+                "RUNE_CHALICE": 6272042198760000,
+                "CRYSTAL_ORB": 8708224815810000,
+                "RED_GEM": 10808197454340000,
+                "BLUE_GEM": 13164352703190000,
+                "GREEN_GEM": 15090889758750000,
+                "PURPLE_GEM": 17608823489790000,
+                "AMBER_GEM": 19163407827330000
+              }
+            }
+          }
+        },
+        "tailProbabilities": {
+          "500000": 1.911111111111111e-07,
+          "1000000": 1.108888888888889e-07,
+          "2500000": 1e-07
+        },
+        "cvar001X": 676.8294435444444,
+        "simulation": {
+          "draws": 20000000000,
+          "sampleRtp": 0.9610042235270754,
+          "standardError": 3.8163142786418245e-06,
+          "approx95Interval": [
+            0.9609967435510892,
+            0.9610117035030615
+          ],
+          "statisticalConvergencePassed": true
+        }
       },
       "SUPER": {
         "records": 100000,
-        "rtp": 0.961
+        "rtp": 0.961,
+        "exactRtp": "961/1000",
+        "sha256": "c12d7e34187b9e791ac191ab3cbb2cff637476f0bd0a5238f6b5fd8f941f8ffe",
+        "lookupSha256": "9c7ffcc02bf68438f7aa4b54eedea0c29940b966f88b72011316bd1cee7d604e",
+        "zstdFrames": 1,
+        "decodedSha256": "4a4a9e452ae14782ca73189bac1b589f705f6f0f44db84f3ec8007a395b29305",
+        "independentSerializationScan": true,
+        "allChangedOutcomesFullyReplayed": true,
+        "density": {
+          "super": {
+            "records": 100000,
+            "maximumBlankFraction": 0.5,
+            "maximumBlankStreak": 5,
+            "maximumPlayedSpins": 45,
+            "maximumAddedSpins": 30,
+            "maximumRetriggers": 1,
+            "weightedPayingSpinShare": 0.7740097732916742
+          }
+        },
+        "superDuration": {
+          "hasSuper": true,
+          "longThresholdSpins": 30,
+          "longMinimumBonusX": 500,
+          "longProbabilityExact": "3000173/375000000",
+          "longProbability": 0.008000461333333334,
+          "mediumThresholdSpins": 20,
+          "recoupMinimumBonusX": 300,
+          "recoupProbabilityGiven20Plus": 0.8010110319826406,
+          "probability20Plus": 0.090529854,
+          "payoutScope": "bonus only; entry credit excluded",
+          "weightedCounts": {
+            "super": 5265000000000000,
+            "30plus": 42122428920000,
+            "20plus": 476639681310000,
+            "20plusRecoup": 381793643010000
+          }
+        },
+        "symbolParticipation": {
+          "version": "bonus-symbol-participation-20261211",
+          "tiers": {
+            "super": {
+              "premiumClusterShare": 0.3237832231601274,
+              "premiumBonusRate": 0.9984603755555556,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.04798968102699211,
+                "SUN_MEDALLION": 0.054372129595651596,
+                "SACRED_EYE": 0.06289772477841513,
+                "RUNE_CHALICE": 0.07082177577857528,
+                "CRYSTAL_ORB": 0.08770191198049329,
+                "RED_GEM": 0.10353707430972266,
+                "BLUE_GEM": 0.11980908415849975,
+                "GREEN_GEM": 0.1356750750166039,
+                "PURPLE_GEM": 0.15094770028187923,
+                "AMBER_GEM": 0.16624784307316706
+              },
+              "exactRatios": {
+                "premiumClusterShare": "27521647967/85000228543",
+                "premiumBonusRate": "449307169/450000000"
+              },
+              "weightedCounts": {
+                "bonuses": 5265000000000000,
+                "clusters": 99450267395310000,
+                "premiumClusters": 32200328121390000,
+                "premiumBonus": 5256893877300000,
+                "GUARDIAN_MASK": 4772586610350000,
+                "SUN_MEDALLION": 5407322827140000,
+                "SACRED_EYE": 6255195547770000,
+                "RUNE_CHALICE": 7043244538590000,
+                "CRYSTAL_ORB": 8721978597540000,
+                "RED_GEM": 10296789725430000,
+                "BLUE_GEM": 11915045455950000,
+                "GREEN_GEM": 13492922489280000,
+                "PURPLE_GEM": 15011789155740000,
+                "AMBER_GEM": 16533392447520000
+              }
+            }
+          }
+        },
+        "tailProbabilities": {
+          "500000": 0.0007129848888888889,
+          "1000000": 0.00016144377777777778,
+          "2500000": 3.3333333333333335e-07
+        },
+        "cvar001X": 7189.707944422222,
+        "simulation": {
+          "draws": 20000000000,
+          "sampleRtp": 0.961006086114748,
+          "standardError": 9.618732384159761e-06,
+          "approx95Interval": [
+            0.960987233399275,
+            0.961024938830221
+          ],
+          "statisticalConvergencePassed": true
+        }
       },
       "MYSTERY": {
         "records": 220000,
-        "rtp": 0.961
+        "rtp": 0.961,
+        "exactRtp": "961/1000",
+        "sha256": "8ca8b73152c45df4b24ff59b055f0032fdbad06db085f7bd6893f26844f3641d",
+        "lookupSha256": "b5783b2cb3edd818dec2b3dcf8adc91be30332259421cd250c84cd48d109f0ea",
+        "zstdFrames": 1,
+        "decodedSha256": "df6b73da7f1bb0057e767deefa419244c99f6bf730f7cdf9393c1ce839fb91b7",
+        "independentSerializationScan": true,
+        "allChangedOutcomesFullyReplayed": true,
+        "density": {
+          "super": {
+            "records": 100000,
+            "maximumBlankFraction": 0.5,
+            "maximumBlankStreak": 5,
+            "maximumPlayedSpins": 45,
+            "maximumAddedSpins": 30,
+            "maximumRetriggers": 1,
+            "weightedPayingSpinShare": 0.7740097732916742
+          },
+          "hidden": {
+            "records": 20000,
+            "maximumBlankFraction": 0.5,
+            "maximumBlankStreak": 5,
+            "maximumPlayedSpins": 45,
+            "maximumAddedSpins": 30,
+            "maximumRetriggers": 1,
+            "weightedPayingSpinShare": 0.7341327006056205
+          }
+        },
+        "superDuration": {
+          "hasSuper": true,
+          "longThresholdSpins": 30,
+          "longMinimumBonusX": 500,
+          "longProbabilityExact": "3000173/375000000",
+          "longProbability": 0.008000461333333334,
+          "mediumThresholdSpins": 20,
+          "recoupMinimumBonusX": 300,
+          "recoupProbabilityGiven20Plus": 0.8010110319826406,
+          "probability20Plus": 0.090529854,
+          "payoutScope": "bonus only; entry credit excluded",
+          "weightedCounts": {
+            "super": 1579500000000000,
+            "30plus": 12636728676000,
+            "20plus": 142991904393000,
+            "20plusRecoup": 114538092903000
+          }
+        },
+        "symbolParticipation": {
+          "version": "bonus-symbol-participation-20261211",
+          "tiers": {
+            "normal": {
+              "premiumClusterShare": 0.25350816123109055,
+              "premiumBonusRate": 0.995486728,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.020101747451539403,
+                "SUN_MEDALLION": 0.037790277180685054,
+                "SACRED_EYE": 0.04815720484445879,
+                "RUNE_CHALICE": 0.061739129325810715,
+                "CRYSTAL_ORB": 0.0857198024285966,
+                "RED_GEM": 0.1063909774944308,
+                "BLUE_GEM": 0.1295838976009309,
+                "GREEN_GEM": 0.14854785170948276,
+                "PURPLE_GEM": 0.17333324557772453,
+                "AMBER_GEM": 0.18863586638634045
+              },
+              "exactRatios": {
+                "premiumClusterShare": "11005874567/43414281077",
+                "premiumBonusRate": "124435841/125000000"
+              },
+              "weightedCounts": {
+                "bonuses": 3422250000000000,
+                "clusters": 66033121518117000,
+                "premiumClusters": 16739935216407000,
+                "premiumBonus": 3406804454898000,
+                "GUARDIAN_MASK": 1327381132194000,
+                "SUN_MEDALLION": 2495409965275500,
+                "SACRED_EYE": 3179970559467000,
+                "RUNE_CHALICE": 4076827429194000,
+                "CRYSTAL_ORB": 5660346130276500,
+                "RED_GEM": 7025328345321000,
+                "BLUE_GEM": 8556829257073500,
+                "GREEN_GEM": 9809078343187500,
+                "PURPLE_GEM": 11445735268363500,
+                "AMBER_GEM": 12456215087764500
+              }
+            },
+            "super": {
+              "premiumClusterShare": 0.3237832231601274,
+              "premiumBonusRate": 0.9984603755555556,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.04798968102699211,
+                "SUN_MEDALLION": 0.054372129595651596,
+                "SACRED_EYE": 0.06289772477841513,
+                "RUNE_CHALICE": 0.07082177577857528,
+                "CRYSTAL_ORB": 0.08770191198049329,
+                "RED_GEM": 0.10353707430972266,
+                "BLUE_GEM": 0.11980908415849975,
+                "GREEN_GEM": 0.1356750750166039,
+                "PURPLE_GEM": 0.15094770028187923,
+                "AMBER_GEM": 0.16624784307316706
+              },
+              "exactRatios": {
+                "premiumClusterShare": "27521647967/85000228543",
+                "premiumBonusRate": "449307169/450000000"
+              },
+              "weightedCounts": {
+                "bonuses": 1579500000000000,
+                "clusters": 29835080218593000,
+                "premiumClusters": 9660098436417000,
+                "premiumBonus": 1577068163190000,
+                "GUARDIAN_MASK": 1431775983105000,
+                "SUN_MEDALLION": 1622196848142000,
+                "SACRED_EYE": 1876558664331000,
+                "RUNE_CHALICE": 2112973361577000,
+                "CRYSTAL_ORB": 2616593579262000,
+                "RED_GEM": 3089036917629000,
+                "BLUE_GEM": 3574513636785000,
+                "GREEN_GEM": 4047876746784000,
+                "PURPLE_GEM": 4503536746722000,
+                "AMBER_GEM": 4960017734256000
+              }
+            },
+            "hidden": {
+              "premiumClusterShare": 0.3434664883290694,
+              "premiumBonusRate": 0.9999792733333334,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.06146838929176054,
+                "SUN_MEDALLION": 0.05887204900099529,
+                "SACRED_EYE": 0.06375255251703534,
+                "RUNE_CHALICE": 0.07154471525957595,
+                "CRYSTAL_ORB": 0.08782878225970228,
+                "RED_GEM": 0.10159381401851196,
+                "BLUE_GEM": 0.1164794556396142,
+                "GREEN_GEM": 0.13239384858955416,
+                "PURPLE_GEM": 0.14455361249244847,
+                "AMBER_GEM": 0.1615127809308018
+              },
+              "exactRatios": {
+                "premiumClusterShare": "41349082347/120387530522",
+                "premiumBonusRate": "149996891/150000000"
+              },
+              "weightedCounts": {
+                "bonuses": 263250000000000,
+                "clusters": 7042670535537000,
+                "premiumClusters": 2418921317299500,
+                "premiumBonus": 263244543705000,
+                "GUARDIAN_MASK": 432901614132000,
+                "SUN_MEDALLION": 414616444866000,
+                "SACRED_EYE": 448988223177000,
+                "RUNE_CHALICE": 503865858132000,
+                "CRYSTAL_ORB": 618549176992500,
+                "RED_GEM": 715491760581000,
+                "BLUE_GEM": 820326430228500,
+                "GREEN_GEM": 932406256548000,
+                "PURPLE_GEM": 1018043467506000,
+                "AMBER_GEM": 1137481303374000
+              }
+            }
+          }
+        },
+        "tailProbabilities": {
+          "500000": 0.008991157944444444,
+          "1000000": 0.0044954948111111115,
+          "2500000": 4e-06,
+          "2000000": 0.00029959785555555557
+        },
+        "cvar001X": 19591.012394158333,
+        "simulation": {
+          "draws": 20000000000,
+          "sampleRtp": 0.961014924298651,
+          "standardError": 2.5711011621354295e-05,
+          "approx95Interval": [
+            0.9609645307158732,
+            0.9610653178814288
+          ],
+          "statisticalConvergencePassed": true
+        }
       },
       "MYSTERY_EXTREME": {
         "records": 140000,
-        "rtp": 0.961
+        "rtp": 0.961,
+        "exactRtp": "961/1000",
+        "sha256": "d17275bc64e080552f8df76a60b911e79dff65e2090efe0f4c87ea7c460f57b2",
+        "lookupSha256": "7af976e89a18d17eec0b46985a4278b6d9f1465042d82ac1e76fc338e5ade48d",
+        "zstdFrames": 1,
+        "decodedSha256": "b55ddb0d8bf8721eae61f00041b3de896a70c9341dc27c3649724afefb54a6ca",
+        "independentSerializationScan": true,
+        "allChangedOutcomesFullyReplayed": true,
+        "density": {
+          "super": {
+            "records": 100000,
+            "maximumBlankFraction": 0.5,
+            "maximumBlankStreak": 5,
+            "maximumPlayedSpins": 45,
+            "maximumAddedSpins": 30,
+            "maximumRetriggers": 1,
+            "weightedPayingSpinShare": 0.7740097732916742
+          },
+          "hidden": {
+            "records": 20000,
+            "maximumBlankFraction": 0.5,
+            "maximumBlankStreak": 5,
+            "maximumPlayedSpins": 45,
+            "maximumAddedSpins": 30,
+            "maximumRetriggers": 1,
+            "weightedPayingSpinShare": 0.718950719138394
+          }
+        },
+        "superDuration": {
+          "hasSuper": true,
+          "longThresholdSpins": 30,
+          "longMinimumBonusX": 500,
+          "longProbabilityExact": "3000173/375000000",
+          "longProbability": 0.008000461333333334,
+          "mediumThresholdSpins": 20,
+          "recoupMinimumBonusX": 300,
+          "recoupProbabilityGiven20Plus": 0.8010110319826406,
+          "probability20Plus": 0.090529854,
+          "payoutScope": "bonus only; entry credit excluded",
+          "weightedCounts": {
+            "super": 1842750000000000,
+            "30plus": 14742850122000,
+            "20plus": 166823888458500,
+            "20plusRecoup": 133627775053500
+          }
+        },
+        "symbolParticipation": {
+          "version": "bonus-symbol-participation-20261211",
+          "tiers": {
+            "super": {
+              "premiumClusterShare": 0.3237832231601274,
+              "premiumBonusRate": 0.9984603755555556,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.04798968102699211,
+                "SUN_MEDALLION": 0.054372129595651596,
+                "SACRED_EYE": 0.06289772477841513,
+                "RUNE_CHALICE": 0.07082177577857528,
+                "CRYSTAL_ORB": 0.08770191198049329,
+                "RED_GEM": 0.10353707430972266,
+                "BLUE_GEM": 0.11980908415849975,
+                "GREEN_GEM": 0.1356750750166039,
+                "PURPLE_GEM": 0.15094770028187923,
+                "AMBER_GEM": 0.16624784307316706
+              },
+              "exactRatios": {
+                "premiumClusterShare": "27521647967/85000228543",
+                "premiumBonusRate": "449307169/450000000"
+              },
+              "weightedCounts": {
+                "bonuses": 1842750000000000,
+                "clusters": 34807593588358500,
+                "premiumClusters": 11270114842486500,
+                "premiumBonus": 1839912857055000,
+                "GUARDIAN_MASK": 1670405313622500,
+                "SUN_MEDALLION": 1892562989499000,
+                "SACRED_EYE": 2189318441719500,
+                "RUNE_CHALICE": 2465135588506500,
+                "CRYSTAL_ORB": 3052692509139000,
+                "RED_GEM": 3603876403900500,
+                "BLUE_GEM": 4170265909582500,
+                "GREEN_GEM": 4722522871248000,
+                "PURPLE_GEM": 5254126204509000,
+                "AMBER_GEM": 5786687356632000
+              }
+            },
+            "hidden": {
+              "premiumClusterShare": 0.31727817013176224,
+              "premiumBonusRate": 0.9987528264444444,
+              "symbolClusterShares": {
+                "GUARDIAN_MASK": 0.04369357037311371,
+                "SUN_MEDALLION": 0.05322361031321897,
+                "SACRED_EYE": 0.061943643570190034,
+                "RUNE_CHALICE": 0.07029281922832704,
+                "CRYSTAL_ORB": 0.0881245266469125,
+                "RED_GEM": 0.10434320814538671,
+                "BLUE_GEM": 0.12149737349994058,
+                "GREEN_GEM": 0.13716202183271126,
+                "PURPLE_GEM": 0.15223488769583296,
+                "AMBER_GEM": 0.16748433869436624
+              },
+              "exactRatios": {
+                "premiumClusterShare": "35393986427/111555063534",
+                "premiumBonusRate": "4494387719/4500000000"
+              },
+              "weightedCounts": {
+                "bonuses": 789750000000000,
+                "clusters": 19577913650217000,
+                "premiumClusters": 6211644617938500,
+                "premiumBonus": 788765044684500,
+                "GUARDIAN_MASK": 855428947834500,
+                "SUN_MEDALLION": 1042007246865000,
+                "SACRED_EYE": 1212727304997000,
+                "RUNE_CHALICE": 1376186745082500,
+                "CRYSTAL_ORB": 1725294373159500,
+                "RED_GEM": 2042822319057000,
+                "BLUE_GEM": 2378665087110000,
+                "GREEN_GEM": 2685346219530000,
+                "PURPLE_GEM": 2980441485859500,
+                "AMBER_GEM": 3278993920722000
+              }
+            }
+          }
+        },
+        "tailProbabilities": {
+          "500000": 0.008988711111111112,
+          "1000000": 0.0035311248555555557,
+          "2500000": 1.1621666666666667e-05,
+          "2000000": 0.00029688147777777777
+        },
+        "cvar001X": 19017.911668693334,
+        "simulation": {
+          "draws": 20000000000,
+          "sampleRtp": 0.9610323577295186,
+          "standardError": 2.146944111114513e-05,
+          "approx95Interval": [
+            0.9609902776249407,
+            0.9610744378340964
+          ],
+          "statisticalConvergencePassed": true
+        }
+      },
+      "DEGEN": {
+        "records": 100000,
+        "rtpExact": "961/1000",
+        "rtp": 0.961,
+        "meanPayoutX": 961.0,
+        "hitRate": 0.6741486025363005,
+        "maxWinProbability": "1/250000",
+        "tailProbabilities": {
+          "500000": 0.008990999999988604,
+          "1000000": 0.0037497530229358023,
+          "2000000": 4.000000001329535e-06
+        },
+        "cvar001X": 10259.200000285731,
+        "maxBookProbability": 1.3060699746818613e-05,
+        "effectiveBooks": 85820.27822559916,
+        "weightedSymbolClusterShare": {
+          "GUARDIAN_MASK": 0.0022910363519412533,
+          "AMBER_GEM": 0.2054647901566649,
+          "GREEN_GEM": 0.15577332127709084,
+          "BLUE_GEM": 0.12718602088357242,
+          "CRYSTAL_ORB": 0.08408600619980972,
+          "PURPLE_GEM": 0.1835167148114918,
+          "RED_GEM": 0.10051599592073814,
+          "RUNE_CHALICE": 0.06585588001449195,
+          "SUN_MEDALLION": 0.026979029327439973,
+          "SACRED_EYE": 0.048331205056758995
+        },
+        "symbolSharesNotBonusFloors": "Single paid spin, not an actual bonus; existing bonus70%/25%/2% contracts unchanged",
+        "totalWeight": 5265000000000000,
+        "maxPayoutX": 25000.0,
+        "status": "PASS_NEW_MODE_BOOKS_LOCAL_NOT_STUDIO_ACCEPTED",
+        "simulation": {
+          "draws": 20000000000,
+          "sampleRtp": 0.9609946253135513,
+          "standardError": 8.488776901455517e-06,
+          "approx95Interval": [
+            0.9609779873108244,
+            0.9610112633162782
+          ],
+          "statisticalConvergencePassed": true
+        },
+        "sha256": "8c04318c2d3c0fa0b8c9887421e6580764b4c9f1e44d6944a4b50034c1322640",
+        "lookupSha256": "b194aebda2ab0de49e22a98dc6489f11ed6d60927fa1c355f5804e3f6057bb41",
+        "zstdFrames": 1,
+        "decodedSha256": "7154dbf4676e17fd9cfa116fd29f11d3f4482bd120c0db6e831e2608ce62fadc",
+        "maximumRoundBytes": 19569,
+        "allPublicOutcomesIndependentlyMathematicallyReplayed": true,
+        "guaranteedStartingMultiplier": 1000,
+        "onePaidSpin": true,
+        "noGuaranteedPayout": true,
+        "noBonusOrKeys": true,
+        "oldSevenModePayloadsModified": false,
+        "existingSevenPayloadsPresent": false,
+        "publicationAcceptance": "NOT_UPLOADED_OR_STUDIO_ACCEPTED",
+        "reusedByteIdentical": true
       }
-    }
+    },
+    "warnings": [],
+    "statisticalProductionSignoff": true
   },
   "hashes": {
-    "maths/index.json": "c95b1f4a4fb090e9524d20916a63a7443f2eebb130a7521af1025d53f7e83cee",
-    "validation/configs/config_fe_0_0_the_gates.json": "293e3fb36b6d62709b0db963055701c7a4fdebf42b6b939f800af6c8fecba1c5",
-    "validation/production_plan.json": "65f0597ad3cb23f203b19cda59b18a425a9499f0b13351d9b2cd3f5582c513bc",
-    "validation/configs/production_validation.json": "eb1cc5cc6dbd66d0dc8ca4a03c881b09143ac0111c947129bdb0185d4de06155"
+    "maths/index.json": "e2776c0aa15f528a9a1a752025fa2b2834aaf7fc58c8ec0bf346f46c5a59ca02",
+    "validation/configs/config_fe_0_0_the_gates.json": "50baeb6b893612e7254b49c2c5dffae6a7bb4bb49b200bfd8db8394804fe70c9",
+    "validation/production_plan.json": "5aeae70507a5641ee64bab5f2c0d855ee5b3856cb2d526b1743798f4707cad40",
+    "validation/configs/production_validation.json": "faa5818889f698198bec19e8bcaffac98d1e7723c40c32abd88e4b1b1912a79a"
   }
 }

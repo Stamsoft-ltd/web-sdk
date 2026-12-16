@@ -71,4 +71,7 @@ export const rulesCopy: Record<string, string> = {
 		'Substitutes for paying symbols. Sticky, from Super and Hidden Gates.',
 	'RULES KEYS': 'KEYS',
 	'RULES PER SPIN': '/ SPIN',
+	'INFO DEGEN BUY': 'DEGEN',
+	'INFO DEGEN BUY COPY':
+		'Costs 1,000× the base bet for one spin, including Cascades, with an active 1,000× multiplier from the start. Gates can add to this multiplier. The multiplier is guaranteed, not a payout: the spin can pay zero. No Keys or Free Spins. RTP 96.1%; maximum payout 25,000× base bet (25× purchase cost). This is a one-time purchase, not an active per-spin mode.',
 };

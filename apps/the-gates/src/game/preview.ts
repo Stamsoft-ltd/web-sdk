@@ -2,11 +2,13 @@
  * Imported only behind the SvelteKit dev flag. No random outcomes or wallet writes.
  */
 import { SYMBOLS, type Board, type BookEvent, type Mode, type Tier } from './contract.ts';
+import degenPreview from './degenPreview.json' with { type: 'json' };
 export const displayBoard = (): Board =>
 	Array.from({ length: 6 }, (_, c) =>
 		Array.from({ length: 5 }, (_, r) => ({ name: SYMBOLS[(c * 3 + r * 2) % 10] })),
 	);
 export function previewEvents(mode: Mode): BookEvent[] {
+	if (mode === 'DEGEN') return structuredClone(degenPreview) as BookEvent[];
 	const events: BookEvent[] = [];
 	const emit = (e: Omit<BookEvent, 'index'>) =>
 		events.push({ ...e, index: events.length } as BookEvent);

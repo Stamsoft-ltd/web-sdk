@@ -28,6 +28,7 @@ test('quarter pays and mode costs preserved', () => {
 		SUPER: 300,
 		MYSTERY: 400,
 		MYSTERY_EXTREME: 400,
+		DEGEN: 1000,
 	});
 });
 test('cascade displays raw amount without crediting a win', () => {

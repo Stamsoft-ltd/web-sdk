@@ -30,12 +30,12 @@ export type BuyFit = { layout: BuyLayout; width: number; height: number; scale: 
 /** 2 feature cards in one row, the 4 bonus cards in the next. */
 const landscape = {
 	width: TALL_OUTER.width * BUY_BONUS_COUNT + BUY_GAP * (BUY_BONUS_COUNT - 1),
-	height: WIDE_OUTER + TALL_OUTER.height + BUY_STEPPER.height + BUY_GAP * 2,
+	height: WIDE_OUTER + TALL_OUTER.height + BUY_STEPPER.height + 48 + BUY_GAP * 3,
 };
 /** Narrow screens: feature cards stacked full width, bonus cards 2 + 2. */
 const portrait = {
 	width: TALL_OUTER.width * 2 + BUY_GAP,
-	height: WIDE_OUTER * 2 + TALL_OUTER.height * 2 + BUY_STEPPER.height + BUY_GAP * 4,
+	height: WIDE_OUTER * 2 + TALL_OUTER.height * 2 + BUY_STEPPER.height + 48 + BUY_GAP * 5,
 };
 
 export function fitBuyMenu(viewportWidth: number, viewportHeight: number): BuyFit {

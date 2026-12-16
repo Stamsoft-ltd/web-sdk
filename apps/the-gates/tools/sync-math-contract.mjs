@@ -4,12 +4,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const MODE_NAMES = ['BASE', 'CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'];
+const MODE_NAMES = ['BASE', 'CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME', 'DEGEN'];
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 export function buildMathContract({ index, frontend, plan, validation, hashes }) {
 	if (JSON.stringify(index.modes.map((mode) => mode.name)) !== JSON.stringify(MODE_NAMES))
-		throw new Error('Expected the seven approved Gates modes, in publication order');
+		throw new Error('Expected the eight approved Gates modes, in publication order');
 	if (frontend.bookScale !== 100 || frontend.walletScale !== 1_000_000)
 		throw new Error('Unsupported book/wallet amount scales');
 	if (
@@ -47,6 +47,13 @@ export function buildMathContract({ index, frontend, plan, validation, hashes })
 			records: proof.records,
 		};
 	}
+	const degenProof = validation.modes.DEGEN;
+	if (costs.DEGEN !== 1000 || degenProof.guaranteedStartingMultiplier !== 1000 ||
+		degenProof.onePaidSpin !== true || degenProof.noGuaranteedPayout !== true ||
+		degenProof.noBonusOrKeys !== true ||
+		degenProof.allPublicOutcomesIndependentlyMathematicallyReplayed !== true)
+		throw new Error('DEGEN single-spin contract differs');
+	const degen = { startingMultiplier: 1000, onePaidSpin: true, guaranteedPayout: false, freeSpins: false };
 	const { mysteryMix, mysteryExtreme, superDurationPolicy } = frontend.theGates;
 	if (
 		JSON.stringify(mysteryMix) !== JSON.stringify({ normal: 0.65, super: 0.3, hidden: 0.05 }) ||
@@ -79,7 +86,7 @@ export function buildMathContract({ index, frontend, plan, validation, hashes })
 		costs,
 		release: {
 			modelVersion: plan.modelVersion,
-			buildProfile: plan.buildProfile,
+			buildProfile: plan.buildProfile ?? plan.modelVersion,
 			minimumBooksPerMode: plan.minimumBooksPerMode,
 			bookScale: frontend.bookScale,
 			walletScale: frontend.walletScale,
@@ -88,6 +95,8 @@ export function buildMathContract({ index, frontend, plan, validation, hashes })
 			mysteryExtreme,
 			superDurationPolicy,
 			mysteryEntryPolicy,
+			degen,
+			bonusDensityPolicy: frontend.theGates.bonusDensityPolicy,
 			sourceHashes: hashes,
 		},
 	};

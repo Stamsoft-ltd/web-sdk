@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isOneShotMode } from '../game/modes';
 	import { multiplierRewardText } from '../game/rewardVisual';
 	import { panelCounters, panelBonusWin } from '../game/panelPresentation';
 	import { effectiveSpeed } from '../game/uiPolicy';
@@ -396,7 +397,7 @@
 					new URLSearchParams(location.search).get('artPreview'),
 				);
 				await playEvents(artReview ?? previewEvents(mode), true);
-				if (['BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'].includes(mode)) stateBet.activeBetModeKey = 'BASE';
+				if (isOneShotMode(mode)) stateBet.activeBetModeKey = 'BASE';
 			} catch (error) {
 				runtime.error = String(error);
 			} finally {
@@ -446,7 +447,7 @@
 		stateBet.activeBetModeKey = next;
 		selected = null;
 		modal = null;
-		if (['BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'].includes(next)) void spin(true);
+		if (isOneShotMode(next)) void spin(true);
 	}
 	function resume() {
 		if (busy || !stateBet.betToResume) return;
@@ -1317,7 +1318,7 @@
 		play={startReplay}
 	/>
 {:else if selected}<Modal title={t(selected)} close={() => (selected = null)} locked compact framed>
-		<div class="confirmation-symbol">
+		{#if selected !== 'DEGEN'}<div class="confirmation-symbol">
 			<Symbol
 				name={selected === 'FEATURE'
 					? 'KEY'
@@ -1329,7 +1330,7 @@
 				decorative
 				fit
 			/>
-		</div>
+		</div>{/if}
 		<p>{t(`${selected} DESC`)}</p>
 		{#if !affordableMode(selected)}<p role="status">
 				{t('ERROR BALANCE')}

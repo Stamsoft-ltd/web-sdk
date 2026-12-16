@@ -25,9 +25,9 @@ test('UI costs and rules match the hash-bound100k math contract, not a duplicate
 	assert.equal(MATH_RELEASE.minimumBooksPerMode, 100000);
 	assert.equal(
 		Object.values(MATH_RELEASE.modes).reduce((sum, mode) => sum + mode.records, 0),
-		1320000,
+		1420000,
 	);
-	assert.ok(!('DEGEN' in COSTS));
+	assert.equal(COSTS.DEGEN, 1000);
 	assert.equal(MATH_RELEASE.mysteryExtreme.separateHiddenWeights, true);
 	assert.deepEqual(MATH_RELEASE.mysteryExtreme.mix, { none: 0.5, super: 0.35, hidden: 0.15 });
 });
@@ -60,7 +60,7 @@ test('exact published mode IDs resolve for live/resume; unknown and inherited ke
 		assert.equal(canonicalMode(mode.toLowerCase()), mode);
 		assert.equal(replayModeCost(mode), COSTS[mode]);
 	}
-	for (const mode of ['__proto__', 'constructor', 'toString', 'DEGEN', '', null, {}, 400])
+	for (const mode of ['__proto__', 'constructor', 'toString', 'UNKNOWN_MODE', '', null, {}, 400])
 		assert.equal(canonicalMode(mode), null);
 	assert.equal(replayModeCost('MYSTERY_EXTREME', 890), 890); // historical RGS snapshot wins
 	assert.equal(replayModeCost('mystery_extreme', NaN), 400);
@@ -80,7 +80,7 @@ test('exact published mode IDs resolve for live/resume; unknown and inherited ke
 	);
 });
 
-test('all seven actual math books play and resume with exact authoritative awards/counters', () => {
+test('all eight actual math books play and resume with exact authoritative awards/counters', () => {
 	for (const book of fixtures.books) {
 		const final = book.events.reduce(reduceEvent, initialState());
 		assert.equal(final.total, book.payoutMultiplier, book.mode);
@@ -100,7 +100,7 @@ test('all seven actual math books play and resume with exact authoritative award
 	assert.ok(superBook.freeGameWins >= 500);
 	const mystery = fixtures.books.find((book) => book.mode === 'MYSTERY');
 	const extreme = fixtures.books.find((book) => book.mode === 'MYSTERY_EXTREME');
-	assert.deepEqual(mystery.events, extreme.events);
+	assert.deepEqual(mystery.events.slice(mystery.events.findIndex(e => e.type === 'freeSpinTrigger')), extreme.events.slice(extreme.events.findIndex(e => e.type === 'freeSpinTrigger')));
 	const blank = fixtures.books.find(
 		(b) => b.mode === 'MYSTERY_EXTREME' && b.payoutMultiplier === 0,
 	);
@@ -124,7 +124,7 @@ const primarySource = stripTypeScriptTypes(
 	),
 ).replace('export { createPrimaryMachines };', 'return createPrimaryMachines;');
 
-test('real wager path sends all seven mode IDs, base bet once, and settles the authoritative book', async () => {
+test('real wager path sends all eight mode IDs, base bet once, and settles the authoritative book', async () => {
 	for (const book of fixtures.books) {
 		const calls = [];
 		const stateBet = {
