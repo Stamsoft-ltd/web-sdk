@@ -1,3 +1,4 @@
+import { isPersistentMode } from './modes.ts';
 import { COSTS, type Mode } from './contract.ts';
 
 /** Compare at the RGS wallet's 6-decimal precision, not binary floating-point prices. */
@@ -11,7 +12,7 @@ export function canAffordMode(mode: Mode, baseBet: number, balance: number) {
 /** Only active per-spin toggles can be switched OFF without funds. Buys never bypass cost. */
 export function modeOptionAvailable(mode: Mode, active: Mode, baseBet: number, balance: number) {
 	return (
-		((mode === 'CHANCE' || mode === 'FEATURE') && mode === active) ||
+		(isPersistentMode(mode) && mode === active) ||
 		canAffordMode(mode, baseBet, balance)
 	);
 }

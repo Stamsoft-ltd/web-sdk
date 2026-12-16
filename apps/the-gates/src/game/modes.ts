@@ -1,6 +1,8 @@
 import { MATH_COSTS } from './mathContract.ts';
 export type MathMode = keyof typeof MATH_COSTS;
-export const ONE_SHOT_MODES = ['BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME', 'DEGEN'] as const;
+export const ONE_SHOT_MODES = ['BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'] as const;
+export const PERSISTENT_MODES = ['CHANCE', 'FEATURE', 'DEGEN'] as const;
+export const isPersistentMode = (mode: string) => (PERSISTENT_MODES as readonly string[]).includes(mode);
 export const isOneShotMode = (mode: string) => (ONE_SHOT_MODES as readonly string[]).includes(mode);
 export const MODE_OPTIONS = (Object.keys(MATH_COSTS) as MathMode[]).filter((mode) => mode !== 'BASE');
 

@@ -271,7 +271,7 @@ const en: Record<string, string> = {
 	'BET MODE BASE TITLE': 'Base game',
 	DEGEN: 'DEGEN',
 	'MODE DEGEN TITLE': 'DEGEN',
-	'DEGEN DESC': 'One spin with an active 1,000× multiplier. Costs 1,000× base bet. Multiplier guaranteed, not a payout; zero wins possible. No Free Spins.',
+	'DEGEN DESC': 'Feature spin mode. Each paid spin costs 1,000× base bet and starts with an active 1,000× multiplier. Remains active until disabled. Multiplier guaranteed, not a payout; zero wins possible. No Free Spins.',
 	'MODE CHANCE TITLE': 'Extra chance',
 	'MODE FEATURE TITLE': 'Feature spin',
 	'MODE BONUS TITLE': 'Normal bonus',

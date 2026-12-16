@@ -28,7 +28,7 @@ test('Extreme copy discloses 50/35/15 and separate payouts without changing old 
 test('Extreme is a one-shot buy with its own replay title/cost, never an old-mode alias', () => {
 	for (const file of ['components/Game.svelte', 'game/actor.ts'])
 		assert.match(src(file), /isOneShotMode\(/);
-	assert.match(src('game/modes.ts'), /'MYSTERY_EXTREME', 'DEGEN'/);
+	assert.match(src('game/modes.ts'), /'MYSTERY_EXTREME'/);
 	assert.match(src('state/gatesStake.svelte.ts'), /MODE MYSTERY_EXTREME TITLE/);
 	assert.match(src('state/gatesStake.svelte.ts'), /replayModeCost\(replayMode\(\), snapshotCost\)/);
 	const events = previewEvents('MYSTERY_EXTREME');

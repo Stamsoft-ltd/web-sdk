@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isPersistentMode } from '../game/modes';
 	import { tick } from 'svelte';
 	import { stateConfig } from 'state-shared';
 	import { COSTS, PAYS, SYMBOLS } from '../game/contract';
@@ -60,7 +61,7 @@
 	const MAX_WIN = MATH_RELEASE.modes.BASE.maxWin.toLocaleString('en-US');
 	const RTP = `${(MATH_RELEASE.modes.BASE.rtp * 100).toFixed(2)}%`;
 	const SHOWCASE = ['GUARDIAN_MASK', 'WILD', 'KEY', 'GREEN_GEM'] as const;
-	const perSpin = (mode: string) => mode === 'CHANCE' || mode === 'FEATURE';
+	const perSpin = isPersistentMode;
 	function measure(node: HTMLElement) {
 		const observer = new ResizeObserver(() => {
 			availableWidth = node.clientWidth;

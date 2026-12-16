@@ -4,6 +4,7 @@
 	import Icon from './Icon.svelte';
 	import { t } from '../i18n';
 	import { COSTS, type Mode } from '../game/contract';
+	import { isPersistentMode } from '../game/modes';
 	import { holdBetStep } from '../game/holdBetStep';
 	import { installModalFocus } from '../game/modalFocus';
 	import { backdropIn, backdropOut, cardIn, panelOut } from '../game/dialogMotion';
@@ -50,12 +51,12 @@
 		{ key: 'MYSTERY_EXTREME', art: './assets/the-gates/buy/mystery-bonus.webp' },
 	] as const;
 
-	const SINGLE_SPINS = [{ key: 'DEGEN' }] as const;
+	const PERSISTENT_SPINS = [{ key: 'DEGEN' }] as const;
 
 	const action = (key: Mode) =>
 		!available(key)
 			? t('LOW BALANCE')
-			: key === 'CHANCE' || key === 'FEATURE'
+			: isPersistentMode(key)
 				? t(mode === key ? 'DEACTIVATE' : 'ACTIVATE')
 				: t('BUY');
 
@@ -138,9 +139,9 @@
 						<span class="card-rim" aria-hidden="true"></span>
 					</button>{/each}
 			</div>
-			{#each SINGLE_SPINS as card (card.key)}
+			{#each PERSISTENT_SPINS as card (card.key)}
 				<button class="gold-button single-spin-buy" data-mode={card.key}
-					disabled={busy || !available(card.key)} onclick={() => choose(card.key)}
+					aria-pressed={mode === card.key} disabled={busy || !available(card.key)} onclick={() => choose(card.key)}
 					title={t(`${card.key} DESC`)}>
 					<span>{t(card.key)} · 1000×</span>
 					<span><FitNumber text={money(betAmount * COSTS[card.key])} /> · {action(card.key)}</span>

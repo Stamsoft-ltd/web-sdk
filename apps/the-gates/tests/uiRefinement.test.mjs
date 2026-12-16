@@ -10,11 +10,11 @@ const source = (name) => readFileSync(new URL(`../src/${name}`, import.meta.url)
 test('Feature HUD shows full spin cost without changing base bet or other mode prices', () => {
 	for (const bet of [0.000025, 0.25, 1, 1000000]) {
 		for (const mode of Object.keys(COSTS))
-			assert.equal(hudBetAmount(bet, mode), bet * (mode === 'FEATURE' || mode === 'CHANCE' ? COSTS[mode] : 1));
+			assert.equal(hudBetAmount(bet, mode), bet * (['FEATURE', 'CHANCE', 'DEGEN'].includes(mode) ? COSTS[mode] : 1));
 	}
 	const game = source('components/Game.svelte');
 	assert.match(game, /money\(hudBetAmount\(stateBet.betAmount, mode\)\)/);
-	assert.match(game, /const featureActive = \$derived\(mode === 'CHANCE' \|\| mode === 'FEATURE'\)/);
+	assert.match(game, /const featureActive = \$derived\(isPersistentMode\(mode\)\)/);
 	assert.match(game, /class:feature-cost=\{kind === 'bet' && featureActive\}/);
 	const hud = game.slice(
 		game.indexOf('{#snippet ppMenu()}'),

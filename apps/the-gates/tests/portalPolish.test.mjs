@@ -154,6 +154,6 @@ test('Chance displays doubled cost; the underlying base bet is untouched', () =>
 		assert.equal(hudBetAmount(bet, 'BASE'), bet);
 	}
 	const game = source('components/Game.svelte');
-	assert.match(game, /const featureActive = \$derived\(mode === 'CHANCE' \|\| mode === 'FEATURE'\)/);
+	assert.match(game, /const featureActive = \$derived\(isPersistentMode\(mode\)\)/);
 	assert.match(game, /class:feature-cost=\{kind === 'bet' && featureActive\}/);
 });

@@ -1,3 +1,4 @@
+import { isPersistentMode } from './modes.ts';
 import { stateMeta } from 'state-shared';
 import { COSTS, type Mode } from './contract';
 import { MATH_RELEASE } from './mathContract.ts';
@@ -9,7 +10,7 @@ export function initMetadata(translate: (key: string) => string = (key) => key) 
 				mode,
 				costMultiplier: cost,
 				type:
-					mode === 'BASE' ? 'default' : ['CHANCE', 'FEATURE'].includes(mode) ? 'activate' : 'buy',
+					mode === 'BASE' ? 'default' : isPersistentMode(mode) ? 'activate' : 'buy',
 				parent: '',
 				children: '',
 				maxWin: MATH_RELEASE.modes[mode].maxWin,
@@ -18,7 +19,7 @@ export function initMetadata(translate: (key: string) => string = (key) => key) 
 					title: translate(mode),
 					dialog: translate(`${mode} DESC`),
 					button: translate(
-						mode === 'BASE' ? 'PLAY' : ['CHANCE', 'FEATURE'].includes(mode) ? 'ACTIVATE' : 'BUY',
+						mode === 'BASE' ? 'PLAY' : isPersistentMode(mode) ? 'ACTIVATE' : 'BUY',
 					),
 					tickerIdle: 'THE GATES',
 					tickerSpin: 'THE GATES',

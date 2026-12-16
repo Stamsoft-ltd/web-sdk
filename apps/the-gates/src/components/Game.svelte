@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { isOneShotMode } from '../game/modes';
+	import { isOneShotMode, isPersistentMode } from '../game/modes';
 	import { multiplierRewardText } from '../game/rewardVisual';
 	import { panelCounters, panelBonusWin } from '../game/panelPresentation';
 	import { effectiveSpeed } from '../game/uiPolicy';
@@ -285,7 +285,7 @@
 	const hudLayout = $derived(
 		layoutWidth === 360 ? 'portrait' : layoutWidth === 800 ? 'landscape' : 'desktop',
 	);
-	const featureActive = $derived(mode === 'CHANCE' || mode === 'FEATURE');
+	const featureActive = $derived(isPersistentMode(mode));
 	const spinStopMode = $derived(stateBet.autoSpinsCounter > 0 || busy);
 	const betDownDisabled = $derived(
 		!canPlay ||
@@ -422,7 +422,7 @@
 		)
 			return;
 		menuOpen = false;
-		if ((key === 'CHANCE' || key === 'FEATURE') && mode === key) {
+		if (isPersistentMode(key) && mode === key) {
 			modal = null;
 			stateBet.activeBetModeKey = 'BASE';
 		} else if (COSTS[key] <= 5) {
@@ -1339,7 +1339,7 @@
 			<span>{t('TOTAL COST')}</span><strong><FitNumber text={money(selectedCost)} /></strong>
 		</div>
 		<p class="confirmation-note">
-			{t(selected === 'FEATURE' ? 'FEATURE COST NOTE' : 'BALANCE DEBIT NOTE')}
+			{t(isPersistentMode(selected) ? 'FEATURE COST NOTE' : 'BALANCE DEBIT NOTE')}
 		</p>
 		<div class="confirmation-actions">
 			<button class="quiet-button" onclick={() => (selected = null)}

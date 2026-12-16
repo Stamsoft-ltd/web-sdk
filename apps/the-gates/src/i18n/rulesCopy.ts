@@ -73,5 +73,5 @@ export const rulesCopy: Record<string, string> = {
 	'RULES PER SPIN': '/ SPIN',
 	'INFO DEGEN BUY': 'DEGEN',
 	'INFO DEGEN BUY COPY':
-		'Costs 1,000× the base bet for one spin, including Cascades, with an active 1,000× multiplier from the start. Gates can add to this multiplier. The multiplier is guaranteed, not a payout: the spin can pay zero. No Keys or Free Spins. RTP 96.1%; maximum payout 25,000× base bet (25× purchase cost). This is a one-time purchase, not an active per-spin mode.',
+		'Costs 1,000× the base bet per paid spin while active, including Cascades, with an active 1,000× multiplier from the start. Gates can add to this multiplier. The multiplier is guaranteed, not a payout: the spin can pay zero. No Keys or Free Spins. RTP 96.1%; maximum payout 25,000× base bet (25× purchase cost). Remains active for subsequent paid spins until disabled. Each new spin starts with a fresh 1,000× multiplier; upgrades do not carry between paid spins.',
 };
