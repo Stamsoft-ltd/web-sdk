@@ -1,0 +1,24 @@
+{
+	"name": "crazy-zoo",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev --port 3021",
+		"build": "vite build",
+		"build:studio": "vite build --mode studio",
+		"preview": "vite preview",
+		"test": "node --experimental-strip-types --test tests/*.test.mjs"
+	},
+	"dependencies": {
+		"@sveltejs/kit": "2.17.3",
+		"constants-shared": "workspace:*",
+		"rgs-requests": "workspace:*",
+		"svelte": "5.20.5",
+		"vite": "6.2.0"
+	},
+	"devDependencies": {
+		"@sveltejs/vite-plugin-svelte": "5.0.3",
+		"config-svelte": "workspace:*"
+	}
+}
