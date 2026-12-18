@@ -27,14 +27,6 @@
       "height": 51
     },
     {
-      "path": "modal-close.png",
-      "bytes": 1313454,
-      "sha256": "41ff2c730aa574e2978cfa271b9bf33e5e3c7c5bb0e6fa36f41dc3d2927904a7",
-      "format": "png",
-      "width": 2896,
-      "height": 2172
-    },
-    {
       "path": "button-secondary.png",
       "bytes": 9501,
       "sha256": "f19798a06076d5f144312b61e689b850ad85830cfca52c0c227800ffdab1e219",

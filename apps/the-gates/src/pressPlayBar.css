@@ -782,3 +782,29 @@
 	background: #0f354b;
 	color: #f8f0de;
 }
+
+/* Popout S (compact stage at ~0.5): the 9px labels rendered at 4.5px. The 120x41 boxes keep their
+   size; label and amount grow to fill them (review 2026-12-17). */
+.figma-layout.compact.tiny-stage .pp-l-box {
+	gap: 1px;
+	padding: 0 8px;
+}
+.figma-layout.compact.tiny-stage .pp-l-box .pp-label {
+	font-size: 15px;
+	line-height: 16px;
+	letter-spacing: 0.06em;
+}
+.figma-layout.compact.tiny-stage .pp-l-box .pp-value {
+	font-size: 20px;
+	line-height: 1;
+}
+.figma-layout.compact.tiny-stage .pp-l-bet-val .pp-value {
+	font-size: 19px;
+}
+/* The bet column is the narrowest readout: 8 units wider (still clear of the board frame). */
+.figma-layout.compact.tiny-stage .pp-l-side {
+	width: 54px;
+}
+.figma-layout.compact.tiny-stage .pp-l-bet {
+	padding-inline: 2px;
+}

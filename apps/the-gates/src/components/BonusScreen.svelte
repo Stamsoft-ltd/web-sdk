@@ -140,4 +140,19 @@
 			animation: none;
 		}
 	}
+	/* Popout S / very short windows: the 76px reserve left a 198px-wide card (captions ~5px).
+	   Tighter padding and hint give the art the height (260px wide at 400x225). */
+	@media (max-height: 320px) and (orientation: landscape) {
+		.bonus-body {
+			padding: 4px;
+		}
+		.bonus-art {
+			width: min(100%, calc((100dvh - 30px) * 4 / 3));
+		}
+		.bonus-continue {
+			margin-top: 2px;
+			font-size: 12px;
+			line-height: 1.2;
+		}
+	}
 </style>

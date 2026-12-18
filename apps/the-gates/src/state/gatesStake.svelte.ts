@@ -2,7 +2,7 @@ import { replayModeCost } from '../game/modes.ts';
 import { API_AMOUNT_MULTIPLIER, BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 import { stateBet, stateI18nDerived, stateModal, stateUi, stateUrlDerived } from 'state-shared';
 import type { BaseBet } from 'utils-bet';
-import { formatWalletAmount, formatExactWinAmount as formatWinAmount } from 'utils-shared/currency';
+import { formatWalletAmount, formatWinAmount } from 'utils-shared/currency';
 
 type BootStatus = 'booting' | 'ready' | 'error';
 

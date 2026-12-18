@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fitFigmaLayout, BOARD_WINDOW, BOARD_FRAME_BOX } from '../src/game/figmaLayout.ts';
+import { fitFigmaLayout, DESKTOP_MIN_SCALE, BOARD_WINDOW, BOARD_FRAME_BOX } from '../src/game/figmaLayout.ts';
 
 test('desktop adds caption clearance and keeps the authored width', () => {
 	const l = fitFigmaLayout(1200, 840);
@@ -56,18 +56,29 @@ test('board v2 (Figma 11869:52608): bed 689.26x475.33 at (257.70, 56.50), frame 
 	near(BOARD_FRAME_BOX.height * 574, 595);
 });
 
-test('short desktop windows never switch to mobile landscape', () => {
+// Review 2026-12-17: popouts must not just scale the desktop stage (R-10/R-13).
+test('desktop windows too small for the desktop stage use the compact stage', () => {
 	for (const [w, h] of [
+		[400, 225],
+		[760, 520],
 		[844, 390],
 		[667, 375],
-		[1200, 500],
 	]) {
 		const fit = fitFigmaLayout(w, h, false);
-		assert.equal(fit.width, 1200);
-		assert.equal(fit.portrait, false);
-		assert.equal(fit.compact, false);
+		assert.equal(fit.compact, true, `${w}x${h}`);
+		assert.equal(fit.width, 800);
 		assert.ok(fit.width * fit.scale <= w + 1e-9);
 		assert.ok(fit.height * fit.scale <= h - 14 + 1e-9);
+	}
+	for (const [w, h] of [
+		[1200, 500],
+		[1440, 900],
+		[1920, 1080],
+	]) {
+		const fit = fitFigmaLayout(w, h, false);
+		assert.equal(fit.compact, false, `${w}x${h}`);
+		assert.equal(fit.width, 1200);
+		assert.ok(fit.scale >= DESKTOP_MIN_SCALE);
 	}
 });
 

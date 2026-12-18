@@ -59,7 +59,9 @@
 	const start = 0;
 	// Overview stat cards (Figma 11932:160834): every mode shares this RTP and cap.
 	const MAX_WIN = MATH_RELEASE.modes.BASE.maxWin.toLocaleString('en-US');
-	const RTP = `${(MATH_RELEASE.modes.BASE.rtp * 100).toFixed(2)}%`;
+	const rtpOf = (mode: keyof typeof MATH_RELEASE.modes) =>
+		`${(MATH_RELEASE.modes[mode].rtp * 100).toFixed(2)}%`;
+	const RTP = rtpOf('BASE');
 	const SHOWCASE = ['GUARDIAN_MASK', 'WILD', 'KEY', 'GREEN_GEM'] as const;
 	const perSpin = isPersistentMode;
 	function measure(node: HTMLElement) {
@@ -259,6 +261,11 @@
 						<div class="buy-cost">
 							<span class="rules-caption">{t('COST')}</span>
 							<strong>{COSTS[mode]}× {t('BET')}{perSpin(mode) ? ` ${t('RULES PER SPIN')}` : ''}</strong>
+						</div>
+						<!-- R-04: every buyable mode states its own RTP, from the math contract. -->
+						<div class="buy-cost buy-rtp" data-mode-rtp={mode}>
+							<span class="rules-caption">{t('RTP')}</span>
+							<strong>{rtpOf(mode)}</strong>
 						</div>
 					</article>{/each}
 			</div>
@@ -636,6 +643,9 @@
 		justify-content: center;
 		gap: 10px;
 		margin-top: 8px;
+	}
+	.buy-rtp {
+		margin-top: 2px;
 	}
 	.buy-cost strong {
 		font-size: 18px;

@@ -73,3 +73,14 @@ test('boost clears after each spin, and speed button can cancel it immediately',
 		/runtime.spinTurbo = false;\s*runtime.skipRequested = false;[\s\S]*?releaseSpace\(\)/,
 	);
 });
+
+test('held Space keeps betting even where turbo is disabled; only the speed is capped', () => {
+	const game = src('components/Game.svelte');
+	const arm = game.slice(game.indexOf('e.repeat &&\n\t\t\t!spaceHoldSuppressed'), game.indexOf('spaceHeld = true;'));
+	assert.ok(arm.length > 0);
+	assert.doesNotMatch(arm, /disabledTurbo|disabledSuperTurbo/);
+	assert.equal(
+		effectiveSpeed({ isTurbo: false, isSuperTurbo: false }, { disabledTurbo: true, disabledSuperTurbo: true }, true),
+		'normal',
+	);
+});

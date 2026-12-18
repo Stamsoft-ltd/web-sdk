@@ -1672,6 +1672,106 @@
       "runtimeAssets": 246,
       "execute": true,
       "date": "2026-12-11"
+    },
+    {
+      "beforeFiles": 269,
+      "beforeBytes": 51902647,
+      "removed": [
+        {
+          "path": "assets/the-gates/ui/modal-close.png",
+          "bytes": 1313454,
+          "sha256": "41ff2c730aa574e2978cfa271b9bf33e5e3c7c5bb0e6fa36f41dc3d2927904a7"
+        }
+      ],
+      "removedBytes": 1313454,
+      "runtimeAssets": 247,
+      "execute": true,
+      "date": "2026-12-17"
+    },
+    {
+      "beforeFiles": 278,
+      "beforeBytes": 53050096,
+      "removed": [
+        {
+          "path": "assets/the-gates/buy/card-glow.svg",
+          "bytes": 674,
+          "sha256": "8dc3118416360fddcec809ceff1b9ef7a0b03d9b66ecfd9662fe67fa505affb1"
+        },
+        {
+          "path": "assets/the-gates/buy/extra-chance.webp",
+          "bytes": 23508,
+          "sha256": "795aa353d9ba17baaaa592385138b8e10654e671c378ac6df915699cc4444ecb"
+        },
+        {
+          "path": "assets/the-gates/buy/feature-spin.webp",
+          "bytes": 23682,
+          "sha256": "6127437449c655e44e8fe5560cb01d47f09562a44e8bb09042015e5ec9c53dad"
+        },
+        {
+          "path": "assets/the-gates/buy/mystery-bonus.webp",
+          "bytes": 32316,
+          "sha256": "8e303d976b0351a64f925c16cf7e61853f79a062c264a4e6bd3f667fb74c2347"
+        },
+        {
+          "path": "assets/the-gates/buy/normal-bonus.webp",
+          "bytes": 28398,
+          "sha256": "c8ae5527249fc3145bb460a75ce2db1f23fb341034c7bb6e58900073a5fbf527"
+        },
+        {
+          "path": "assets/the-gates/buy/super-bonus.webp",
+          "bytes": 26192,
+          "sha256": "a050943c8cd87a00799f47b4ec5160fd13dc12521e9ce0f76217c28deca59d41"
+        }
+      ],
+      "removedBytes": 134770,
+      "runtimeAssets": 251,
+      "execute": true,
+      "date": "2026-12-17"
+    },
+    {
+      "beforeFiles": 279,
+      "beforeBytes": 53012702,
+      "removed": [
+        {
+          "path": "assets/the-gates/buy/v3-degen-medallion.png",
+          "bytes": 368068,
+          "sha256": "46660cc8ab18b638c1508e8c0415ce071d1b781658aa824b069c427fefcee44e"
+        },
+        {
+          "path": "assets/the-gates/buy/v3-extra-chance.png",
+          "bytes": 311278,
+          "sha256": "c11acdf6ea10ce15aa421c3e726acaba76473354c1d0b5731cb281f40686f5bc"
+        },
+        {
+          "path": "assets/the-gates/buy/v3-feature-spin.png",
+          "bytes": 251824,
+          "sha256": "6060805b4a59c225340a09477c4712a6a4f9657a7f8d9cab1b642d0be352416f"
+        },
+        {
+          "path": "assets/the-gates/buy/v3-mystery-bonus.png",
+          "bytes": 424044,
+          "sha256": "0ddd9362d5c8a059879d1818ace6c43bef88e7bded0a088f32ddea308773c0e0"
+        },
+        {
+          "path": "assets/the-gates/buy/v3-mystery-extreme.png",
+          "bytes": 357745,
+          "sha256": "8f2fd7a8c1cb6fe855b152a502e986a6fd545fc7bb15e5180dafc8928dd53748"
+        },
+        {
+          "path": "assets/the-gates/buy/v3-normal-bonus.png",
+          "bytes": 426921,
+          "sha256": "e49284534cf056a498b575aa402b60af85c2ca655965d48cf559a7f602843e73"
+        },
+        {
+          "path": "assets/the-gates/buy/v3-super-bonus.png",
+          "bytes": 319603,
+          "sha256": "3c2d270bef65ce0f83df1b97adfa89cefce3a1eea5ecf59d94384f9ff360bb7e"
+        }
+      ],
+      "removedBytes": 2459483,
+      "runtimeAssets": 251,
+      "execute": true,
+      "date": "2026-12-17"
     }
   ]
 }

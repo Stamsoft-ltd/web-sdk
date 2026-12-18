@@ -91,6 +91,7 @@ test('all player error paths use safe catalog keys, never server text or dollar 
 		ERR_ACT: 'ERROR BUSY',
 		ERR_VAL: 'ERROR SESSION',
 		ERR_REPLAY_AMOUNT: 'ERROR REPLAY AMOUNT',
+		ERR_LAUNCH: 'ERROR LAUNCH',
 	}))
 		assert.equal(playerErrorKey({ error: code, message: 'raw' }), key);
 	const game = read('../src/components/Game.svelte');
@@ -111,7 +112,7 @@ test('rules match published v8 extensions and cover current controls', () => {
 	const rules = read('../src/components/Rules.svelte');
 	assert.match(rules, /t\('RULES RTP'\)/);
 	const i18n = read('../src/i18n/index.ts');
-	assert.match(i18n, /RTP: 96.1% in all modes/);
+	assert.match(i18n, /RTP: 96\.10% in all modes/);
 	assert.doesNotMatch(i18n, /Choose a spin count and stop limits/);
 	assert.equal(socialEnglish('Applies to every paid spin.'), 'Applies to every play.');
 	const social = socialEnglish(
@@ -154,4 +155,11 @@ test('optional/invalid replay amounts fall back safely; boot never counts as a p
 test('board accessible text also uses social-safe translation', () => {
 	assert.match(read('../src/components/Board.svelte'), /aria-label=\{t\('BOARD DESCRIPTION'\)\}/);
 	assert.doesNotMatch(read('../src/components/Board.svelte'), /aria-label="[^"]*Pay/);
+});
+
+test('an incomplete launch URL fails before any RGS request', () => {
+	const auth = read('../../../packages/components-shared/src/components/Authenticate.svelte');
+	const body = auth.slice(auth.indexOf('const authenticate = async'));
+	assert.ok(body.indexOf("throw { error: 'ERR_LAUNCH' }") < body.indexOf('requestAuthenticate('));
+	assert.match(auth, /sessionID\(\)\.trim\(\)/);
 });

@@ -2196,3 +2196,85 @@
 		height: 16px;
 	}
 }
+
+/* ===== Autoplay stop limits (review 2026-12-17) ==================================================
+   Two rows under NUMBER OF SPINS, styled like the switch rows (gold label left, small chevron
+   stepper right). The sheet grows by exactly those rows: 556x497 -> 556x569 design units, and the
+   height-bound width terms scale with it (1.1187 -> 556/569, 82.99dvh -> 72.49dvh). */
+.modal-overlay > .cartoon-modal.autoplay-sheet {
+	width: max(
+		min(46.33dvw, 72.49dvh),
+		min(420px, calc(100dvw - 24px), calc((100dvh - 24px) * 0.9772))
+	);
+	aspect-ratio: 556 / 569;
+}
+.autoplay-sheet .autoplay-limits {
+	display: grid;
+	gap: calc(var(--u) * 10);
+}
+.autoplay-sheet .autoplay-limit {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: calc(var(--u) * 12);
+	min-width: 0;
+}
+.autoplay-sheet .autoplay-limit > span,
+.autoplay-sheet .autoplay-limit-stepper output {
+	font-family: GatesCartoon, system-ui;
+	text-transform: uppercase;
+	background: linear-gradient(#ffed99, #ffc233 55%, #e68514);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+	filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 2) rgb(0 0 0 / 0.55));
+}
+.autoplay-sheet .autoplay-limit > span {
+	min-width: 0;
+	font-size: calc(var(--u) * 20);
+	line-height: 1.18;
+	text-align: left;
+}
+.autoplay-sheet .autoplay-limit-stepper {
+	flex: none;
+	grid-template-columns: calc(var(--u) * 26) calc(var(--u) * 64) calc(var(--u) * 26);
+	gap: calc(var(--u) * 8);
+}
+.autoplay-sheet .autoplay-limit-stepper .autoplay-count-button {
+	width: calc(var(--u) * 26);
+	height: calc(var(--u) * 26);
+}
+.autoplay-sheet .autoplay-limit-stepper output {
+	font-size: calc(var(--u) * 22);
+	line-height: 1.15;
+}
+/* The policy line under the switches never drops under 9px on screen (was 12u: 8.1px on phones). */
+.modal-overlay .autoplay-sheet .autoplay-policy {
+	font-size: max(9px, calc(var(--u) * 14));
+}
+/* Popout S and other very short windows: the aspect-locked sheet would shrink to ~196px (labels
+   7px, policy 4px). Here it keeps a fixed type scale (--u 0.66px: labels 13px) and scrolls. */
+@media (max-height: 300px) and (orientation: landscape) {
+	.modal-overlay > .cartoon-modal.autoplay-sheet {
+		width: min(370px, calc(100dvw - 24px));
+		aspect-ratio: auto;
+		height: calc(100dvh - 24px);
+	}
+	.modal-overlay .autoplay-sheet .modal-body {
+		--u: 0.66px;
+		height: 100%;
+		padding: 22px 26px 20px;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+	}
+	.autoplay-sheet .autoplay-controls {
+		height: auto;
+		justify-content: flex-start;
+		gap: 10px;
+	}
+	.modal-overlay .autoplay-sheet .autoplay-policy {
+		font-size: 11px;
+	}
+}

@@ -58,7 +58,9 @@ test('accepted replay amounts and mode costs are exact, including JPY and social
 		'components/Board.svelte',
 		'state/gatesStake.svelte.ts',
 	])
-		assert.match(source(file), /formatExactWinAmount as formatWinAmount/);
+		// 2026-12-17 (user): wins follow Stake R-01, up to 4 decimals, via the shared formatter;
+		// the 8-decimal opt-in is gone.
+		assert.doesNotMatch(source(file), /formatExactWinAmount/);
 });
 
 test('every autoplay reason is allowlisted, translated, social-safe; unknown reasons never leak', () => {

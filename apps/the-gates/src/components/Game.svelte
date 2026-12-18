@@ -17,11 +17,12 @@
 	} from 'state-shared';
 	import {
 		formatWalletAmount,
-		formatExactWinAmount as formatWinAmount,
+		formatWinAmount,
 		normalizeCurrency,
 	} from 'utils-shared/currency';
 	import { COSTS, SYMBOLS, type Mode, type Bet } from '../game/contract';
 	import { canonicalMode } from '../game/modes.ts';
+	import { MATH_RELEASE } from '../game/mathContract';
 	import { createGatesActor } from '../game/actor';
 	const gameActor = createGatesActor();
 	import { initMetadata } from '../game/metadata';
@@ -38,6 +39,8 @@
 	import { t } from '../i18n';
 	import { playerErrorKey, autoplayMessageKey } from '../game/uiErrors';
 	import { holdBetStep } from '../game/holdBetStep';
+	import { autoplayLimitAmount } from '../game/autoplayLimits';
+	import { autoplaySettings } from '../game/autoplaySettings.svelte';
 	import { normalizeGatesJurisdiction, stepRgsBetLevel } from '../game/platformConfig';
 	import Board from './Board.svelte';
 	import FitNumber from './FitNumber.svelte';
@@ -250,6 +253,7 @@
 	const mode = $derived(
 		canonicalMode(stateBet.activeBetModeKey) ?? 'BASE',
 	);
+	const modeRtp = $derived(`${(MATH_RELEASE.modes[mode].rtp * 100).toFixed(2)}%`);
 	const busy = $derived(!idle || runtime.busy || inFlight);
 	const canPlay = $derived(
 		!!gpu.engine &&
@@ -500,8 +504,12 @@
 		)
 			return;
 		stateBet.autoSpinsCounter = autoCount;
-		stateBet.autoSpinsLossLimitAmount = Infinity;
-		stateBet.autoSpinsSingleWinLimitAmount = Infinity;
+		const spinCost = stateBetDerived.betCost();
+		stateBet.autoSpinsLossLimitAmount = autoplayLimitAmount(autoplaySettings.lossLimit, spinCost);
+		stateBet.autoSpinsSingleWinLimitAmount = autoplayLimitAmount(
+			autoplaySettings.singleWinLimit,
+			spinCost,
+		);
 		modal = null;
 		gameActor.send({ type: 'AUTO_BET' });
 	}
@@ -559,10 +567,10 @@
 			!selected &&
 			!pending &&
 			!runtime.error &&
-			stateBet.autoSpinsCounter <= 0 &&
-			!stateConfig.jurisdiction.disabledTurbo &&
-			!stateConfig.jurisdiction.disabledSuperTurbo
+			stateBet.autoSpinsCounter <= 0
 		) {
+			// Held Space keeps betting in every jurisdiction (standing rule); the turbo it asks for is
+			// capped by effectiveSpeed (normal when turbo is disabled, fast when super turbo is).
 			const previous = speed;
 			runtime.heldTurbo = true;
 			if (runtime.busy) runtime.spinTurbo = true;
@@ -631,9 +639,11 @@
 			if (document.visibilityState === 'hidden') releaseSpace();
 		};
 		document.addEventListener('visibilitychange', visibilityStop);
+		// SOUND is the master switch (theme-park review): off silences music too. MUSIC keeps its own
+		// saved state and only matters while SOUND is on.
 		const destroyAudio = installGameAudio(
 			() => stateSound.volumeValueSoundEffect,
-			() => stateSound.volumeValueMusic,
+			() => (stateSound.volumeValueSoundEffect > 0 ? stateSound.volumeValueMusic : 0),
 		);
 		const pointerMedia = window.matchMedia('(pointer: coarse)');
 		const fitStage = () => {
@@ -839,6 +849,7 @@
 		bind:this={sceneStageHost}
 		class:portrait={layoutWidth === 360}
 		class:compact={layoutWidth === 800}
+		class:tiny-stage={layoutWidth === 800 && stageScale < 0.75}
 		class:bonus-play={!!visualTier}
 		class:entry-leaving={!!entryLeavingAt}
 		style={`width:${layoutWidth}px;height:${layoutHeight}px;zoom:${stageScale};--portrait-board-top:${PORTRAIT_LAYOUT.boardTop}px;--portrait-hud-top:${PORTRAIT_LAYOUT.hudTop}px;--portrait-metrics-top:${PORTRAIT_LAYOUT.metricsTop}px;--stage-scale:${stageScale};--entry-lift:${-(layoutHeight + windowHeight / stageScale)}px`}
@@ -1222,7 +1233,7 @@
 		<span class="game-clock">THE GATES | {wallClock}</span><span
 			>{demo ? t('DEMO') : replay ? t('REPLAY') : ''}</span
 		><span
-			>{#if stateConfig.jurisdiction.displayRTP}{t('RTP')} 96.1%{/if}{#if stateConfig.jurisdiction.displaySessionTimer}
+			>{#if stateConfig.jurisdiction.displayRTP}{t('RTP')} {modeRtp}{/if}{#if stateConfig.jurisdiction.displaySessionTimer}
 				· {t('SESSION')}
 				{Math.floor(sessionSeconds / 60)}:{String(sessionSeconds % 60).padStart(
 					2,

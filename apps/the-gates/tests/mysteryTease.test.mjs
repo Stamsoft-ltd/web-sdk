@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isMysteryEntry } from '../src/game/mysteryTease.ts';
-import { cellMotion, mysteryTeaseReel, mysteryCardVisible } from '../src/game/motion.ts';
+import { cellMotion, mysteryTeaseReel, mysteryCardVisible, MYSTERY_REEL_DELAYS } from '../src/game/motion.ts';
 import { initialState, reduceEvent, restorePrefix } from '../src/game/reducer.ts';
 const board = (keys) =>
 	Array.from({ length: 6 }, (_, c) =>
@@ -19,6 +19,10 @@ const reveal = (keys) => ({
 	movements: [],
 	mysteryEntry: true,
 	anticipation: [0, 0, 1, 1, 1, 1],
+});
+// Each tease reel waits at least a second (user 2026-12-16: slower tease).
+test('tease reels wait >= 1s each', () => {
+	for (let r = 3; r < 6; r++) assert.ok(MYSTERY_REEL_DELAYS[r] - MYSTERY_REEL_DELAYS[r - 1] >= 1000);
 });
 const wave = (speed = 'normal') => ({
 	speed,
@@ -54,13 +58,13 @@ test('reels1/2 land first, then every reel3..6 teases even on fast/turbo', () =>
 			last = m.delay;
 		}
 		for (const [ms, reel] of [
-			[400, 2],
-			[1000, 3],
-			[1550, 4],
-			[2100, 5],
+			[700, 2],
+			[1900, 3],
+			[3000, 4],
+			[4100, 5],
 		])
 			assert.equal(mysteryTeaseReel(w, ms, offsets), reel);
-		assert.equal(mysteryTeaseReel(w, 3000, offsets), null);
+		assert.equal(mysteryTeaseReel(w, 5000, offsets), null);
 	}
 });
 test('skip removes pending anticipation and old normal/turbo waves stay unchanged', () => {

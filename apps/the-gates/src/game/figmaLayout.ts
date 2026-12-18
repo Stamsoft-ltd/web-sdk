@@ -34,6 +34,14 @@ export const BOARD_CELLS = {
 	gapY: 2 / 574,
 };
 
+/**
+ * Below this scale the 1200x680 desktop stage is unreadable (its 9px HUD labels fall under ~6px), so a
+ * short or small landscape window — Stake's Popout S/L included — gets the 800x360 compact stage
+ * (R-10/R-13, review 2026-12-17; replaces "short desktop windows never switch").
+ */
+export const DESKTOP_MIN_SCALE = 0.7;
+const desktopScale = (w: number, h: number) => Math.min(w / 1200, (h - 14) / 680);
+
 /** Desktop source + requested portrait / right-sidebar landscape adaptations. */
 export function fitFigmaLayout(
 	viewportWidth: number,
@@ -41,7 +49,9 @@ export function fitFigmaLayout(
 	mobileDevice = false,
 ) {
 	const portrait = viewportWidth / Math.max(1, viewportHeight) < 1;
-	const compact = mobileDevice && !portrait;
+	const compact =
+		!portrait &&
+		(mobileDevice || desktopScale(viewportWidth, viewportHeight) < DESKTOP_MIN_SCALE);
 	const width = portrait ? 360 : compact ? 800 : 1200;
 	const height = portrait ? PORTRAIT_LAYOUT.height : compact ? 360 : 680;
 	const scale = Math.max(0, Math.min(viewportWidth / width, (viewportHeight - 14) / height));

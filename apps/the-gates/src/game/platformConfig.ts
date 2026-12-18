@@ -35,42 +35,57 @@ export function stepRgsBetLevel(levels: readonly number[], amount: number, direc
 		? (ordered.find((n) => n > amount) ?? ordered.at(-1)!)
 		: ([...ordered].reverse().find((n) => n < amount) ?? ordered[0]);
 }
+/** Restricted term → social replacement (Stake jurisdiction table), longest phrases first. */
+const SOCIAL_TERMS: ReadonlyArray<readonly [RegExp, string]> = [
+	[/\bat the cost of\b/gi, 'for'],
+	[/\bpayout distribution\b/gi, 'win distribution'],
+	[/\bconditional payouts\b/gi, 'conditional wins'],
+	[/\bzero payout\b/gi, 'zero win'],
+	[/\bpaid out\b/gi, 'won'],
+	[/\bpays out\b/gi, 'won'],
+	[/\bpay out\b/gi, 'win'],
+	[/\bcost of\b/gi, 'can be played for'],
+	[/\bpay\s*table\b/gi, 'win table'],
+	[/\btotal bet\b/gi, 'total play'],
+	[/\bpaid spins\b/gi, 'plays'],
+	[/\bpaid spin\b/gi, 'play'],
+	[/\bbuy bonus\b/gi, 'get bonus'],
+	[/\bbought\b/gi, 'instantly triggered'],
+	[/\bbuy(?:ing)?\b/gi, 'play'],
+	[/\bpurchased\b/gi, 'instantly triggered'],
+	[/\bpurchasing\b/gi, 'playing'],
+	[/\bpurchases?\b/gi, 'feature play'],
+	[/\bbase bets?\b/gi, 'base play'],
+	[/\bbetting\b/gi, 'playing'],
+	[/\bbets?\b/gi, 'play'],
+	[/\bpaying\b/gi, 'winning'],
+	[/\bpays?\b/gi, 'wins'],
+	[/\bpayouts?\b/gi, 'wins'],
+	[/\bwagers?\b/gi, 'plays'],
+	[/\bmoney\b/gi, 'coins'],
+	[/\bpaid\b/gi, 'won'],
+	[/\bbonus buy\b/gi, 'feature'],
+	[/\bgambl(?:e|ing)\b/gi, 'play'],
+	[/\bcash\b/gi, 'coins'],
+	[/\bcredits?\b/gi, 'balance'],
+	[/\bcurrency\b/gi, 'token'],
+	[/\bdeposits?\b/gi, 'get coins'],
+	[/\bfunds?\b/gi, 'balance'],
+	[/\bstakes?\b/gi, 'play amount'],
+	[/\bwithdraw\b/gi, 'redeem'],
+	[/\brebet\b/gi, 'respin'],
+	[/\bpayer\b/gi, 'winner'],
+];
+/** Keep the matched word's case: "Payouts" → "Wins", "PAY" → "WIN", "bets" → "play". */
+function matchCase(match: string, replacement: string) {
+	if (match.length > 1 && match === match.toUpperCase()) return replacement.toUpperCase();
+	if (match[0] !== match[0].toLowerCase()) return replacement[0].toUpperCase() + replacement.slice(1);
+	return replacement;
+}
 /** Social terminology is presentation only; never changes wager units or currency codes. */
 export function socialEnglish(text: string) {
-	return text
-		.replace(/\bat the cost of\b/gi, 'for')
-		.replace(/\bpaid out\b/gi, 'won')
-		.replace(/\bpays out\b/gi, 'won')
-		.replace(/\bpay out\b/gi, 'win')
-		.replace(/\bcost of\b/gi, 'can be played for')
-		.replace(/\bpay\s*table\b/gi, 'win table')
-		.replace(/\btotal bet\b/gi, 'total play')
-		.replace(/\bpaid spins\b/gi, 'plays')
-		.replace(/\bpaid spin\b/gi, 'play')
-		.replace(/\bbuy bonus\b/gi, 'get bonus')
-		.replace(/\bbought\b/gi, 'instantly triggered')
-		.replace(/\bbuy(?:ing)?\b/gi, 'play')
-		.replace(/\bpurchased\b/gi, 'instantly triggered')
-		.replace(/\bpurchasing\b/gi, 'playing')
-		.replace(/\bpurchases?\b/gi, 'feature play')
-		.replace(/\bbase bets?\b/gi, 'base play')
-		.replace(/\bbetting\b/gi, 'playing')
-		.replace(/\bbets?\b/gi, 'play')
-		.replace(/\bpaying\b/gi, 'winning')
-		.replace(/\bpays?\b/gi, 'wins')
-		.replace(/\bpayouts?\b/gi, 'wins')
-		.replace(/\bwagers?\b/gi, 'plays')
-		.replace(/\bmoney\b/gi, 'coins')
-		.replace(/\bpaid\b/gi, 'won')
-		.replace(/\bbonus buy\b/gi, 'feature')
-		.replace(/\bgambl(?:e|ing)\b/gi, 'play')
-		.replace(/\bcash\b/gi, 'coins')
-		.replace(/\bcredits?\b/gi, 'balance')
-		.replace(/\bcurrency\b/gi, 'token')
-		.replace(/\bdeposits?\b/gi, 'get coins')
-		.replace(/\bfunds?\b/gi, 'balance')
-		.replace(/\bstakes?\b/gi, 'play amount')
-		.replace(/\bwithdraw\b/gi, 'redeem')
-		.replace(/\brebet\b/gi, 'respin')
-		.replace(/\bpayer\b/gi, 'winner');
+	return SOCIAL_TERMS.reduce(
+		(out, [pattern, replacement]) => out.replace(pattern, (m) => matchCase(m, replacement)),
+		text,
+	);
 }

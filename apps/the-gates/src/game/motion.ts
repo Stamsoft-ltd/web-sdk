@@ -18,6 +18,12 @@ export const MOTION = {
 	fast: { unit: 55, min: 50, row: 8, tumbleRow: 6, reel: 24, jitter: 8, impact: 160, remove: 760 },
 	turbo: { unit: 24, min: 20, row: 3, tumbleRow: 2, reel: 10, jitter: 4, impact: 80, remove: 400 },
 } as const;
+/**
+ * Mystery entry: when each reel starts falling (ms). Reels 1-2 drop the two Keys together, then each
+ * of reels 3-6 waits ~1.1s under the tease glow (user 2026-12-16: "the tease to be slower"; was
+ * 0/120/650/1200/1750/2300). Glow windows, audio and the wave length all derive from this.
+ */
+export const MYSTERY_REEL_DELAYS = [0, 120, 1100, 2200, 3300, 4400] as const;
 export type Wave = {
 	speed: Speed;
 	kind: 'spin' | 'tumble' | 'exit' | 'remove';
@@ -70,7 +76,7 @@ export function cellMotion(wave: Wave, reel: number, row: number, offset: number
 	const simultaneous =
 		!mystery && wave.speed !== 'normal' && ['spin', 'tumble', 'exit'].includes(wave.kind);
 	const delay = mystery
-		? (rows - row - 1) * p.row + [0, 120, 650, 1200, 1750, 2300][reel] + jitter * p.jitter
+		? (rows - row - 1) * p.row + MYSTERY_REEL_DELAYS[reel] + jitter * p.jitter
 		: simultaneous
 			? 0
 			: wave.kind === 'remove'

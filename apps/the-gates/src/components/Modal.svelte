@@ -2,7 +2,6 @@
 	import { onMount, type Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
 	import { t } from '../i18n';
-	import { UI_ART_ROOT } from '../game/art';
 	import { installModalFocus } from '../game/modalFocus';
 	import { backdropIn, backdropOut, panelIn, panelOut } from '../game/dialogMotion';
 	let {
@@ -75,9 +74,9 @@
 				? `width:${fitted.width}px;height:${fitted.height}px;zoom:${fitted.scale}`
 				: undefined}
 		>
-			<div class="modal-frame" aria-hidden="true">
-				<img src={`${UI_ART_ROOT}modal-close.png`} alt="" />
-			</div>
+			<!-- Frame v2 draws the rim with ::before/::after; the old 2896x2172 frame PNG was hidden
+			     in every dialog but still downloaded (1.1 MB), so it is no longer referenced. -->
+			<div class="modal-frame" aria-hidden="true"></div>
 			<div class="modal-head"><h2>{title}</h2></div>
 			<!-- The rules book's close sits inside its sheet, top right (Figma 11932:160834). -->
 			{#if !locked && rules}<button class="rules-close" aria-label={t('CLOSE')} onclick={close}

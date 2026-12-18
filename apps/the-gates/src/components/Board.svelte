@@ -6,7 +6,7 @@
 	import { portalTier } from '../game/art';
 	import { stateBet, stateConfig } from 'state-shared';
 	import { effectiveSpeed } from '../game/uiPolicy';
-	import { formatExactWinAmount as formatWinAmount } from 'utils-shared/currency';
+	import { formatWinAmount } from 'utils-shared/currency';
 	import { useGpu } from '../game/gpuContext';
 	import type { createGpuBoard } from '../game/gpuBoard';
 	let { paused = false, mobile = false }: { paused?: boolean; mobile?: boolean } = $props();

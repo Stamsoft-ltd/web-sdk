@@ -11,7 +11,7 @@ export const rulesCopy: Record<string, string> = {
 		'3 Keys — 2× + Normal Bonus. 4 Keys — 10× + Super Bonus. 5+ Keys — 50× + Hidden Bonus. Normal Bonus: Gate multipliers stay active and keep growing across Free Spins. Super Bonus: each Gate gives 1 reward — Multiplier, Multiplier Boost, Sticky Wild, Extra Spin or Retrigger. Hidden Bonus: each Gate gives 2 Super Bonus rewards. Super/Hidden retain tumble progress between Free Spins, including blanks; every third winning Cascade opens a Gate and the meter resets when its doors close. Each Bonus starts with 15 Free Spins. Gate extra-spin rewards add 1, 2, 3 or 5 spins; a Retrigger adds 15 spins in Super and Hidden. Keys do not appear during Free Spins.',
 	'INFO FEATURE OPTIONS': 'FEATURE OPTIONS',
 	'INFO FEATURE OPTIONS COPY':
-		'Extra Bonus Chance — 2× bet, 3× bonus chance. Feature Spin — 20×, guarantees at least 1 Gate. Normal Bonus — 100×. Super Bonus — 300×. Mystery Bonus — 400×. Mystery result: 65% Normal / 30% Super / 5% Hidden. Mystery Extreme — 400×: 50% no bonus (2 Keys, zero payout) / 35% Super / 15% Hidden — no Normal bonus, with a separately balanced payout distribution.',
+		'Extra Chance — 2× bet, 3× bonus chance. Feature Spin — 20×, guarantees at least 1 Gate. Normal Bonus — 100×. Super Bonus — 300×. Mystery Bonus — 400×. Mystery result: 65% Normal / 30% Super / 5% Hidden. Mystery Extreme — 400×: 50% no bonus (2 Keys, zero payout) / 35% Super / 15% Hidden — no Normal bonus, with a separately balanced payout distribution.',
 	'INFO MAX WIN': 'MAX WIN',
 	'INFO MAX WIN COPY':
 		'The maximum win is 25,000× the selected base bet. When the maximum win is reached, no additional win value can be added and the full 25,000× amount is awarded.',
@@ -45,24 +45,24 @@ export const rulesCopy: Record<string, string> = {
 	'INFO GATE MULTIPLIERS': 'GATE MULTIPLIERS',
 	'INFO GATE MULTIPLIERS COPY':
 		'Every 3 winning Cascades opens a Gate. Base Game Gate Multipliers range from 2× to 1,000×. If multiple Gates open during the same spin, their values are added together. Example: 5× + 12× + 100× = 117×.',
-	'INFO EXTRA BONUS CHANCE': 'EXTRA BONUS CHANCE',
+	'INFO EXTRA BONUS CHANCE': 'EXTRA CHANCE',
 	'INFO EXTRA BONUS CHANCE COPY':
 		'Costs 2× the selected base bet on every spin while active. The chance of naturally triggering a Bonus Feature is 3 times higher. The Base Game Gate mechanic remains unchanged.',
 	'INFO FEATURE SPIN': 'FEATURE SPIN',
 	'INFO FEATURE SPIN COPY':
 		'Costs 20× the selected base bet per paid spin while active. Awards an enhanced paid spin with at least 1 Gate guaranteed to open. Longer Cascade sequences can still open additional Gates. Remains active until disabled.',
-	'INFO NORMAL BONUS BUY': 'NORMAL BONUS BUY',
+	'INFO NORMAL BONUS BUY': 'NORMAL BONUS',
 	'INFO NORMAL BONUS BUY COPY':
 		'Costs 100× the selected base bet. Awards the full entry spin followed by the Normal Bonus. Gate Multipliers remain active and accumulate throughout the Bonus.',
-	'INFO SUPER BONUS BUY': 'SUPER BONUS BUY',
+	'INFO SUPER BONUS BUY': 'SUPER BONUS',
 	'INFO SUPER BONUS BUY COPY':
 		'Costs 300× the selected base bet. Awards the full entry spin followed by the Super Bonus. Each opened Gate awards one reward from the Super Reward pool.',
-	'INFO MYSTERY BONUS BUY': 'MYSTERY BONUS BUY',
+	'INFO MYSTERY BONUS BUY': 'MYSTERY BONUS',
 	'INFO MYSTERY BONUS BUY COPY':
 		'Costs 400× the selected base bet and randomly awards: 65% — Normal Bonus, 30% — Super Bonus, 5% — Hidden Bonus. The Hidden Bonus cannot be purchased directly. It can only be triggered naturally with 5 or more Keys or awarded by either Mystery buy.',
 	'INFO MYSTERY EXTREME BUY': 'MYSTERY EXTREME',
 	'INFO MYSTERY EXTREME BUY COPY':
-		'Costs 400× the selected base bet, the same as Mystery Bonus. Returns 50% no bonus (exactly 2 Keys, zero payout), 35% Super or 15% Hidden. Normal cannot occur; Super and Hidden start with 15 free spins. Extreme has a separately balanced payout distribution; its higher Hidden selection chance does not mean the same Hidden payout distribution as Mystery Bonus. Target RTP is 96.1% in both modes.',
+		'Costs 400× the selected base bet, the same as Mystery Bonus. Returns 50% no bonus (exactly 2 Keys, zero payout), 35% Super or 15% Hidden. Normal cannot occur; Super and Hidden start with 15 free spins. Extreme has a separately balanced payout distribution; its higher Hidden selection chance does not mean the same Hidden payout distribution as Mystery Bonus. Target RTP is 96.10% in both modes.',
 	// Rules v3 (Figma 11932:160677) card labels.
 	'RULES MAXIMUM WIN': 'MAXIMUM WIN',
 	'RULES THEORETICAL RTP': 'THEORETICAL RTP',
@@ -73,5 +73,5 @@ export const rulesCopy: Record<string, string> = {
 	'RULES PER SPIN': '/ SPIN',
 	'INFO DEGEN BUY': 'DEGEN',
 	'INFO DEGEN BUY COPY':
-		'Costs 1,000× the base bet per paid spin while active, including Cascades, with an active 1,000× multiplier from the start. Gates can add to this multiplier. The multiplier is guaranteed, not a payout: the spin can pay zero. No Keys or Free Spins. RTP 96.1%; maximum payout 25,000× base bet (25× purchase cost). Remains active for subsequent paid spins until disabled. Each new spin starts with a fresh 1,000× multiplier; upgrades do not carry between paid spins.',
+		'Costs 1,000× the base bet per paid spin while active, including Cascades, with an active 1,000× multiplier from the start. Gates can add to this multiplier. The multiplier is guaranteed, not a payout: the spin can pay zero. No Keys or Free Spins. RTP 96.10%; maximum payout 25,000× base bet (25× purchase cost). Remains active for subsequent paid spins until disabled. Each new spin starts with a fresh 1,000× multiplier; upgrades do not carry between paid spins.',
 };

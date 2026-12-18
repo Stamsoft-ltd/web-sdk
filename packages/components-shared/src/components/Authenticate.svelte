@@ -13,8 +13,13 @@
 
 	let authenticated = $state(false);
 
+	/** A launch URL without its RGS host or session can never authenticate: say so before any request. */
+	const launchIncomplete = (needsSession: boolean) =>
+		!stateUrlDerived.rgsUrl().trim() || (needsSession && !stateUrlDerived.sessionID().trim());
+
 	const authenticate = async () => {
 		try {
+			if (launchIncomplete(true)) throw { error: 'ERR_LAUNCH' };
 			const authenticateData = await requestAuthenticate({
 				rgsUrl: stateUrlDerived.rgsUrl(),
 				sessionID: stateUrlDerived.sessionID(),
@@ -122,6 +127,7 @@
 
 	const handleReplay = async () => {
 		try {
+			if (launchIncomplete(false)) throw { error: 'ERR_LAUNCH' };
 			const replayAmount = replayAmountUnits(stateUrlDerived.amount());
 			if (stateUrlDerived.currency()) stateBet.currency = stateUrlDerived.currency();
 			stateBet.betAmount = replayAmount / API_AMOUNT_MULTIPLIER;

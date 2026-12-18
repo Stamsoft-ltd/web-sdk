@@ -32,8 +32,9 @@ test('every fetched UI image has an inventory entry and the requested source fil
 		// 2026-12-07 with logo v2 and splash v2 (ledger: reports/asset-source-cleanup.json).
 		// bet-plus.svg and spin.svg were the old HUD's; retired 2026-11-26 with the Press Play
 		// bar (ledger: reports/asset-source-cleanup.json).
+		// modal-close.png (the pre-v2 frame art, hidden in every dialog but still downloaded) retired
+		// 2026-12-17 (ledger: reports/asset-source-cleanup.json).
 		'modal-frame.png',
-		'modal-close.png',
 	])
 		assert.ok(names.has(name), name);
 });

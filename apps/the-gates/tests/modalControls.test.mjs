@@ -56,8 +56,8 @@ test('autoplay UI uses existing exclusive speed flags, bounded spin count and ea
 	assert.doesNotMatch(controls, /requestBet|activeBetModeKey|AUTO_BET/);
 	const game = source('components/Game.svelte');
 	assert.match(game, /function autoStart\(\)[\s\S]*?disabledAutoplay[\s\S]*?return/);
-	assert.match(game, /stateBet.autoSpinsLossLimitAmount = Infinity/);
-	assert.match(game, /stateBet.autoSpinsSingleWinLimitAmount = Infinity/);
+	assert.match(game, /stateBet.autoSpinsLossLimitAmount = autoplayLimitAmount\(/);
+	assert.match(game, /stateBet.autoSpinsSingleWinLimitAmount = autoplayLimitAmount\(/);
 	assert.match(game, /gameActor.send\(\{ type: 'AUTO_BET' \}\)/);
 });
 

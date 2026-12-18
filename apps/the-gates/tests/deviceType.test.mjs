@@ -49,7 +49,9 @@ test('phone emulation rotates into compact and back without desktop window heuri
 	assert.equal(fitFigmaLayout(390, 844, mobile).width, 360);
 	assert.equal(fitFigmaLayout(844, 390, mobile).width, 800);
 	assert.equal(fitFigmaLayout(390, 844, mobile).width, 360);
-	assert.equal(fitFigmaLayout(844, 390, isMobileDevice({ device: 'desktop' })).width, 1200);
+	assert.equal(fitFigmaLayout(1440, 900, isMobileDevice({ device: 'desktop' })).width, 1200);
+	// A desktop window this short can't show the desktop stage legibly (2026-12-17): compact too.
+	assert.equal(fitFigmaLayout(844, 390, isMobileDevice({ device: 'desktop' })).width, 800);
 	const { readFileSync } = await import('node:fs');
 	const code = readFileSync(new URL('../src/components/Game.svelte', import.meta.url), 'utf8');
 	for (const event of ['resize', 'orientationchange']) {

@@ -26,8 +26,9 @@ test('bonus plaque centres the amount and its caption in the navy well', () => {
 test('steppers use the design\'s chevron pair (one vector, the down one rotated)', () => {
 	// Buy menu, and since dialog contents v2 (Figma 11891:55698, 2026-12-08) the autoplay count;
 	// the old round bet +/− discs (controls/bet-*.svg) retired with it.
-	for (const file of ['components/BuyMenu.svelte', 'components/AutoplayControls.svelte'])
-		assert.equal((src(file).match(/buy\/bet-chevron\.svg/g) ?? []).length, 2, file);
+	// Autoplay source: the count stepper's pair + one pair inside the stop-limit {#each} (2026-12-17).
+	for (const [file, pairs] of [['components/BuyMenu.svelte', 1], ['components/AutoplayControls.svelte', 2]])
+		assert.equal((src(file).match(/buy\/bet-chevron\.svg/g) ?? []).length, pairs * 2, file);
 	assert.match(src('components/AutoplayControls.svelte'), /class="chevron-down"/);
 	assert.match(src('figma.css'), /\.autoplay-count-button img\.chevron-down \{\s*rotate: 180deg;/);
 	for (const file of ['components/Game.svelte', 'components/AutoplayControls.svelte', 'components/BuyMenu.svelte'])

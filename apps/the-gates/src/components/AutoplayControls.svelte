@@ -6,6 +6,17 @@
 	import { t } from '../i18n';
 	import { AUTOPLAY_COUNTS, autoplayCountAt, validAutoplayCount } from '../game/autoplayCounts';
 	import ButtonLabel from './ButtonLabel.svelte';
+	import { AUTOPLAY_LIMITS, autoplayLimitAt, autoplayLimitLabel } from '../game/autoplayLimits';
+	const LIMIT_ROWS = [
+		{ title: 'LOSS LIMIT', field: 'lossLimit' },
+		{ title: 'SINGLE WIN LIMIT', field: 'singleWinLimit' },
+	] as const;
+	const limitIndex = (field: (typeof LIMIT_ROWS)[number]['field']) =>
+		AUTOPLAY_LIMITS.indexOf(autoplaySettings[field] as (typeof AUTOPLAY_LIMITS)[number]);
+	function stepLimit(field: (typeof LIMIT_ROWS)[number]['field'], direction: number) {
+		const index = limitIndex(field);
+		autoplaySettings[field] = autoplayLimitAt((index < 0 ? AUTOPLAY_LIMITS.length - 1 : index) + direction);
+	}
 	let {
 		count = $bindable(100),
 		start,
@@ -84,6 +95,38 @@
 				<img draggable="false" src="./assets/the-gates/buy/bet-chevron.svg" alt="" />
 			</button>
 		</div>
+	</div>
+	<!-- Stop limits, multiples of the per-spin cost; ∞ = no limit. Enforced by the shared auto-bet machine. -->
+	<div class="autoplay-limits" role="group" aria-label={t('STOP LIMITS')}>
+		{#each LIMIT_ROWS as row}{@const index = limitIndex(row.field)}<div class="autoplay-limit">
+				<span>{t(row.title)}</span>
+				<div class="autoplay-count-stepper autoplay-limit-stepper">
+					<button
+						type="button"
+						class="autoplay-count-button"
+						aria-label={`${t(row.title)} −`}
+						disabled={index === 0}
+						onclick={() => stepLimit(row.field, -1)}
+					>
+						<img class="chevron-down" draggable="false" src="./assets/the-gates/buy/bet-chevron.svg" alt="" />
+					</button>
+					<output
+						aria-live="polite"
+						aria-atomic="true"
+						aria-label={Number.isFinite(autoplaySettings[row.field]) ? undefined : t('NO LIMIT')}
+						>{autoplayLimitLabel(autoplaySettings[row.field])}</output
+					>
+					<button
+						type="button"
+						class="autoplay-count-button"
+						aria-label={`${t(row.title)} +`}
+						disabled={index === AUTOPLAY_LIMITS.length - 1}
+						onclick={() => stepLimit(row.field, 1)}
+					>
+						<img draggable="false" src="./assets/the-gates/buy/bet-chevron.svg" alt="" />
+					</button>
+				</div>
+			</div>{/each}
 	</div>
 	<button
 		class="gold-button autoplay-start"

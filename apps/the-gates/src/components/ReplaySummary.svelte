@@ -52,6 +52,7 @@
 		class="replay-summary"
 		class:portrait={fit.portrait}
 		class:compact={fit.compact}
+		class:tiny={fit.compact && fit.scale < 0.65}
 		style={`width:${fit.width}px;height:${fit.height}px;zoom:${fit.scale}`}
 	>
 		<div class="dialog-frame" aria-hidden="true"></div>
@@ -285,5 +286,30 @@
 	.compact > button {
 		min-height: 44px;
 		width: 60%;
+	}
+	/* Popout S renders this card at ~0.5: labels in design px roughly double so they stay ~8px on
+	   screen (were 4.8px, review 2026-12-17). Long labels wrap to two lines. */
+	.tiny {
+		gap: 8px;
+	}
+	.tiny .replay-meta dt,
+	.tiny .replay-stats dt {
+		font-size: 17px;
+		line-height: 1.1;
+	}
+	.tiny .replay-stats dt {
+		white-space: normal;
+		text-align: center;
+	}
+	.tiny .replay-stats small {
+		font-size: 15px;
+		line-height: 1.1;
+	}
+	.tiny .replay-notice {
+		font-size: 16px;
+	}
+	.tiny > button {
+		min-height: 52px;
+		font-size: 22px;
 	}
 </style>

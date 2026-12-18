@@ -17,7 +17,8 @@ test('options use independent persisted sound/music toggles with crossed icons a
 	assert.match(game, /aria-label=\{t\('INFO'\)\}[\s\S]*?modal = 'rules'/);
 	assert.match(
 		game,
-		/installGameAudio\(\s*\(\) => stateSound.volumeValueSoundEffect,\s*\(\) => stateSound.volumeValueMusic/,
+		// SOUND off silences music too; MUSIC only matters while SOUND is on.
+		/installGameAudio\(\s*\(\) => stateSound.volumeValueSoundEffect,\s*\(\) => \(stateSound.volumeValueSoundEffect > 0 \? stateSound.volumeValueMusic : 0\)/,
 	);
 	assert.match(game, /destroyAudio\(\)/);
 });
