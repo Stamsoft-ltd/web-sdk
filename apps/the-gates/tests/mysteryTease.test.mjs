@@ -86,3 +86,19 @@ test('future card colours stay hidden until contact; reduced motion/ordinary wav
 	assert.equal(mysteryCardVisible({ ...w, mysteryTease: false }, 0, c, false, 'dropping'), true);
 	assert.equal(mysteryCardVisible(w, 0, c, false, 'idle'), true);
 });
+// User 2026-12-18: a preview Mystery buy showed no suspense (entry lacked the flags + valid Key shape).
+test('preview Mystery/Extreme entry spins opt into the reel-by-reel tease', async () => {
+	const { previewEvents } = await import('../src/game/preview.ts');
+	for (const mode of ['MYSTERY', 'MYSTERY_EXTREME']) {
+		const events = previewEvents(mode);
+		const entry = events.find((e) => e.type === 'reveal');
+		assert.equal(isMysteryEntry(entry), true, mode);
+		const keys = entry.board.flatMap((col, reel) =>
+			col.flatMap((cell, row) => (cell?.name === 'KEY' ? [`${reel}:${row}`] : [])),
+		);
+		const select = events.find((e) => e.type === 'mysterySelect');
+		assert.deepEqual(select.positions.map((p) => `${p.reel}:${p.row}`), keys);
+		assert.equal(events.filter((e) => e.type === 'reveal' && isMysteryEntry(e)).length, 1);
+	}
+	assert.equal(isMysteryEntry(previewEvents('SUPER').find((e) => e.type === 'reveal')), false);
+});

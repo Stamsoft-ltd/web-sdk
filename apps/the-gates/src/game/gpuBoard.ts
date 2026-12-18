@@ -11,13 +11,17 @@ import {
 	KEY_LAND_MS,
 	keyHeartbeat,
 	keyLandFrame,
-	keyLandRate,
 	scatterKeyFrame,
 	isCelebratingScatter,
 	type ScatterCelebration,
 } from './scatterCelebration';
 import { wildSparkleFrame } from './wildSparkle';
-import { playGameSound, type SoundCue } from './audio';
+import {
+	playGameSound,
+	stopGameSounds,
+	TEASE_LANDING_SECONDS,
+	TEASE_STEPS,
+} from './audio';
 import { createReelAudioTracker } from './reelAudio';
 import { Container, Graphics, FillGradient, Sprite, Text } from 'pixi.js';
 import type { Board, SymbolName } from './contract';
@@ -143,6 +147,10 @@ export function createGpuBoard(
 		});
 	// Mystery tease glow (motion.ts teaseWindows): over the empty reel the Keys are waiting on.
 	const teaseFx = new Graphics();
+	// Tease sound per waiting reel (once per wave), timed so its swell peaks on that reel's contact.
+	let teaseWave = '',
+		teaseSounding = false;
+	const teaseSounded = new Set<number>();
 	teaseFx.zIndex = 10;
 	field.addChild(teaseFx);
 	const tiles: Tile[] = Array.from({ length: 30 }, () => {
@@ -284,6 +292,7 @@ export function createGpuBoard(
 		}
 	}
 	const landedReels = createReelAudioTracker();
+	let fallWave = '';
 	// Key landings (scatterCelebration.ts keyLandFrame): when each Key of the current drop lands,
 	// and its place in the spin's Key count (1st, 2nd, 3rd...), fixed once per drop wave.
 	let keyWave = '',
@@ -305,15 +314,19 @@ export function createGpuBoard(
 			root.y = baseY - (engine.app.screen.height + host.clientHeight) * arrival.offset + impact.y;
 			root.alpha = arrival.alpha;
 			if (state.phase === 'dropping' && !state.paused) {
-				for (const reel of landedReels(
-					`${state.roundId}:${state.revealId}:${state.startedAt}`,
+				const fallId = `${state.roundId}:${state.revealId}:${state.startedAt}`;
+				// One "Symbols Falling" per drop, at the first reel contact (its clatter spans the rest).
+				const landed = landedReels(
+					fallId,
 					state.wave,
 					state.offsets,
 					state.sticky,
 					now - state.startedAt,
 					state.reduced,
-				)) {
-					playGameSound(`reel-${reel + 1}` as SoundCue, { group: 'reel', speed: state.wave.speed });
+				);
+				if (landed.length && fallWave !== fallId) {
+					fallWave = fallId;
+					playGameSound('fall', { group: 'reel' });
 				}
 			}
 			if (state.phase === 'dropping') {
@@ -407,8 +420,34 @@ export function createGpuBoard(
 				);
 			let moving = !arrival.done || !impact.done;
 			teaseFx.clear();
-			if (state.phase === 'dropping' && !state.reduced && !state.paused)
-				for (const window of teaseWindows(state.wave, state.offsets)) {
+			const teaseId = `${state.roundId}:${state.revealId}:${state.startedAt}`;
+			if (teaseWave !== teaseId) {
+				teaseWave = teaseId;
+				teaseSounded.clear();
+				teaseSounding = false;
+			}
+			const teasing =
+				state.phase === 'dropping' && !state.reduced && !state.paused
+					? teaseWindows(state.wave, state.offsets)
+					: [];
+			// A skip cuts the windows: fade the build-up instead of letting it peak on nothing.
+			// (A natural end keeps its tail: the swell decays after the last landing.)
+			if (teaseSounding && state.wave.cut !== null) {
+				teaseSounding = false;
+				stopGameSounds('tease');
+			}
+			for (const [step, window] of teasing.entries()) {
+				const elapsed = now - state.startedAt,
+					tone = TEASE_STEPS[Math.min(step, TEASE_STEPS.length - 1)],
+					start = window.to - (TEASE_LANDING_SECONDS / tone.rate) * 1000;
+				if (!teaseSounded.has(window.reel) && elapsed >= start && elapsed < window.to) {
+					teaseSounded.add(window.reel);
+					teaseSounding = true;
+					playGameSound('tease', { group: 'tease', rate: tone.rate, gain: tone.gain });
+				}
+			}
+			if (teasing.length)
+				for (const window of teasing) {
 					const elapsed = now - state.startedAt,
 						glow = teaseGlow(elapsed, window);
 					if (glow <= 0) continue;
@@ -419,22 +458,57 @@ export function createGpuBoard(
 						y = top.y + 2,
 						w = top.width - 4,
 						h = bottom.y + bottom.height - top.y - 4;
-					for (let i = 3; i >= 1; i--)
+					// User 2026-12-18: the old 14% glow read as "no teaser". Unmistakable now:
+					// spotlight (dim the rest, Keys stay lit above this layer), beam, spinning streaks, frame.
+					const g = Math.min(1, glow),
+						t = elapsed - window.from,
+						pulse = 0.5 + 0.5 * Math.sin(t / 110),
+						first = tiles[0],
+						last = tiles[29],
+						bx = first.x - 6,
+						by = first.y - 6,
+						bw = last.x + last.width - first.x + 12,
+						bh = last.y + last.height - first.y + 12;
+					teaseFx.rect(bx, by, x - 10 - bx, bh).fill({ color: 0x000000, alpha: g * 0.45 });
+					if (x + w + 10 < bx + bw)
 						teaseFx
-							.roundRect(x - i * 5, y - i * 5, w + i * 10, h + i * 10, 12 + i * 5)
-							.stroke({ color: 0xffc94a, width: 6, alpha: Math.min(1, glow) * 0.12 * (4 - i) });
-					teaseFx.roundRect(x, y, w, h, 10).fill({ color: 0xffd76a, alpha: Math.min(1, glow) * 0.14 });
+							.rect(x + w + 10, by, bx + bw - (x + w + 10), bh)
+							.fill({ color: 0x000000, alpha: g * 0.45 });
+					// Light beam rising from the floor of the reel.
+					for (let i = 0; i < 12; i++) {
+						const f = i / 12;
+						teaseFx
+							.rect(x, y + h * (1 - (i + 1) / 12), w, h / 12 + 0.5)
+							.fill({ color: 0xffc23d, alpha: g * (0.5 - 0.38 * f) * (0.75 + 0.25 * pulse) });
+					}
+					// Fast falling streaks: the reel still "spinning" while everyone waits.
+					for (let i = 0; i < 7; i++) {
+						const p = (t / 260 + i / 7) % 1,
+							sx = x + w * (0.12 + 0.76 * (((i * 3) % 7) / 6)),
+							len = h * 0.22;
+						teaseFx
+							.roundRect(sx - 2, y + (h + len) * p - len, 4, len, 2)
+							.fill({ color: 0xfff6d0, alpha: g * 0.55 * Math.sin(p * Math.PI) });
+					}
+					// Outer halo + thick pulsing gold frame + white inner line.
+					for (let i = 4; i >= 1; i--)
+						teaseFx
+							.roundRect(x - i * 4, y - i * 4, w + i * 8, h + i * 8, 12 + i * 4)
+							.stroke({ color: 0xffb21e, width: 5, alpha: g * (0.16 + 0.1 * pulse) * (5 - i) * 0.5 });
 					teaseFx
 						.roundRect(x, y, w, h, 10)
-						.stroke({ color: 0xfff1b8, width: 3, alpha: Math.min(1, glow) * 0.9 });
-					// Motes rising up the reel.
-					for (let i = 0; i < 10; i++) {
-						const p = ((elapsed - window.from) / 1400 + i / 10) % 1,
-							mx = x + w * (0.15 + 0.7 * (((i * 37) % 10) / 10)) + Math.sin(p * 6 + i) * w * 0.05,
+						.stroke({ color: 0xffd24a, width: 6, alpha: g * (0.75 + 0.25 * pulse) });
+					teaseFx
+						.roundRect(x + 4, y + 4, w - 8, h - 8, 8)
+						.stroke({ color: 0xffffff, width: 2, alpha: g * (0.45 + 0.4 * pulse) });
+					// Sparks rising up the reel.
+					for (let i = 0; i < 16; i++) {
+						const p = (t / 1100 + i / 16) % 1,
+							mx = x + w * (0.1 + 0.8 * (((i * 7) % 16) / 15)) + Math.sin(p * 7 + i) * w * 0.06,
 							my = y + h * (1 - p);
 						teaseFx
-							.circle(mx, my, Math.max(1, w * 0.025 * (1 - p * 0.5)))
-							.fill({ color: 0xfff4c2, alpha: Math.min(1, glow) * Math.sin(p * Math.PI) * 0.85 });
+							.circle(mx, my, Math.max(2, w * 0.05 * (1 - p * 0.6)))
+							.fill({ color: 0xfff1a8, alpha: g * Math.sin(p * Math.PI) });
 					}
 				}
 			for (let index = 0; index < tiles.length; index++) {
@@ -532,7 +606,7 @@ export function createGpuBoard(
 							: undefined;
 				if (land && !land.chimed && now >= land.at && !state.paused) {
 					land.chimed = true;
-					playGameSound('key', { gain: 0.45, rate: keyLandRate(land.order) });
+					playGameSound('key');
 				}
 				if (land && now >= land.at && now - land.at < KEY_LAND_MS) {
 					// Burst behind the Key: rays, shockwave, flash, sparks (even on the trigger spin).

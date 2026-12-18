@@ -5,8 +5,11 @@ import {
 	createMusicBus,
 	MUSIC_FILES,
 	MUSIC_LOOP_SECONDS,
+	MUSIC_MIX,
+	MUSIC_RELEASE_MS,
 	musicForScene,
 } from '../src/game/music.ts';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function rig() {
 	const sources = [],
 		gains = [];
@@ -51,14 +54,17 @@ function rig() {
 			return s;
 		},
 	};
+	const requested = [];
 	const music = createMusicBus(
 		context,
 		{},
 		() => volume,
 		() => visible,
+		(key) => requested.push(key),
 	);
 	return {
 		music,
+		requested,
 		context,
 		sources,
 		gains,
@@ -71,57 +77,56 @@ function rig() {
 	};
 }
 test('approved music assets and exact musical loop lengths', () => {
-	assert.deepEqual(MUSIC_LOOP_SECONDS, { base: 20, bonus: 16, super: 15, hidden: 19.2 });
+	assert.deepEqual(MUSIC_LOOP_SECONDS, { base: 58.178, bonus: 64, super: 61.935, hidden: 60 });
 	for (const file of Object.values(MUSIC_FILES))
 		assert.ok(existsSync(new URL(`../static/assets/the-gates/audio/${file}.mp3`, import.meta.url)));
 });
-test('base/bonus crossfade; resize/repeated scene does not create duplicate loops', () => {
+test('base/bonus crossfade; repeated scene does not create duplicate loops', () => {
 	const r = rig();
 	r.music.load('base', { duration: 20 });
-	r.music.load('bonus', { duration: 16 });
-	assert.equal(r.sources.length, 0, 'landing is silent');
+	assert.equal(r.sources.length, 0, 'landing is silent and keeps no unrequested loop');
 	r.music.scene('base');
+	assert.deepEqual(r.requested, ['base']);
+	r.music.load('base', { duration: 20 });
 	assert.equal(r.sources.length, 1);
 	assert.equal(r.sources[0].loop, true);
 	assert.equal(r.sources[0].loopEnd, 20);
-	assert.equal(r.gains[0].gain.value, 0.75);
+	assert.equal(r.gains[0].gain.value, 0.75 * MUSIC_MIX);
 	r.music.scene('bonus');
+	assert.deepEqual(r.requested, ['base', 'bonus']);
+	r.music.load('bonus', { duration: 16 });
 	assert.equal(r.sources.length, 2);
 	assert.equal(r.sources[1].loopEnd, 16);
 	assert.equal(r.gains[0].gain.value, 0);
-	assert.equal(r.gains[1].gain.value, 0.75);
+	assert.equal(r.gains[1].gain.value, 0.75 * MUSIC_MIX);
 	for (let i = 0; i < 20; i++) {
 		r.music.scene('bonus');
 		r.music.sync();
 	}
 	assert.equal(r.sources.length, 2);
-	r.music.scene('base');
-	assert.equal(r.sources.length, 2);
-	assert.equal(r.gains[1].gain.value, 0);
 	r.music.destroy();
 	assert.ok(r.sources.every((s) => s.stopped === 1));
 });
-test('music volume and ducking operate independently, hidden-tab silence preserves phase', () => {
+test('music never ducks; volume and hidden-tab silence preserve phase', () => {
 	const r = rig();
-	r.music.load('base', { duration: 20 });
 	r.music.scene('base');
-	r.music.duck(true);
-	assert.ok(Math.abs(r.gains[0].gain.value - 0.21) < 1e-9);
-	r.music.duck(false);
-	assert.equal(r.gains[0].gain.value, 0.75);
+	r.music.load('base', { duration: 20 });
+	// Composer 2026-12-18: wins layer over the music, the bus has no duck at all.
+	assert.equal(r.music.duck, undefined);
+	assert.equal(r.gains[0].gain.value, 0.75 * MUSIC_MIX);
 	r.volume(0);
 	r.music.sync();
 	assert.equal(r.gains[0].gain.value, 0);
 	r.volume(75);
 	r.music.sync();
-	assert.equal(r.gains[0].gain.value, 0.75);
+	assert.equal(r.gains[0].gain.value, 0.75 * MUSIC_MIX);
 	assert.equal(r.sources.length, 1);
 	r.visible(false);
 	r.music.sync();
 	assert.equal(r.gains[0].gain.value, 0);
 	r.visible(true);
 	r.music.sync();
-	assert.equal(r.gains[0].gain.value, 0.75);
+	assert.equal(r.gains[0].gain.value, 0.75 * MUSIC_MIX);
 	r.music.destroy();
 	r.music.load('bonus', { duration: 16 });
 	r.music.scene('bonus');
@@ -151,19 +156,28 @@ test('each bonus tier has its own loop; entry follows visible scene, not buy sel
 	assert.equal(musicForScene(true, 'hidden'), 'hidden');
 	assert.equal(new Set(Object.values(MUSIC_FILES)).size, 4);
 });
-test('all four scenes reuse bounded loops and crossfade old tiers to zero', () => {
+// iOS memory (2026-12-18): four ~60 s loops are ~94 MB as PCM; only the visible scene stays resident.
+test('leaving a scene frees its loop after the crossfade; late decodes for a left scene are dropped', async () => {
 	const r = rig();
-	for (const [key, duration] of Object.entries(MUSIC_LOOP_SECONDS)) r.music.load(key, { duration });
-	for (let i = 0; i < 8; i++) {
-		for (const [index, key] of Object.keys(MUSIC_FILES).entries()) {
-			r.music.scene(key);
-			assert.equal(r.sources[index].loopEnd, MUSIC_LOOP_SECONDS[key]);
-			assert.equal(r.gains[index].gain.value, 0.75);
-			for (let j = 0; j < r.gains.length; j++)
-				if (j !== index) assert.equal(r.gains[j].gain.value, 0);
-		}
-	}
-	assert.equal(r.sources.length, 4);
+	r.music.scene('base');
+	r.music.load('base', { duration: MUSIC_LOOP_SECONDS.base });
+	r.music.scene('super');
+	r.music.load('hidden', { duration: 60 });
+	assert.equal(r.sources.length, 1, 'hidden was never requested: not kept');
+	r.music.load('super', { duration: MUSIC_LOOP_SECONDS.super });
+	assert.equal(r.sources.length, 2);
+	assert.equal(r.sources[0].stopped, 0, 'old loop keeps playing through its fade');
+	await sleep(MUSIC_RELEASE_MS + 50);
+	assert.equal(r.sources[0].stopped, 1, 'base freed after the crossfade');
+	assert.equal(r.sources[1].stopped, 0);
+	r.music.scene('base');
+	assert.deepEqual(r.requested, ['base', 'super', 'base'], 'base decoded again on return');
+	r.music.load('base', { duration: MUSIC_LOOP_SECONDS.base });
+	assert.equal(r.sources.length, 3);
+	assert.equal(r.sources[2].loopEnd, MUSIC_LOOP_SECONDS.base);
+	r.music.scene('super');
+	r.music.scene('base');
+	await sleep(MUSIC_RELEASE_MS + 50);
+	assert.equal(r.sources[2].stopped, 0, 'returning before release cancels it');
 	r.music.destroy();
-	assert.ok(r.sources.every((s) => s.stopped === 1));
 });

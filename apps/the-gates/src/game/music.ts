@@ -1,4 +1,4 @@
-/** Approved eight-bar loops, independent of SFX mute and spin speed. */
+/** The composer's (Gorgo) extended loops, 2026-12-18. Play unbroken through wins; only scene changes crossfade. */
 export const MUSIC_FILES = {
 	base: 'music/base',
 	bonus: 'music/normal',
@@ -6,7 +6,8 @@ export const MUSIC_FILES = {
 	hidden: 'music/hidden',
 } as const;
 export type MusicScene = keyof typeof MUSIC_FILES;
-export const MUSIC_LOOP_SECONDS = { base: 20, bonus: 16, super: 15, hidden: 19.2 } as const;
+/** Decoded lengths of the delivered files: clips any encoder padding a browser leaves in, so loops stay seamless. */
+export const MUSIC_LOOP_SECONDS = { base: 58.178, bonus: 64, super: 61.935, hidden: 60 } as const;
 /** Use visible scenery, not selected buy mode; doors own the actual scene switch. */
 export function musicForScene(
 	entered: boolean,
@@ -15,20 +16,46 @@ export function musicForScene(
 	if (!entered) return null;
 	return tier === 'super' || tier === 'hidden' ? tier : tier ? 'bonus' : 'base';
 }
+/**
+ * Music sits ~3 dB under the cues (user 2026-12-18): Symbols Falling/Disappearing, spin start and the
+ * click were 7-12 dB below the music and got buried. Applied on top of the player's music volume.
+ */
+export const MUSIC_MIX = 0.7;
+/** A scene's track is released this long after it fades out (crossfade is 0.65 s). */
+export const MUSIC_RELEASE_MS = 900;
+/**
+ * Only the visible scene's loop is decoded and resident: the four ~60 s loops are ~94 MB as PCM
+ * (iOS memory). `request` fetches/decodes a scene on demand; leaving a scene frees it.
+ */
 export function createMusicBus(
 	context: AudioContext,
 	destination: AudioNode,
 	volume: () => number,
 	visible: () => boolean,
+	request: (key: MusicScene) => void = () => {},
 ) {
 	const buffers = new Map<MusicScene, AudioBuffer>();
 	const tracks = new Map<
 		MusicScene,
 		{ source: AudioBufferSourceNode; gain: GainNode; target: number }
 	>();
+	const releases = new Map<MusicScene, ReturnType<typeof setTimeout>>();
 	let scene: MusicScene | null = null,
-		ducked = false,
 		dead = false;
+	function release(key: MusicScene) {
+		releases.delete(key);
+		if (dead || key === scene) return;
+		const track = tracks.get(key);
+		if (track) {
+			try {
+				track.source.stop();
+			} catch {}
+			track.source.disconnect();
+			track.gain.disconnect();
+			tracks.delete(key);
+		}
+		buffers.delete(key);
+	}
 	function sync() {
 		if (dead) return;
 		const level = visible() ? Math.max(0, Math.min(1, volume() / 100)) : 0;
@@ -50,36 +77,45 @@ export function createMusicBus(
 				source.start();
 			}
 			if (!track) continue;
-			const target = scene === key ? level * (ducked ? 0.28 : 1) : 0;
+			const target = scene === key ? level * MUSIC_MIX : 0;
 			if (target === track.target) continue;
 			const now = context.currentTime,
 				param = track.gain.gain;
 			param.cancelScheduledValues(now);
 			param.setValueAtTime(param.value, now);
-			// Immediate mute; gentle scene fades, quick duck and slower recovery.
+			// Immediate mute; gentle scene crossfades.
 			if (level === 0) param.setValueAtTime(0, now);
-			else param.linearRampToValueAtTime(target, now + (ducked ? 0.12 : 0.65));
+			else param.linearRampToValueAtTime(target, now + 0.65);
 			track.target = target;
 		}
 	}
 	return {
 		load(key: MusicScene, buffer: AudioBuffer) {
-			if (!dead) {
-				buffers.set(key, buffer);
-				sync();
-			}
+			// A late decode for a scene we already left is dropped, never kept resident.
+			if (dead || key !== scene) return;
+			buffers.set(key, buffer);
+			sync();
 		},
 		scene(value: MusicScene | null) {
 			scene = value;
-			sync();
-		},
-		duck(value: boolean) {
-			ducked = value;
+			if (value) {
+				clearTimeout(releases.get(value));
+				releases.delete(value);
+				if (!buffers.has(value)) request(value);
+			}
+			for (const key of new Set([...tracks.keys(), ...buffers.keys()]))
+				if (key !== value && !releases.has(key))
+					releases.set(
+						key,
+						setTimeout(() => release(key), MUSIC_RELEASE_MS),
+					);
 			sync();
 		},
 		sync,
 		destroy() {
 			dead = true;
+			for (const timer of releases.values()) clearTimeout(timer);
+			releases.clear();
 			for (const { source, gain } of tracks.values()) {
 				try {
 					source.stop();

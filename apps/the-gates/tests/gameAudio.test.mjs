@@ -7,9 +7,16 @@ import {
 	playGameSound,
 	stopGameSounds,
 	syncGameAudio,
+	STOP_FADE_SECONDS,
+	DUPLICATE_WINDOW_SECONDS,
+	TEASE_LANDING_SECONDS,
+	TEASE_STEPS,
 } from '../src/game/audio.ts';
-test('all 26 approved cues have deployable audio files', () => {
-	assert.equal(Object.keys(AUDIO_FILES).length, 26);
+import { teaseWindows } from '../src/game/motion.ts';
+import { readFileSync } from 'node:fs';
+test("all 22 cues map to the composer's 18 files + the built Mystery tease", () => {
+	assert.equal(Object.keys(AUDIO_FILES).length, 22);
+	assert.equal(new Set(Object.values(AUDIO_FILES)).size, 19);
 	for (const file of Object.values(AUDIO_FILES))
 		assert.ok(
 			existsSync(new URL(`../static/assets/the-gates/audio/${file}.mp3`, import.meta.url)),
@@ -35,7 +42,12 @@ test('gesture unlock, decoding, mute, overlap cap, hidden tab and cleanup', asyn
 			handlers.delete(n);
 		},
 	};
-	const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {} });
+	const param = () => ({
+		value: 0,
+		setValueAtTime() {},
+		linearRampToValueAtTime() {},
+		cancelScheduledValues() {},
+	});
 	class Context {
 		state = 'suspended';
 		currentTime = 0;
@@ -67,8 +79,9 @@ test('gesture unlock, decoding, mute, overlap cap, hidden tab and cleanup', asyn
 				start(...args) {
 					this.args = args;
 				},
-				stop() {
+				stop(when) {
 					this.stopped = true;
+					this.stopAt = when;
 				},
 			};
 			sources.push(s);
@@ -99,8 +112,49 @@ test('gesture unlock, decoding, mute, overlap cap, hidden tab and cleanup', asyn
 		assert.equal(contexts.length, 0);
 		handlers.get('pointerdown')({ isTrusted: true });
 		await new Promise((r) => setImmediate(r));
-		playGameSound('reel-1', { group: 'reel', speed: 'turbo' });
-		assert.equal(sources.at(-1).args[2], 0.16);
+		playGameSound('fall', { group: 'reel' });
+		assert.equal(sources.at(-1).args[2], 0.7, 'plays the whole file');
+		// A win stinger layers over running cues instead of cutting them (composer 2026-12-18).
+		const fall = sources.at(-1);
+		playGameSound('sweet', { group: 'win' });
+		assert.equal(fall.stopped, false);
+		const sweet = sources.at(-1);
+		playGameSound('epic', { group: 'win' });
+		assert.equal(sweet.stopped, true, 'one stinger at a time');
+		assert.equal(sweet.stopAt, 0.12, 'replaced stinger fades, never chops');
+		const epic = sources.at(-1);
+		stopGameSounds('win');
+		assert.equal(epic.stopAt, STOP_FADE_SECONDS, 'overlay dismissal fades the stinger out');
+		// Five Keys in one frame are one chime; a later Key chimes again.
+		contexts[0].currentTime = 1;
+		const before = sources.length;
+		for (let i = 0; i < 5; i++) playGameSound('key');
+		assert.equal(sources.length, before + 1);
+		contexts[0].currentTime = 1 + DUPLICATE_WINDOW_SECONDS + 0.01;
+		playGameSound('key');
+		assert.equal(sources.length, before + 2);
+		// Door slam starts into the file so the slam lands on impact.
+		playGameSound('gate-close');
+		assert.equal(sources.at(-1).args[1], 0.6);
+		// Spin button: spin-start only, no click on top; its stop mode and other buttons still click.
+		const press = (spin, stop = false) =>
+			handlers.get('click')({
+				target: {
+					closest: () => ({
+						disabled: false,
+						matches: () => spin && !stop,
+					}),
+				},
+			});
+		contexts[0].currentTime = 5;
+		const n = sources.length;
+		press(true);
+		assert.equal(sources.length, n);
+		press(false);
+		assert.equal(sources.length, n + 1);
+		contexts[0].currentTime = 6;
+		press(true, true);
+		assert.equal(sources.length, n + 2);
 		for (let i = 0; i < 20; i++) playGameSound('cascade');
 		assert.ok(sources.filter((s) => !s.stopped).length <= 10);
 		volume = 0;
@@ -125,4 +179,24 @@ test('gesture unlock, decoding, mute, overlap cap, hidden tab and cleanup', asyn
 		destroy?.();
 		Object.assign(globalThis, old);
 	}
+});
+
+// User 2026-12-18: "invent some sound for the mystery teaser based on current sounds".
+test('Mystery tease: one cue per waiting reel, rising in C-major steps, peaking on each contact', () => {
+	assert.deepEqual(
+		TEASE_STEPS.map((t) => Math.round(12 * Math.log2(t.rate))),
+		[0, 2, 4, 7],
+	);
+	for (let i = 1; i < TEASE_STEPS.length; i++) assert.ok(TEASE_STEPS[i].gain > TEASE_STEPS[i - 1].gain);
+	const wave = { speed: 'normal', kind: 'spin', cut: null, tail: 130, mysteryTease: true };
+	const windows = teaseWindows(wave, Array.from({ length: 6 }, () => Array(5).fill(500)));
+	assert.equal(windows.length, 4);
+	for (const [i, w] of windows.entries()) {
+		const start = w.to - (TEASE_LANDING_SECONDS / TEASE_STEPS[i].rate) * 1000;
+		// Starts no earlier than the previous tease's peak: the four build-ups never overlap.
+		if (i) assert.ok(start >= windows[i - 1].to - 1, `reel ${w.reel}`);
+	}
+	const board = readFileSync(new URL('../src/game/gpuBoard.ts', import.meta.url), 'utf8');
+	assert.match(board, /playGameSound\('tease', \{ group: 'tease', rate: tone.rate, gain: tone.gain \}\)/);
+	assert.match(board, /teaseSounding && state.wave.cut !== null[\s\S]{0,80}stopGameSounds\('tease'\)/);
 });

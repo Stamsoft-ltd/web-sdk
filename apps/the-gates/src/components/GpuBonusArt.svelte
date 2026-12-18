@@ -3,7 +3,7 @@
 	import { portalPalette } from '../game/portalClose';
 	import { applyPortalClose, drawPortalClose } from '../game/portalCloseVfx';
 	import { PORTRAIT_ART_ROOT } from '../game/art';
-	import { playGameSound } from '../game/audio';
+	import { playGameSound, GATE_CLOSE_LEAD } from '../game/audio';
 	import { untrack, onMount } from 'svelte';
 	import { Container, FillGradient, Text, Matrix, Graphics, Sprite } from 'pixi.js';
 	import { artTier } from '../game/art';
@@ -303,7 +303,7 @@
 								playedBeats.clear();
 							}
 							for (const [cue, at] of [
-								['gate-close', 0.36],
+								['gate-close', 0.36 - GATE_CLOSE_LEAD],
 								['portal', 0.58],
 							] as const) {
 								if (cue === 'portal' && state.transition.kind === 'exit') continue;

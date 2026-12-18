@@ -24,6 +24,11 @@ export function previewEvents(mode: Mode): BookEvent[] {
 					: null;
 	const positions = Array.from({ length: 8 }, (_, i) => ({ reel: Math.floor(i / 5), row: i % 5 }));
 	let total = 0;
+	const mystery = mode === 'MYSTERY' || mode === 'MYSTERY_EXTREME';
+	// Mystery entry mirrors the real books (fixture shape): one Key on reels 1+2, the rest on later
+	// reels incl. reel 6, flagged so the reel-by-reel tease plays (mysteryTease.ts isMysteryEntry).
+	const keyReels = (keys: number) =>
+		mystery ? [0, 1, 2, 4, 5].slice(0, keys) : Array.from({ length: keys }, (_, c) => c);
 	function spin(id: number, bonus: Tier | null, fs: number, gate: boolean, keys = 0) {
 		add({
 			type: 'spinStart',
@@ -36,7 +41,7 @@ export function previewEvents(mode: Mode): BookEvent[] {
 			stickyPositions: [],
 		});
 		const board = displayBoard();
-		if (keys) for (let c = 0; c < keys; c++) board[c][4] = { name: 'KEY' };
+		for (const c of keyReels(keys)) board[c][4] = { name: 'KEY' };
 		if (gate) for (const p of positions) board[p.reel][p.row] = { name: 'PURPLE_GEM' };
 		add({
 			type: 'reveal',
@@ -45,6 +50,9 @@ export function previewEvents(mode: Mode): BookEvent[] {
 			gameType: bonus ? 'freegame' : 'basegame',
 			board,
 			movements: [],
+			...(mystery && id === 0
+				? { mysteryEntry: true, anticipation: [0, 0, 1, 1, 1, 1] }
+				: {}),
 		});
 		if (gate)
 			for (let n = 1; n <= 3; n++) {
@@ -120,11 +128,11 @@ export function previewEvents(mode: Mode): BookEvent[] {
 	}
 	spin(0, null, 0, !tier, tier ? (tier === 'normal' ? 3 : tier === 'super' ? 4 : 5) : 0);
 	if (tier) {
-		const positions = Array.from(
-			{ length: tier === 'normal' ? 3 : tier === 'super' ? 4 : 5 },
-			(_, reel) => ({ reel, row: 4 }),
-		);
-		if (mode === 'MYSTERY' || mode === 'MYSTERY_EXTREME')
+		const positions = keyReels(tier === 'normal' ? 3 : tier === 'super' ? 4 : 5).map((reel) => ({
+			reel,
+			row: 4,
+		}));
+		if (mystery)
 			add({ type: 'mysterySelect', tier, scatterCount: positions.length, positions });
 		add({
 			type: 'freeSpinTrigger',

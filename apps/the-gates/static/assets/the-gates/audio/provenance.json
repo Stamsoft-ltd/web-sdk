@@ -1,158 +1,172 @@
 {
-  "status": "User approved direction and local integration; not cleared for publication",
-  "source": "Original compositions rendered using local macOS gs_instruments.dls; redistribution/commercial output licensing requires review before release",
-  "sourceReport": "reports/audio-direction-20261015/README.md",
+  "status": "Delivered by the composer (Gorgo) for The Gates, 2026-12-18",
+  "source": "\"The Gates Slot sounds_Gorgo\" delivery: 4 extended music loops + 18 cues. Re-encoded 48 kHz stereo MP3 128 kbps; short cues lose the bled-in tail before their hit (trimmedLeadSeconds). Levels untouched except Big Win (+3.7 dB, limited to -1 dBFS). Rebuild: tools/build-audio.py.",
+  "license": "Commissioned work; confirm the written rights grant with the composer before publication",
+  "direction": "Music runs continuously in base and bonuses; win sounds layer over it and never duck or stop it.",
   "files": [
     {
-      "file": "sfx/reel-land-1.mp3",
-      "bytes": 11518,
-      "sha256": "bf0666124371bda34d7b55cbc2a367fa51944be8fa06649ed4e4ef2947a95e2d"
-    },
-    {
-      "file": "sfx/multiplier-boost.mp3",
-      "bytes": 23100,
-      "sha256": "4c649f5fd472cb86818d304d0854df6c43852cb000a3072d9d8a16ce8f86b172"
-    },
-    {
-      "file": "sfx/reel-land-3.mp3",
-      "bytes": 11649,
-      "sha256": "deaff558261a87a339d237ef5038502594302aa7b4f2948c78b7710d4130bd82"
-    },
-    {
-      "file": "sfx/reel-land-2.mp3",
-      "bytes": 11493,
-      "sha256": "b315f30796278de451a81eeb1d55fc08e504ee9bd81db83abfd46d25fa8ddad9"
-    },
-    {
-      "file": "sfx/reel-land-6.mp3",
-      "bytes": 11833,
-      "sha256": "87e6ee1bc7a75d486115eb1d4c0be1d3a867368485b6c0d695a48894482222c8"
-    },
-    {
-      "file": "sfx/multiplier-add.mp3",
-      "bytes": 20154,
-      "sha256": "2208028bd7091169449ef53720d79a450fc1f238eb66dccd30df2229af90839d"
-    },
-    {
-      "file": "sfx/bonus-summary.mp3",
-      "bytes": 38991,
-      "sha256": "17e2643156b354032c81d74b4411d20ed49499b3276bd7bb0e49380ea9a7c145"
-    },
-    {
-      "file": "sfx/gate-portal.mp3",
-      "bytes": 38141,
-      "sha256": "8a7fe89a1b089aafe8c3f41cb237a889c21eed306932bbd287a748940f82be31"
-    },
-    {
-      "file": "sfx/reel-land-5.mp3",
-      "bytes": 11676,
-      "sha256": "9b92530cce5c8b7a733bf114a467ed51ed3dd1a98a4ab18ac7c29550390abdcf"
-    },
-    {
-      "file": "sfx/reel-land-4.mp3",
-      "bytes": 11858,
-      "sha256": "a5632170e1e8eec57a6ad2adf299a9c4559a99dc2b0b8ee464f279bad44b1ddf"
-    },
-    {
-      "file": "sfx/win-fanfare.mp3",
-      "bytes": 48751,
-      "sha256": "5eea14b169ec65948ca4b60060c7b0a426d1dacc9c2bdba8fa0ea7421c28b052"
-    },
-    {
-      "file": "sfx/extra-spin.mp3",
-      "bytes": 18509,
-      "sha256": "1dc64a247ac351b31214c8a18b68841737f42c0b0b8ee74afd70581f8e84b94b"
-    },
-    {
-      "file": "sfx/win-sweet.mp3",
-      "bytes": 46978,
-      "sha256": "49121315b5530e11853f91319800f4a781ddc52ddcbdd9790a9f72fe66f49f44"
-    },
-    {
-      "file": "sfx/win-epic.mp3",
-      "bytes": 51564,
-      "sha256": "6184352d515ef298c15587f811adc45cf07b7db7013a631941b94defe47c36e4"
-    },
-    {
-      "file": "sfx/spin-start.mp3",
-      "bytes": 12144,
-      "sha256": "6f2cd09d2daa55dd03a23f3fd7e3619e400c33dd9be45a581ebb55d6a91f0c86"
-    },
-    {
-      "file": "sfx/wild-reward.mp3",
-      "bytes": 22056,
-      "sha256": "62933e537e5dbcf3ce5a305cc56dbb0af58d8baf7bbff987db29068ef326dbf1"
-    },
-    {
-      "file": "sfx/bonus-entry.mp3",
-      "bytes": 55972,
-      "sha256": "13f52a4342d9f3d19a24e22166e737ad481f0294ab3a4c92c0d641f0023ea841"
-    },
-    {
-      "file": "sfx/gate-close.mp3",
-      "bytes": 14333,
-      "sha256": "f8e2d31347d5c8318ff511eedd6b4b79cd3cf6002953b07282ec70c1667e750e"
-    },
-    {
-      "file": "sfx/retrigger.mp3",
-      "bytes": 30138,
-      "sha256": "3d1c381eb66317a6a99c5866b821f37758c8ecb40f5bd953c13464bdc614f3c7"
-    },
-    {
-      "file": "sfx/cascade.mp3",
-      "bytes": 26121,
-      "sha256": "db624842faffed3bcee7244811a6449f5c75db8d6521d16b85671d02e847721f"
-    },
-    {
-      "file": "sfx/win-mythic.mp3",
-      "bytes": 58869,
-      "sha256": "779b84692c73515ac36c162680143d080f55fe9fc6ccad1625c262fbaca1b999"
-    },
-    {
-      "file": "sfx/key-land.mp3",
-      "bytes": 18876,
-      "sha256": "db89df8712a7aeb8d6d2a1294e8267158a1acc692ec1a25a18d684845fef5458"
-    },
-    {
-      "file": "sfx/wisp-arrival.mp3",
-      "bytes": 19299,
-      "sha256": "612ebfe74d6248091223e677aa98741b33d125eb0d610a7e49f6bce4ec4e2a54"
-    },
-    {
-      "file": "sfx/win-legendary.mp3",
-      "bytes": 65234,
-      "sha256": "08b38b8f2dba0a912108e8b6770ba91e09b59f81be754e3e260837ac906cd030"
-    },
-    {
-      "file": "sfx/portal-retract.mp3",
-      "bytes": 20929,
-      "sha256": "586d614984c032d3d80f7518ad5ea464de348528bd465ab61bbc4db00908609e"
-    },
-    {
-      "file": "sfx/ui-click.mp3",
-      "bytes": 9538,
-      "sha256": "5ddfcda5409a70e6fd4a2ed52c560d6f0af9fa88a2a85f4422ad25314630b71d"
-    },
-    {
       "file": "music/base.mp3",
-      "bytes": 345300,
-      "sha256": "0757530d37b7d19e461e0e55b6c7792138e91be233dfa9a6a52fd7340cfc9421"
-    },
-    {
-      "file": "music/normal.mp3",
-      "bytes": 262270,
-      "sha256": "af333e1e1ee49cbdac9996896e75cf27e3404289ee28cf3a0de340792769d7e2"
-    },
-    {
-      "file": "music/super.mp3",
-      "bytes": 240868,
-      "sha256": "430450c0daeb9294224253fcad49a22cf650855564f633536f1d1d4a06a12c5a"
+      "source": "The_Gates_Base_Game_Extended.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 932012,
+      "sha256": "0c56f1a6cd1f60fbca30afb1fbed3de7dd4bf5dec54cf207c0aadb68d21de881"
     },
     {
       "file": "music/hidden.mp3",
-      "bytes": 323887,
-      "sha256": "5cd043ae324ac644061eb2326fa8982ceb3f40141830d925c8b3ed3832f98673"
+      "source": "The_Gates_Hidden_Bonus_Extended.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 960812,
+      "sha256": "0d99470ec52966c9402cc2cc74dbf6439d1cd4dcf0deb77e1fcd1f12c966b9c6"
+    },
+    {
+      "file": "music/normal.mp3",
+      "source": "The_Gates_Bonus_Extended.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 1024940,
+      "sha256": "9a79aaac31b7658452666c05339e7029ee0f2a8ed7cde9c34c23cc1d980c1e69"
+    },
+    {
+      "file": "music/super.mp3",
+      "source": "The_Gates_Super_Bonus_Extended.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 991916,
+      "sha256": "0f667306d43ebfd57004554b9ed58e39a2ac3cfd54f8a5acc70c9bb489604428"
+    },
+    {
+      "file": "sfx/bonus-complete.mp3",
+      "source": "Bonus Complete.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 81068,
+      "sha256": "9291ff4f1f971e894cdf22b3336ce01b58f80ed6400ff2cfc8e54b81689492c5"
+    },
+    {
+      "file": "sfx/bonus-trigger.mp3",
+      "source": "Bonus Trigger.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 112940,
+      "sha256": "41c97da0ffe6c72d8189e83033d15f9fc33a41f95675ca1a12cff934ea7b3bae"
+    },
+    {
+      "file": "sfx/button-click.mp3",
+      "source": "Button Click.mp3",
+      "trimmedLeadSeconds": 0.26,
+      "bytes": 4652,
+      "sha256": "3ca1a7a663c2cfc8efbd6aca50089ff6674114bba24c6a52be9de0d306f9a5da"
+    },
+    {
+      "file": "sfx/gate-reward-reveal.mp3",
+      "source": "Gate Reward Reveal.mp3",
+      "trimmedLeadSeconds": 0.78,
+      "bytes": 15404,
+      "sha256": "b5eef67a6dce39119d6e47a16dfcacc1a559d37eddbbde45dc76de7d6720639d"
+    },
+    {
+      "file": "sfx/gates-closing.mp3",
+      "source": "Gates Closing.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 27692,
+      "sha256": "6b0ef90504e55119a2081dabe5e3db8e243bc1f94decccf9f791d583a4a06790"
+    },
+    {
+      "file": "sfx/gates-opening.mp3",
+      "source": "Gates Opening.mp3",
+      "trimmedLeadSeconds": 0.8,
+      "bytes": 15020,
+      "sha256": "d44e15f8862ad1d2e43201f36fe3f9f9645f471c9fb3acd35ab35792d40dda47"
+    },
+    {
+      "file": "sfx/key-landing.mp3",
+      "source": "Scatter Key Landing.mp3",
+      "trimmedLeadSeconds": 0.39,
+      "bytes": 10796,
+      "sha256": "2a1fb37d4ee96a67f4fb45e9956620cf5c38932b15073731c86dca1379f7089c"
+    },
+    {
+      "file": "sfx/multiplier-addition.mp3",
+      "source": "Multiplier Addition (+X).mp3",
+      "trimmedLeadSeconds": 0.33,
+      "bytes": 8492,
+      "sha256": "6999f8f0b4912f7432c251a18e86952f3635f6b3215dc3473423a29f49517396"
+    },
+    {
+      "file": "sfx/multiplier-doubling.mp3",
+      "source": "Multiplier Doubling (×2).mp3",
+      "trimmedLeadSeconds": 0.32,
+      "bytes": 8876,
+      "sha256": "4008240568961ebe80e843218512cdf8382daa916a60a0df879507a55f116903"
+    },
+    {
+      "file": "sfx/mystery-tease.mp3",
+      "source": "built from the composer's clips: Gates Closing slam (heartbeat) + Winning Symbols Disappearing swell (user request 2026-12-18)",
+      "trimmedLeadSeconds": 0,
+      "bytes": 21932,
+      "sha256": "d2daa276ef40275e0005101d98784a0a84f99fd358d9e4d6361ce0991fd0fb38"
+    },
+    {
+      "file": "sfx/spin-start.mp3",
+      "source": "spin start.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 8876,
+      "sha256": "243e4a143e3b19346ad8be4f9f88293497e2218176a845fbd178e2c9eee50f76"
+    },
+    {
+      "file": "sfx/symbols-disappearing.mp3",
+      "source": "Winning Symbols Disappearing.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 16940,
+      "sha256": "f04193d989c00b8464d211fcc3f98b5079da56657bc7c89d400be2da61c84989"
+    },
+    {
+      "file": "sfx/symbols-falling.mp3",
+      "source": "Symbols Falling.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 16940,
+      "sha256": "da95836191c1f17111d3ba3c1d2ee12be74e11e19a3bebc64d5b6a6b6d763de3"
+    },
+    {
+      "file": "sfx/tumble-counter.mp3",
+      "source": "Tumble Counter.mp3",
+      "trimmedLeadSeconds": 0.48,
+      "bytes": 9260,
+      "sha256": "77bf08a05be064f9dd1ec5526c59eade03e5c74346c4a8ca9eaad875c8a3b9f9"
+    },
+    {
+      "file": "sfx/wild-landing.mp3",
+      "source": "Wild Symbol Landing.mp3",
+      "trimmedLeadSeconds": 0.23,
+      "bytes": 6956,
+      "sha256": "5484b9e49c874fa83839dff641ad3a04d633481bae62048d589fcf1600e1ae36"
+    },
+    {
+      "file": "sfx/win-big-big.mp3",
+      "source": "BIG BIG win.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 160940,
+      "sha256": "8f73aa1d41806166e9b9fab8906dc38899448b54c72a5fbe8b18e446d4ca68ed"
+    },
+    {
+      "file": "sfx/win-big.mp3",
+      "source": "Big Win.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 160940,
+      "sha256": "60ea0670187152525f5fb82c115962f856f5bb3a8b7a81897117f766bf89be33",
+      "gainDb": 3.7,
+      "limiterCeilingDb": -1.0,
+      "note": "User 2026-12-18: Big Win measured quieter than Small/Semi Big"
+    },
+    {
+      "file": "sfx/win-semi-big.mp3",
+      "source": "Semi Big WIn.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 96812,
+      "sha256": "99fe052e911c9c87363a87465b1a3c7fc729dae27655196e0c6d59a15faf544a"
+    },
+    {
+      "file": "sfx/win-small.mp3",
+      "source": "Small Win.mp3",
+      "trimmedLeadSeconds": 0.0,
+      "bytes": 96812,
+      "sha256": "aa6003bdf3e8d6b3fedb727cbf3bfd57ef5d561444242a6a78f47e55458b7c00"
     }
-  ],
-  "musicStatus": "User approved base and all three bonus tracks, locally integrated; licensing review remains required before publication"
+  ]
 }

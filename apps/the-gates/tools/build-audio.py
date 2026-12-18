@@ -1,0 +1,155 @@
+"""Build The Gates audio from the composer's (Gorgo) delivery. Re-runnable; writes static/assets/the-gates/audio.
+
+    python3 -I tools/build-audio.py "<path to 'The Gates Slot sounds_Gorgo'>"
+
+- Re-encodes every file 48 kHz stereo MP3 128 kbps. Short cues lose the bled-in tail of the previous clip
+  that precedes their hit (cut at the silent gap, < -55 dB). Levels are the composer's, except Big Win.
+- Big Win: +3.7 dB under a -1 dBFS limiter (user 2026-12-18: it measured quieter than Small/Semi Big).
+- mystery-tease: built only from the composer's own material (user 2026-12-18: "invent some sound for the
+  mystery teaser based on current sounds"): a low "ba-dum" heartbeat cut from the Gates Closing slam, under the
+  Winning Symbols Disappearing shimmer swell. The swell peaks at TEASE_LANDING; the game starts the cue so that
+  moment hits the reel's landing (and pitches it up per reel in C-major steps; see audio.ts).
+"""
+import json, os, subprocess, sys
+import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
+
+SR = 48000
+TEASE_LEVEL_DB = -17.0
+TEASE_LANDING = 1.1  # seconds into mystery-tease where the swell peaks; mirrored in src/game/audio.ts
+APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+OUT = os.path.join(APP, 'static', 'assets', 'the-gates', 'audio')
+MAP = {
+    'Button Click.mp3': ('sfx/button-click', True),
+    'spin start.mp3': ('sfx/spin-start', False),
+    'Symbols Falling.mp3': ('sfx/symbols-falling', False),
+    'Winning Symbols Disappearing.mp3': ('sfx/symbols-disappearing', False),
+    'Tumble Counter.mp3': ('sfx/tumble-counter', True),
+    'Scatter Key Landing.mp3': ('sfx/key-landing', True),
+    'Wild Symbol Landing.mp3': ('sfx/wild-landing', True),
+    'Gates Closing.mp3': ('sfx/gates-closing', False),
+    'Gates Opening.mp3': ('sfx/gates-opening', True),
+    'Gate Reward Reveal.mp3': ('sfx/gate-reward-reveal', True),
+    'Multiplier Addition (+X).mp3': ('sfx/multiplier-addition', True),
+    'Multiplier Doubling (×2).mp3': ('sfx/multiplier-doubling', True),
+    'Bonus Trigger.mp3': ('sfx/bonus-trigger', False),
+    'Bonus Complete.mp3': ('sfx/bonus-complete', False),
+    'Small Win.mp3': ('sfx/win-small', False),
+    'Semi Big WIn.mp3': ('sfx/win-semi-big', False),
+    'Big Win.mp3': ('sfx/win-big', False),
+    'BIG BIG win.mp3': ('sfx/win-big-big', False),
+    'The_Gates_Base_Game_Extended.mp3': ('music/base', False),
+    'The_Gates_Bonus_Extended.mp3': ('music/normal', False),
+    'The_Gates_Super_Bonus_Extended.mp3': ('music/super', False),
+    'The_Gates_Hidden_Bonus_Extended.mp3': ('music/hidden', False),
+}
+GAIN_DB = {'Big Win.mp3': 3.7}
+
+
+def decode(path):
+    pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ar', str(SR), '-ac', '2', '-f', 'f32le', '-'],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(pcm, dtype=np.float32).reshape(-1, 2).copy()
+
+
+def levels(a, w=480):
+    mono = a.mean(1)
+    n = len(mono) // w
+    return np.array([20 * np.log10(np.sqrt(np.mean(mono[i * w:(i + 1) * w] ** 2)) + 1e-9) for i in range(n)])
+
+
+def limit(a, ceiling_db=-1.0, release=0.05):
+    """Peak limiter with 5 ms look-ahead: smooth gain, never above the ceiling."""
+    ceiling = 10 ** (ceiling_db / 20)
+    peak = np.abs(a).max(1)
+    need = np.minimum(1.0, ceiling / np.maximum(peak, 1e-9))
+    # Running minimum over a 5 ms look-ahead window, so the gain is down before each peak arrives.
+    look = int(SR * 0.005)
+    padded = np.concatenate([np.ones(look), need, np.ones(look)])
+    need = sliding_window_view(padded, 2 * look + 1).min(1)
+    gain = np.empty_like(need)
+    g, k = 1.0, np.exp(-1 / (SR * release))
+    for i, target in enumerate(need):
+        g = target if target < g else target + (g - target) * k
+        gain[i] = g
+    return a * gain[:, None]
+
+
+def encode(a, dest):
+    dst = os.path.join(OUT, dest + '.mp3')
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-',
+                    '-c:a', 'libmp3lame', '-b:a', '128k', dst], input=a.astype(np.float32).tobytes(), check=True)
+    return dst
+
+
+def fade(a, fin=0.0, fout=0.0):
+    a = a.copy()
+    if fin:
+        n = int(SR * fin)
+        a[:n] *= np.linspace(0, 1, n)[:, None]
+    if fout:
+        n = int(SR * fout)
+        a[-n:] *= np.linspace(1, 0, n)[:, None]
+    return a
+
+
+def build_tease(src):
+    closing = decode(os.path.join(src, 'Gates Closing.mp3'))
+    shimmer = decode(os.path.join(src, 'Winning Symbols Disappearing.mp3'))
+    # Slam body only (the hit starts ~0.82 s in), short and soft: a low thump, not a door.
+    thump = fade(closing[int(0.80 * SR):int(1.10 * SR)], 0.004, 0.18) * 10 ** (-12 / 20)
+    # Swell rises from ~0.3 s and peaks ~0.8 s in the source.
+    swell = fade(shimmer[int(0.30 * SR):], 0.05, 0.12)
+    peak_in_swell = 0.50
+    total = TEASE_LANDING + (len(swell) / SR - peak_in_swell) + 0.02
+    out = np.zeros((int(total * SR), 2), dtype=np.float32)
+
+    def put(clip, at, gain=1.0):
+        i = int(at * SR)
+        j = min(len(out), i + len(clip))
+        out[i:j] += clip[:j - i] * gain
+
+    # ba-dum, ba-dum: the second pair a touch stronger, leading into the landing.
+    for at, g in [(0.0, 0.8), (0.2, 0.55), (0.55, 1.0), (0.75, 0.7)]:
+        put(thump, at, g)
+    # Swell +6 dB over the heartbeat: the rise into the landing is the point of the cue.
+    put(swell, TEASE_LANDING - peak_in_swell, 2.0)
+    # The sources are soft (Disappearing is ~-29 LUFS): bring the loudest 400 ms to TEASE_LEVEL_DB RMS,
+    # level with the music, so the tease reads over it.
+    w = int(0.4 * SR)
+    mono = out.mean(1)
+    power = np.convolve(mono ** 2, np.ones(w) / w, mode='valid')
+    loudest = 10 * np.log10(power.max() + 1e-12)
+    return limit(out * 10 ** ((TEASE_LEVEL_DB - loudest) / 20), -1.0)
+
+
+def main():
+    src = sys.argv[1]
+    report = []
+    for name, (dest, trim) in MAP.items():
+        a = decode(os.path.join(src, name))
+        start = 0
+        if trim:
+            r = levels(a)
+            on = next(i for i in range(5, len(r)) if r[i] > -28 and r[i] - r[max(0, i - 10):i].min() > 15)
+            gap = int(np.argmin(r[:on]))
+            assert r[gap] < -55, (name, r[gap])
+            start = gap * 480
+        a = a[start:]
+        if not dest.startswith('music/'):
+            a = fade(a, 0.005 if trim else 0.010)
+        if name in GAIN_DB:
+            a = limit(a * 10 ** (GAIN_DB[name] / 20), -1.0)
+        dst = encode(a, dest)
+        report.append({'file': dest + '.mp3', 'source': name, 'trimmedLeadSeconds': round(start / SR, 3),
+                       **({'gainDb': GAIN_DB[name], 'limiterCeilingDb': -1.0} if name in GAIN_DB else {})})
+    tease = build_tease(src)
+    encode(tease, 'sfx/mystery-tease')
+    report.append({'file': 'sfx/mystery-tease.mp3', 'source': 'built: Gates Closing slam (heartbeat) + Winning Symbols '
+                   'Disappearing swell; tools/build-audio.py', 'trimmedLeadSeconds': 0, 'landingSeconds': TEASE_LANDING})
+    print(json.dumps(report, indent=1, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

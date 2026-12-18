@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { gateCloseProgress, portalPalette } from '../game/portalClose';
 	import { applyPortalClose, drawPortalClose } from '../game/portalCloseVfx';
-	import { playGameSound } from '../game/audio';
+	import { playGameSound, GATE_CLOSE_LEAD } from '../game/audio';
 	import { untrack } from 'svelte';
 	import { Container, Matrix, Graphics, Sprite, NineSliceSprite } from 'pixi.js';
 	import { createRewardFlight } from '../game/gpuRewardFlight';
@@ -117,6 +117,7 @@
 				const closeFx = new Graphics();
 				root.addChild(closeFx);
 				const audioBeats = new Set<string>();
+				let revealFor: number | null = null;
 				remove = engine.register({
 					root,
 					overlay: element,
@@ -145,9 +146,15 @@
 							),
 							time = frame.time;
 						if (state.open && !state.reduced) {
+							// Hidden's later awards reuse the open portal: one reveal per reward, no replayed doors.
+							if (state.reward !== revealFor) {
+								revealFor = state.reward;
+								audioBeats.delete('reveal');
+							}
 							for (const [cue, at] of [
-								['gate-close', GATE_CYCLE.impact],
+								['gate-close', GATE_CYCLE.impact - GATE_CLOSE_LEAD],
 								['portal', GATE_CYCLE.openStart],
+								['reveal', GATE_CYCLE.rewardStart],
 							] as const) {
 								if (time >= at && !audioBeats.has(cue)) {
 									audioBeats.add(cue);

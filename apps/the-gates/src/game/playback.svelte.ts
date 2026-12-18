@@ -320,7 +320,6 @@ export async function playEvents(events: BookEvent[], demo = false, roundId?: st
 			reduced: runtime.reduced,
 			speedFactor: runtime.reduced ? 1 : BONUS_PACE,
 		};
-		playGameSound('retract');
 		await delay(
 			runtime.reduced ? BONUS_ENTRY_DISMISS_MS.reduced : BONUS_ENTRY_DISMISS_MS.normal / BONUS_PACE,
 			signal,
@@ -535,8 +534,7 @@ export async function playEvents(events: BookEvent[], demo = false, roundId?: st
 					playGameSound('summary', { group: 'win' });
 					await present(signal);
 					stopGameSounds('win');
-					playGameSound('retract');
-					await transition('exit', e.tier);
+								await transition('exit', e.tier);
 					runtime.overlay = null;
 					runtime.winExitAt = 0;
 					break;
