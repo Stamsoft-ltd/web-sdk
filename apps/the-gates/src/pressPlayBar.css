@@ -227,6 +227,7 @@
    transform, so the hover scale still applies). */
 .figma-layout .pp-spin {
 	position: relative;
+	container-type: inline-size;
 	box-sizing: border-box;
 	padding: 0;
 	margin: 0;
@@ -278,7 +279,10 @@
 	border-radius: 50%;
 	background: #fff;
 	color: #000;
-	font-size: calc(0.27em * var(--count-scale, 1));
+	/* Sized from the spin button (container below), not inherited em: 0.27em rendered 4.3px in a
+	   44-70px disc (user 2026-12-21, "very small"). */
+	font-size: calc(22cqw * var(--count-scale, 1));
+	font-weight: 700;
 	line-height: 1;
 }
 

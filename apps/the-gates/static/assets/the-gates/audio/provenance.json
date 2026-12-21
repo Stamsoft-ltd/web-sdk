@@ -1,6 +1,6 @@
 {
-  "status": "Delivered by the composer (Gorgo) for The Gates, 2026-12-18; music loops and Tumble Counter replaced 2026-12-21 (slower versions, v2)",
-  "source": "\"The Gates Slot sounds_Gorgo\" delivery: 4 music loops (\"_Slower\" versions since 2026-12-21) + 18 cues. Re-encoded 48 kHz stereo MP3 128 kbps; short cues lose the bled-in tail before their hit (trimmedLeadSeconds). Levels untouched except Big Win (+3.7 dB, limited to -1 dBFS). Rebuild: tools/build-audio.py.",
+  "status": "Delivered by the composer (Gorgo) for The Gates, 2026-12-18; music loops and Tumble Counter + Scatter Key Landing replaced 2026-12-21 (slower versions, v2)",
+  "source": "\"The Gates Slot sounds_Gorgo\" delivery: 4 music loops (\"_Slower\" versions since 2026-12-21) + 18 cues. Re-encoded 48 kHz stereo MP3 128 kbps; short cues, the win tiers and bonus trigger/complete lose the bled-in tail before their hit (trimmedLeadSeconds). Levels untouched except Big Win (+3.7 dB, limited to -1 dBFS). Rebuild: tools/build-audio.py.",
   "license": "Commissioned work; confirm the written rights grant with the composer before publication",
   "direction": "Music runs continuously in base and bonuses; win sounds layer over it and never duck or stop it.",
   "files": [
@@ -35,16 +35,16 @@
     {
       "file": "sfx/bonus-complete.mp3",
       "source": "Bonus Complete.mp3",
-      "trimmedLeadSeconds": 0.0,
-      "bytes": 81068,
-      "sha256": "9291ff4f1f971e894cdf22b3336ce01b58f80ed6400ff2cfc8e54b81689492c5"
+      "trimmedLeadSeconds": 2.74,
+      "bytes": 37292,
+      "sha256": "5e70a637d8c5b036dedc6e0a644f6fb216c8b9165679afede66c970cee7ed78a"
     },
     {
       "file": "sfx/bonus-trigger.mp3",
       "source": "Bonus Trigger.mp3",
-      "trimmedLeadSeconds": 0.0,
-      "bytes": 112940,
-      "sha256": "41c97da0ffe6c72d8189e83033d15f9fc33a41f95675ca1a12cff934ea7b3bae"
+      "trimmedLeadSeconds": 1.96,
+      "bytes": 81452,
+      "sha256": "2bc231dfb9c1c0c2f3a39e399a4841016a94571051b5a73b6696884b0dbf22d8"
     },
     {
       "file": "sfx/button-click.mp3",
@@ -76,10 +76,10 @@
     },
     {
       "file": "sfx/key-landing.mp3",
-      "source": "Scatter Key Landing.mp3",
-      "trimmedLeadSeconds": 0.39,
-      "bytes": 10796,
-      "sha256": "2a1fb37d4ee96a67f4fb45e9956620cf5c38932b15073731c86dca1379f7089c"
+      "source": "Scatter Key Landing v2.mp3",
+      "trimmedLeadSeconds": 0.4,
+      "bytes": 10412,
+      "sha256": "ef61b718c401208380c04e61b6b2c978efe9eb856ff8543065757d1b53ac868c"
     },
     {
       "file": "sfx/multiplier-addition.mp3",
@@ -97,7 +97,7 @@
     },
     {
       "file": "sfx/mystery-tease.mp3",
-      "source": "built from the composer's clips: Gates Closing slam (heartbeat) + Winning Symbols Disappearing swell (user request 2026-12-18)",
+      "source": "built: Gates Closing slam (heartbeat) + Winning Symbols Disappearing swell; tools/build-audio.py",
       "trimmedLeadSeconds": 0,
       "bytes": 21932,
       "sha256": "d2daa276ef40275e0005101d98784a0a84f99fd358d9e4d6361ce0991fd0fb38"
@@ -126,9 +126,9 @@
     {
       "file": "sfx/tumble-counter.mp3",
       "source": "Tumble Counter v2.mp3",
-      "trimmedLeadSeconds": 0.48,
-      "bytes": 16940,
-      "sha256": "cab34a9e1174a2732ca6bd8436616c2a6cd0597b98989d22d67c0c7f73bccc4b"
+      "trimmedLeadSeconds": 0.51,
+      "bytes": 8876,
+      "sha256": "ea2c96b93dab89c632192a6d83f749b06d80e086c7c5e2463000c1deb0d86251"
     },
     {
       "file": "sfx/wild-landing.mp3",
@@ -140,16 +140,16 @@
     {
       "file": "sfx/win-big-big.mp3",
       "source": "BIG BIG win.mp3",
-      "trimmedLeadSeconds": 0.0,
-      "bytes": 160940,
-      "sha256": "8f73aa1d41806166e9b9fab8906dc38899448b54c72a5fbe8b18e446d4ca68ed"
+      "trimmedLeadSeconds": 3.08,
+      "bytes": 111788,
+      "sha256": "a135eaae6f159848ece1a8e360ae1d075572a06234d8f7b53ee375e51cd60974"
     },
     {
       "file": "sfx/win-big.mp3",
       "source": "Big Win.mp3",
-      "trimmedLeadSeconds": 0.0,
-      "bytes": 160940,
-      "sha256": "60ea0670187152525f5fb82c115962f856f5bb3a8b7a81897117f766bf89be33",
+      "trimmedLeadSeconds": 2.83,
+      "bytes": 115628,
+      "sha256": "f8d00600fdac5ec7c66092a08d314912f24cd1dfd15f6e64ed7bde301e2f4d6b",
       "gainDb": 3.7,
       "limiterCeilingDb": -1.0,
       "note": "User 2026-12-18: Big Win measured quieter than Small/Semi Big"
@@ -157,16 +157,16 @@
     {
       "file": "sfx/win-semi-big.mp3",
       "source": "Semi Big WIn.mp3",
-      "trimmedLeadSeconds": 0.0,
-      "bytes": 96812,
-      "sha256": "99fe052e911c9c87363a87465b1a3c7fc729dae27655196e0c6d59a15faf544a"
+      "trimmedLeadSeconds": 1.87,
+      "bytes": 67244,
+      "sha256": "9c36ffce9acb20bdd1aa52da92895d906f864bd861cec2bed866f4f90ffa6b07"
     },
     {
       "file": "sfx/win-small.mp3",
       "source": "Small Win.mp3",
-      "trimmedLeadSeconds": 0.0,
-      "bytes": 96812,
-      "sha256": "aa6003bdf3e8d6b3fedb727cbf3bfd57ef5d561444242a6a78f47e55458b7c00"
+      "trimmedLeadSeconds": 3.56,
+      "bytes": 39980,
+      "sha256": "ee68547131da9b0d082676b239578812bc8e9a533a6593a8313ad0be5db7b90c"
     }
   ]
 }

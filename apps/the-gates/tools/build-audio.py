@@ -3,7 +3,7 @@
     python3 -I tools/build-audio.py "<path to 'The Gates Slot sounds_Gorgo'>"
 
 The source folder must also hold the composer's 2026-12-21 replacements: The_Gates_*_Slower.mp3 (music) and
-"Tumble Counter v2.mp3".
+"Tumble Counter v2.mp3", "Scatter Key Landing v2.mp3".
 
 - Re-encodes every file 48 kHz stereo MP3 128 kbps. Short cues lose the bled-in tail of the previous clip
   that precedes their hit (cut at the silent gap, < -55 dB). Levels are the composer's, except Big Win.
@@ -28,7 +28,7 @@ MAP = {
     'Symbols Falling.mp3': ('sfx/symbols-falling', False),
     'Winning Symbols Disappearing.mp3': ('sfx/symbols-disappearing', False),
     'Tumble Counter v2.mp3': ('sfx/tumble-counter', True),
-    'Scatter Key Landing.mp3': ('sfx/key-landing', True),
+    'Scatter Key Landing v2.mp3': ('sfx/key-landing', True),
     'Wild Symbol Landing.mp3': ('sfx/wild-landing', True),
     'Gates Closing.mp3': ('sfx/gates-closing', False),
     'Gates Opening.mp3': ('sfx/gates-opening', True),
@@ -47,6 +47,12 @@ MAP = {
     'The_Gates_Hidden_Bonus_Slower.mp3': ('music/hidden', False),
 }
 GAIN_DB = {'Big Win.mp3': 3.7}
+# Long cues that open with the decaying tail of another clip before their own start (user 2026-12-21:
+# "legendary win sound also has a delay"). Cut ~20 ms before the measured onset (10 ms RMS windows):
+# BIG BIG -91 dB gap then jump at 3.10 s; Big's swell lifts off the -50 dB tail at 2.85 s; Semi 1.89 s;
+# Small 3.58 s; Bonus Trigger 1.98 s; Bonus Complete 2.76 s.
+LEAD_CUT = {'BIG BIG win.mp3': 3.08, 'Big Win.mp3': 2.83, 'Semi Big WIn.mp3': 1.87, 'Small Win.mp3': 3.56,
+            'Bonus Trigger.mp3': 1.96, 'Bonus Complete.mp3': 2.74}
 
 
 def decode(path):
@@ -136,9 +142,18 @@ def main():
         if trim:
             r = levels(a)
             on = next(i for i in range(5, len(r)) if r[i] > -28 and r[i] - r[max(0, i - 10):i].min() > 15)
-            gap = int(np.argmin(r[:on]))
+            # quietest window of the silent run right before the hit (last one if tied): a v2 file can open
+            # in digital silence (Tumble) or with a quieter blip at 0 ms than its gap (Key), so not argmin of all.
+            end = max(j for j in range(on) if r[j] < -55) + 1
+            run = end
+            while run > 0 and r[run - 1] < -55:
+                run -= 1
+            # a lead that is silent from 0 ms (no bled-in clip) is cut right before the hit
+            gap = end - 1 if run == 0 else end - 1 - int(np.argmin(r[run:end][::-1]))
             assert r[gap] < -55, (name, r[gap])
             start = gap * 480
+        if name in LEAD_CUT:
+            start = int(round(LEAD_CUT[name] * SR))
         a = a[start:]
         if not dest.startswith('music/'):
             a = fade(a, 0.005 if trim else 0.010)
