@@ -2,6 +2,9 @@
 
     python3 -I tools/build-audio.py "<path to 'The Gates Slot sounds_Gorgo'>"
 
+The source folder must also hold the composer's 2026-12-21 replacements: The_Gates_*_Slower.mp3 (music) and
+"Tumble Counter v2.mp3".
+
 - Re-encodes every file 48 kHz stereo MP3 128 kbps. Short cues lose the bled-in tail of the previous clip
   that precedes their hit (cut at the silent gap, < -55 dB). Levels are the composer's, except Big Win.
 - Big Win: +3.7 dB under a -1 dBFS limiter (user 2026-12-18: it measured quieter than Small/Semi Big).
@@ -24,7 +27,7 @@ MAP = {
     'spin start.mp3': ('sfx/spin-start', False),
     'Symbols Falling.mp3': ('sfx/symbols-falling', False),
     'Winning Symbols Disappearing.mp3': ('sfx/symbols-disappearing', False),
-    'Tumble Counter.mp3': ('sfx/tumble-counter', True),
+    'Tumble Counter v2.mp3': ('sfx/tumble-counter', True),
     'Scatter Key Landing.mp3': ('sfx/key-landing', True),
     'Wild Symbol Landing.mp3': ('sfx/wild-landing', True),
     'Gates Closing.mp3': ('sfx/gates-closing', False),
@@ -38,10 +41,10 @@ MAP = {
     'Semi Big WIn.mp3': ('sfx/win-semi-big', False),
     'Big Win.mp3': ('sfx/win-big', False),
     'BIG BIG win.mp3': ('sfx/win-big-big', False),
-    'The_Gates_Base_Game_Extended.mp3': ('music/base', False),
-    'The_Gates_Bonus_Extended.mp3': ('music/normal', False),
-    'The_Gates_Super_Bonus_Extended.mp3': ('music/super', False),
-    'The_Gates_Hidden_Bonus_Extended.mp3': ('music/hidden', False),
+    'The_Gates_Base_Game_Slower.mp3': ('music/base', False),
+    'The_Gates_Bonus_Slower.mp3': ('music/normal', False),
+    'The_Gates_Super_Bonus_Slower.mp3': ('music/super', False),
+    'The_Gates_Hidden_Bonus_Slower.mp3': ('music/hidden', False),
 }
 GAIN_DB = {'Big Win.mp3': 3.7}
 

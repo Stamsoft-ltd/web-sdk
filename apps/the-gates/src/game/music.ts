@@ -1,4 +1,4 @@
-/** The composer's (Gorgo) extended loops, 2026-12-18. Play unbroken through wins; only scene changes crossfade. */
+/** The composer's (Gorgo) loops ("_Slower" versions since 2026-12-21). Play unbroken through wins; only scene changes crossfade. */
 export const MUSIC_FILES = {
 	base: 'music/base',
 	bonus: 'music/normal',
@@ -7,7 +7,7 @@ export const MUSIC_FILES = {
 } as const;
 export type MusicScene = keyof typeof MUSIC_FILES;
 /** Decoded lengths of the delivered files: clips any encoder padding a browser leaves in, so loops stay seamless. */
-export const MUSIC_LOOP_SECONDS = { base: 58.178, bonus: 64, super: 61.935, hidden: 60 } as const;
+export const MUSIC_LOOP_SECONDS = { base: 68.444, bonus: 75.294, super: 72.865, hidden: 70.588 } as const;
 /** Use visible scenery, not selected buy mode; doors own the actual scene switch. */
 export function musicForScene(
 	entered: boolean,
@@ -19,8 +19,9 @@ export function musicForScene(
 /**
  * Music sits ~3 dB under the cues (user 2026-12-18): Symbols Falling/Disappearing, spin start and the
  * click were 7-12 dB below the music and got buried. Applied on top of the player's music volume.
+ * 2026-12-21: a further 15% down with the slower loops (user): 0.7 × 0.85.
  */
-export const MUSIC_MIX = 0.7;
+export const MUSIC_MIX = 0.595;
 /** A scene's track is released this long after it fades out (crossfade is 0.65 s). */
 export const MUSIC_RELEASE_MS = 900;
 /**

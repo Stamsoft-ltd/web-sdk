@@ -77,7 +77,8 @@ function rig() {
 	};
 }
 test('approved music assets and exact musical loop lengths', () => {
-	assert.deepEqual(MUSIC_LOOP_SECONDS, { base: 58.178, bonus: 64, super: 61.935, hidden: 60 });
+	assert.deepEqual(MUSIC_LOOP_SECONDS, { base: 68.444, bonus: 75.294, super: 72.865, hidden: 70.588 });
+	assert.equal(MUSIC_MIX, 0.595, "music 15% under the 0.7 mix (user 2026-12-21)");
 	for (const file of Object.values(MUSIC_FILES))
 		assert.ok(existsSync(new URL(`../static/assets/the-gates/audio/${file}.mp3`, import.meta.url)));
 });

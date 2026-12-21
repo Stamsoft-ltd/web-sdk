@@ -1,36 +1,36 @@
 {
-  "status": "Delivered by the composer (Gorgo) for The Gates, 2026-12-18",
-  "source": "\"The Gates Slot sounds_Gorgo\" delivery: 4 extended music loops + 18 cues. Re-encoded 48 kHz stereo MP3 128 kbps; short cues lose the bled-in tail before their hit (trimmedLeadSeconds). Levels untouched except Big Win (+3.7 dB, limited to -1 dBFS). Rebuild: tools/build-audio.py.",
+  "status": "Delivered by the composer (Gorgo) for The Gates, 2026-12-18; music loops and Tumble Counter replaced 2026-12-21 (slower versions, v2)",
+  "source": "\"The Gates Slot sounds_Gorgo\" delivery: 4 music loops (\"_Slower\" versions since 2026-12-21) + 18 cues. Re-encoded 48 kHz stereo MP3 128 kbps; short cues lose the bled-in tail before their hit (trimmedLeadSeconds). Levels untouched except Big Win (+3.7 dB, limited to -1 dBFS). Rebuild: tools/build-audio.py.",
   "license": "Commissioned work; confirm the written rights grant with the composer before publication",
   "direction": "Music runs continuously in base and bonuses; win sounds layer over it and never duck or stop it.",
   "files": [
     {
       "file": "music/base.mp3",
-      "source": "The_Gates_Base_Game_Extended.mp3",
+      "source": "The_Gates_Base_Game_Slower.mp3",
       "trimmedLeadSeconds": 0.0,
-      "bytes": 932012,
-      "sha256": "0c56f1a6cd1f60fbca30afb1fbed3de7dd4bf5dec54cf207c0aadb68d21de881"
+      "bytes": 1095980,
+      "sha256": "bf3a1fd2081af7c18c3dda20a8aa41e052171a812768a7ff38af70c6e1346228"
     },
     {
       "file": "music/hidden.mp3",
-      "source": "The_Gates_Hidden_Bonus_Extended.mp3",
+      "source": "The_Gates_Hidden_Bonus_Slower.mp3",
       "trimmedLeadSeconds": 0.0,
-      "bytes": 960812,
-      "sha256": "0d99470ec52966c9402cc2cc74dbf6439d1cd4dcf0deb77e1fcd1f12c966b9c6"
+      "bytes": 1130540,
+      "sha256": "00e54aa356f09f2f8ef77ccebb1722ba551ffee01e954f9ff7146c4d9723526d"
     },
     {
       "file": "music/normal.mp3",
-      "source": "The_Gates_Bonus_Extended.mp3",
+      "source": "The_Gates_Bonus_Slower.mp3",
       "trimmedLeadSeconds": 0.0,
-      "bytes": 1024940,
-      "sha256": "9a79aaac31b7658452666c05339e7029ee0f2a8ed7cde9c34c23cc1d980c1e69"
+      "bytes": 1205804,
+      "sha256": "e98890b0fc0e56a422d25549f0a7caba23e2dc78a3e8fd0ad412be25ee5815ab"
     },
     {
       "file": "music/super.mp3",
-      "source": "The_Gates_Super_Bonus_Extended.mp3",
+      "source": "The_Gates_Super_Bonus_Slower.mp3",
       "trimmedLeadSeconds": 0.0,
-      "bytes": 991916,
-      "sha256": "0f667306d43ebfd57004554b9ed58e39a2ac3cfd54f8a5acc70c9bb489604428"
+      "bytes": 1167020,
+      "sha256": "687661ca28ea9e4cd2cec8ab4ab4202e68c6bd71bd0f2f5765bd6f69fe2bf770"
     },
     {
       "file": "sfx/bonus-complete.mp3",
@@ -125,10 +125,10 @@
     },
     {
       "file": "sfx/tumble-counter.mp3",
-      "source": "Tumble Counter.mp3",
+      "source": "Tumble Counter v2.mp3",
       "trimmedLeadSeconds": 0.48,
-      "bytes": 9260,
-      "sha256": "77bf08a05be064f9dd1ec5526c59eade03e5c74346c4a8ca9eaad875c8a3b9f9"
+      "bytes": 16940,
+      "sha256": "cab34a9e1174a2732ca6bd8436616c2a6cd0597b98989d22d67c0c7f73bccc4b"
     },
     {
       "file": "sfx/wild-landing.mp3",
