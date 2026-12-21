@@ -1,6 +1,6 @@
 {
   "status": "Delivered by the composer (Gorgo) for The Gates, 2026-12-18; music loops and Tumble Counter + Scatter Key Landing replaced 2026-12-21 (slower versions, v2)",
-  "source": "\"The Gates Slot sounds_Gorgo\" delivery: 4 music loops (\"_Slower\" versions since 2026-12-21) + 18 cues. Re-encoded 48 kHz stereo MP3 128 kbps; short cues, the win tiers and bonus trigger/complete lose the bled-in tail before their hit (trimmedLeadSeconds). Levels untouched except Big Win (+3.7 dB, limited to -1 dBFS). Rebuild: tools/build-audio.py.",
+  "source": "\"The Gates Slot sounds_Gorgo\" delivery: 4 music loops (\"_Slower\" versions since 2026-12-21) + 18 cues. Re-encoded 48 kHz stereo MP3 128 kbps; short cues, the win tiers and bonus trigger/complete lose the bled-in tail before their hit (trimmedLeadSeconds). Levels untouched except Big Win (+3.7 dB, limited to -1 dBFS) and the three gate cues (-1.41 dB = 15% quieter, 2026-12-21). Rebuild: tools/build-audio.py.",
   "license": "Commissioned work; confirm the written rights grant with the composer before publication",
   "direction": "Music runs continuously in base and bonuses; win sounds layer over it and never duck or stop it.",
   "files": [
@@ -58,21 +58,27 @@
       "source": "Gate Reward Reveal.mp3",
       "trimmedLeadSeconds": 0.78,
       "bytes": 15404,
-      "sha256": "b5eef67a6dce39119d6e47a16dfcacc1a559d37eddbbde45dc76de7d6720639d"
+      "sha256": "ee754b9094af77c7a027c0d48f7fde485fcbd6b531d0622f238b6ac282e56367",
+      "gainDb": -1.41,
+      "limiterCeilingDb": -1.0
     },
     {
       "file": "sfx/gates-closing.mp3",
       "source": "Gates Closing.mp3",
       "trimmedLeadSeconds": 0.0,
       "bytes": 27692,
-      "sha256": "6b0ef90504e55119a2081dabe5e3db8e243bc1f94decccf9f791d583a4a06790"
+      "sha256": "3325b5d1fe782e96d41041e6abc0175895c4eb72788eac3a9eac96eb6e1f54e3",
+      "gainDb": -1.41,
+      "limiterCeilingDb": -1.0
     },
     {
       "file": "sfx/gates-opening.mp3",
       "source": "Gates Opening.mp3",
       "trimmedLeadSeconds": 0.8,
       "bytes": 15020,
-      "sha256": "d44e15f8862ad1d2e43201f36fe3f9f9645f471c9fb3acd35ab35792d40dda47"
+      "sha256": "6d135bd6e798e245915dbaa7cc1e4e91c0a41343c10e573fb2bde531776ee476",
+      "gainDb": -1.41,
+      "limiterCeilingDb": -1.0
     },
     {
       "file": "sfx/key-landing.mp3",

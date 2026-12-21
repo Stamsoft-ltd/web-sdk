@@ -46,7 +46,8 @@ MAP = {
     'The_Gates_Super_Bonus_Slower.mp3': ('music/super', False),
     'The_Gates_Hidden_Bonus_Slower.mp3': ('music/hidden', False),
 }
-GAIN_DB = {'Big Win.mp3': 3.7}
+# Big Win +3.7 dB (2026-12-18). Gate cues 15% quieter (user 2026-12-21): 20*log10(0.85) = -1.41 dB.
+GAIN_DB = {'Big Win.mp3': 3.7, 'Gate Reward Reveal.mp3': -1.41, 'Gates Opening.mp3': -1.41, 'Gates Closing.mp3': -1.41}
 # Long cues that open with the decaying tail of another clip before their own start (user 2026-12-21:
 # "legendary win sound also has a delay"). Cut ~20 ms before the measured onset (10 ms RMS windows):
 # BIG BIG -91 dB gap then jump at 3.10 s; Big's swell lifts off the -50 dB tail at 2.85 s; Semi 1.89 s;
