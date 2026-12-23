@@ -809,6 +809,6 @@
 .figma-layout.compact.tiny-stage .pp-l-side {
 	width: 54px;
 }
-.figma-layout.compact.tiny-stage .pp-l-bet {
-	padding-inline: 2px;
+.figma-layout.compact .pp-l-bet {
+	padding-inline: 0;
 }

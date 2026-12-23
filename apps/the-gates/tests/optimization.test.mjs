@@ -83,8 +83,10 @@ test('packaging includes every tier, native symbol, redrawn Wild, atlas page and
 		assert.ok(keep.has(`assets/the-gates/restyle/symbols/${tile}.webp`), tile);
 	for (const icon of ['key', 'wild', 'scarab', 'amber'])
 		assert.ok(keep.has(`assets/the-gates/restyle/icons/${icon}.webp`), icon);
-	assert.ok(keep.has('assets/the-gates/restyle/base-background-v2.jpg'));
-	assert.ok(keep.has('assets/the-gates/ui/backgrounds/cloud-castle-original.png'));
+	for (const scene of ['base', 'normal', 'super', 'hidden'])
+		for (const file of [scene, `${scene}-portrait`])
+			assert.ok(keep.has(`assets/the-gates/scenes/${file}.webp`), file);
+	assert.ok(!keep.has('assets/the-gates/restyle/base-background-v2.jpg'), 'soft background retired');
 	assert.ok(keep.has('assets/the-gates/ui/modal-frame.png'));
 	assert.ok(keep.has('fonts/body/OFL.txt'));
 	assert.ok(keep.has('fonts/title/OFL.txt'));

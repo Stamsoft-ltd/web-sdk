@@ -11,9 +11,10 @@
 		startWelcomeRotation,
 	} from '../game/welcome';
 	import { t } from '../i18n';
-	import { MASCOT_CLIPS, mascotSource, mascotStacked, mascotStill } from '../game/mascot';
-	import { playStacked } from '../game/stackedVideo';
-	import { ornamentDrop, LANDING_EXIT_MS } from '../game/entryMotion';
+	import { MASCOT_CLIPS } from '../game/mascot';
+	import { sefi } from '../game/mascotRig';
+	import { mountSefi, rigBox } from '../game/mascotRigView';
+	import { sefiDrop, sefiLeap } from '../game/entryMotion';
 	import { SPLASH_MASCOT } from '../game/welcome';
 	const gpu = useGpu();
 	let host = $state<HTMLElement>();
@@ -99,24 +100,16 @@
 			renderer = undefined;
 		};
 	});
-	// Sefi: the same video as the base game, fitted into the Figma mascot box (bottom-centred).
+	// Sefi: the same live cat as the base game (game/mascotRig.ts), fitted into the Figma mascot box
+	// (bottom-centred). Both canvases draw one shared pose, so she cannot change on the way in.
 	const showCat = $derived(mascot && !layout.portrait);
-	let cat = $state<HTMLVideoElement>(),
-		catSrc = $state('');
-	// Safari: the <video> is a stacked-alpha feed drawn into this canvas (see Mascot.svelte).
 	let catCanvas = $state<HTMLCanvasElement>();
-	const catStacked = $derived(mascotStacked(catSrc));
 	$effect(() => {
-		if (!catStacked || !cat || !catCanvas) return;
-		try {
-			const player = playStacked(cat, catCanvas);
-			return () => player.destroy();
-		} catch {
-			// No WebGL: the canvas stays empty; the in-game cat shows its still instead.
-		}
-	});
-	$effect(() => {
-		if (showCat && active && !catSrc) catSrc = mascotSource(navigator.userAgent, 'base');
+		if (!catCanvas) return;
+		// No WebGL: the canvas stays empty; the in-game cat shows its still instead.
+		const view = mountSefi(catCanvas);
+		$effect(() => view.set({ running: active || !!leavingAt, still: reduced }));
+		return () => view.destroy();
 	});
 	const catBox = $derived.by(() => {
 		const video = MASCOT_CLIPS.base.video,
@@ -124,20 +117,19 @@
 			w = video.width * k,
 			h = video.height * k,
 			s = layout.scale;
-		return {
+		return rigBox({
 			left: (width - layout.width * s) / 2 + (SPLASH_MASCOT.x + (SPLASH_MASCOT.width - w) / 2) * s,
 			top: (height - layout.height * s) / 2 + (SPLASH_MASCOT.y + SPLASH_MASCOT.height - h) * s,
 			width: w * s,
 			height: h * s,
-		};
+		});
 	});
 	$effect(() => {
-		const element = cat,
-			shown = catStacked ? catCanvas : cat;
-		if (!element || !shown || !showCat) return;
+		const shown = catCanvas;
+		if (!shown || !showCat) return;
 		let frame = 0,
-			startedAt = 0;
-		const smooth = (p: number) => p * p * (3 - 2 * p);
+			startedAt = 0,
+			leapt = false;
 		const tick = (now: number) => {
 			frame = requestAnimationFrame(tick);
 			const box = untrack(() => catBox),
@@ -150,13 +142,19 @@
 				alpha = 1;
 			if (!ready && !leaving) alpha = 0;
 			else if (!leaving) {
-				// Drops in with the gates and hops when the third one lands, like the art.
-				startedAt ||= now;
-				const drop = ornamentDrop(now - startedAt, 3, still);
+				// Falls in with the gates and springs up once.
+				if (!startedAt) {
+					startedAt = now;
+					if (!still) sefi.perform('drop', now / 1000);
+				}
+				const drop = sefiDrop(now - startedAt, still);
 				top -= drop.fall * (untrack(() => height) + fit.height * fit.scale) + drop.hop * fit.scale;
-				rotation = drop.rotation * 0.5;
 			} else {
-				const p = still ? 1 : smooth(Math.min(1, (now - leaving) / LANDING_EXIT_MS));
+				if (!leapt) {
+					leapt = true;
+					if (!still) sefi.perform('leap', leaving / 1000, now / 1000);
+				}
+				const { way: p, hop, tilt } = sefiLeap(now - leaving, still);
 				const game = document.querySelector<HTMLElement>('.mascot[data-clip="base"]'),
 					rect = game ? visualRect(game) : undefined;
 				if (rect && rect.width > 0) {
@@ -164,24 +162,14 @@
 					top += (rect.top - top) * p;
 					w += (rect.width - w) * p;
 					h += (rect.height - h) * p;
-					// Same file, same frame: keep the in-game video on our clock for the handover.
-					if (
-						game instanceof HTMLVideoElement &&
-						!game.paused &&
-						game.readyState >= 2 &&
-						Math.abs(game.currentTime - element.currentTime) > 0.04
-					)
-						game.currentTime = element.currentTime;
+					top -= hop * fit.scale;
+					rotation = tilt;
 				} else alpha = 1 - p;
 			}
-			for (const node of shown === element ? [element] : [element, shown]) {
-				node.style.transform = `translate(${left}px, ${top}px) rotate(${rotation}rad)`;
-				node.style.width = `${w}px`;
-				node.style.height = `${h}px`;
-			}
+			shown.style.transform = `translate(${left}px, ${top}px) rotate(${rotation}rad)`;
+			shown.style.width = `${w}px`;
+			shown.style.height = `${h}px`;
 			shown.style.opacity = String(alpha);
-			// The stacked feed keeps decoding only while "visible"; it never shows.
-			if (shown !== element) element.style.opacity = '0.001';
 		};
 		frame = requestAnimationFrame(tick);
 		return () => cancelAnimationFrame(frame);
@@ -218,23 +206,7 @@
 	}}
 >
 	<button class="landing-enter" aria-label={t('CONTINUE')}></button>
-	{#if showCat && catSrc}<video
-			bind:this={cat}
-			class="splash-cat"
-			src={catSrc}
-			poster={mascotStill('base')}
-			autoplay
-			muted
-			loop
-			playsinline
-			preload="auto"
-			disablepictureinpicture
-			disableremoteplayback
-			aria-hidden="true"
-			tabindex="-1"
-		></video>{/if}
-	{#if showCat && catSrc && catStacked}<canvas bind:this={catCanvas} class="splash-cat" aria-hidden="true"
-		></canvas>{/if}
+	{#if showCat}<canvas bind:this={catCanvas} class="splash-cat" aria-hidden="true"></canvas>{/if}
 	<div
 		class="landing-stage"
 		class:portrait={layout.portrait}
@@ -339,7 +311,8 @@
 		opacity: 0;
 		background: transparent;
 		pointer-events: none;
-		transform-origin: 50% 96%;
+		/* Her feet. */
+		transform-origin: 53% 96.3%;
 	}
 	.landing-enter {
 		position: absolute;

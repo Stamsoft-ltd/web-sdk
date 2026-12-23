@@ -224,7 +224,7 @@ test('board draws card and card-less symbol as separate 440x360 layers; both pac
 	assert.match(board, /tile\.cards\.addChildAt\(tile\.card, 0\)/);
 	assert.match(board, /tile\.cards\.position\.set\(tile\.x \+ tile\.width \/ 2, tile\.y \+ tile\.height \/ 2\)/);
 	// The paying pulse moves the symbol, never its card.
-	assert.match(cluster, /symbol\.scale\.set\(symbolScale\.x \* pulse/);
+	assert.match(cluster, /symbol\.scale\.set\(unit \* g\.scaleX, unit \* g\.scaleY\)/);
 	assert.doesNotMatch(cluster, /card\.scale\.set|art\.scale\.set\(pulse/);
 });
 
@@ -248,7 +248,7 @@ test('win rim stays on its card (no overlap with the neighbour) and bonus intros
 	assert.match(cluster, /roundRect\(-W \/ 2 \+ 3, -H \/ 2 \+ 3, W - 6, H - 6, Math\.max\(2, TILE_RADIUS - 3\)\)\s*\.stroke\(\{ color, width: 8/);
 	assert.doesNotMatch(cluster, /W \+ 10, H \+ 10/);
 	const { mascotRate, BONUS_INTRO_RATE } = await import('../src/game/mascot.ts');
-	for (const clip of ['evil', 'god', 'water']) assert.equal(mascotRate(clip), BONUS_INTRO_RATE);
-	for (const clip of ['base', 'bigwin', 'evilloop', 'godloop', 'waterloop']) assert.equal(mascotRate(clip), 1);
+	assert.equal(mascotRate('water'), BONUS_INTRO_RATE);
+	assert.equal(mascotRate('base'), 1);
 	assert.ok(BONUS_INTRO_RATE > 1);
 });

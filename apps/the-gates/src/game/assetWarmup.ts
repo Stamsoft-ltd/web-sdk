@@ -1,4 +1,5 @@
-import { ART_ROOT, BASE_GATE_ROOT, MOTION_ROOT, PORTRAIT_ART_ROOT } from './art.ts';
+import { BASE_GATE_ROOT, MOTION_ROOT, PORTRAIT_ART_ROOT } from './art.ts';
+import { sceneSource } from './sceneLife.ts';
 import { BOARD_PORTAL_FILES, MULT_RING_FILES } from './multiplierRing.ts';
 import { WIN_LAYERS, winLayerSrc } from './winLayers.ts';
 import { loadAssetImage } from './imageAssets.ts';
@@ -41,14 +42,13 @@ export function warmupPlan(portrait: boolean): { decode: WarmStep[]; fetch: Warm
 	const fetch: WarmStep[] = [];
 	for (const tier of TIERS) {
 		fetch.push(
-			{ kind: 'file', src: `${ART_ROOT}backgrounds/${tier}-original.png` },
+			{ kind: 'file', src: sceneSource(tier, portrait) },
 			{ kind: 'rigFiles', name: `bonus-${tier}`, atlas: `bonus-${tier}`, root: MOTION_ROOT },
 			{ kind: 'rigFiles', name: `gate-${tier}`, atlas: `gate-${tier}`, root: MOTION_ROOT },
 			{ kind: 'rigFiles', name: 'GUARDIAN_MASK', atlas: `symbols-${tier}`, root: MOTION_ROOT },
 		);
 		if (portrait)
 			fetch.push(
-				{ kind: 'file', src: `${PORTRAIT_ART_ROOT}${tier}-background.png` },
 				{ kind: 'rigFiles', name: `gate-${tier}`, atlas: `gate-${tier}`, root: PORTRAIT_ART_ROOT },
 			);
 	}

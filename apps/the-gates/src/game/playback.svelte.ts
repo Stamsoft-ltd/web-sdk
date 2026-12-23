@@ -25,11 +25,13 @@ import { requestEndEvent } from 'rgs-requests';
 import { initialState, reduceEvent, restorePrefix } from './reducer';
 import { loadRig } from './spine';
 import { loadAssetImage } from './imageAssets';
-import { ART_ROOT, MOTION_ROOT, artTier } from './art';
+import { MOTION_ROOT, artTier } from './art';
+import { sceneSource } from './sceneLife';
 import {
 	TIMING,
 	bonusEntryHold,
 	gateSelectionHold,
+	winHold,
 	waitForDismissal,
 	waitForTarget,
 } from './presentation';
@@ -49,6 +51,8 @@ export const runtime = $state({
 	bonusTransition: null as BonusTransition | null,
 	sceneTierOverride: null as { tier: Tier | null } | null,
 	removed: [] as Position[],
+	/** The board that just landed pays (the next book event is its win). */
+	landedWin: false,
 	overlay: null as null | {
 		kind: 'bonus' | 'summary' | 'win' | 'cap';
 		tier?: string;
@@ -364,7 +368,7 @@ export async function playEvents(events: BookEvent[], demo = false, roundId?: st
 			if (e.type === 'freeSpinTrigger') {
 				// Decode before starting the guarded bonus intro: cold asset loads must not eat its read time.
 				await Promise.all([
-					loadAssetImage(`${ART_ROOT}backgrounds/${artTier(e.tier)}-original.png`),
+					loadAssetImage(sceneSource(artTier(e.tier), innerWidth < innerHeight)),
 					loadRig(`bonus-${artTier(e.tier)}`, `bonus-${artTier(e.tier)}`, MOTION_ROOT),
 					loadRig(`gate-${artTier(e.tier)}`, `gate-${artTier(e.tier)}`, MOTION_ROOT),
 					waitForTarget(
@@ -449,6 +453,8 @@ export async function playEvents(events: BookEvent[], demo = false, roundId?: st
 						runtime.scatterCelebration,
 						e.board,
 					);
+					runtime.landedWin =
+						events.find((next) => next.index > e.index)?.type === 'cascadeWin';
 					selectionStartedAt = null;
 					beginWave(e.cascadeIndex === 0 ? 'spin' : 'tumble', isMysteryEntry(e));
 					runtime.phase = 'dropping';
@@ -476,7 +482,10 @@ export async function playEvents(events: BookEvent[], demo = false, roundId?: st
 					playGameSound('cascade');
 					selectionStartedAt = performance.now();
 					runtime.phase = 'winning';
-					await wait(TIMING.winHighlight, 100, 1.45);
+					await waitForTarget(
+						() => winHold(currentSpeed(), runtime.reduced, runtime.skipRequested),
+						signal,
+					);
 					break;
 				case 'gateProgress':
 					await wait(

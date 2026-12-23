@@ -11,17 +11,7 @@
     "top": -30,
     "layerBlur": 4
   },
-  "assets": [
-    {
-      "path": "cloud-castle-original.png",
-      "width": 941,
-      "height": 1672,
-      "bytes": 1161671,
-      "sha256": "0214f6b99ec2a266b6e448bd71482c17a7e898d79300314d2caae7606e616f40",
-      "mode": "RGB",
-      "notes": "Figma native image download; source pixels untouched"
-    }
-  ],
+  "assets": [],
   "landscape": "Native source is portrait; dedicated landscape file not acquired. Source image appears reused across multiple mobile scene instances.",
   "runtime": "Native source now used in mobile base scene and entry screens; existing desktop terrace and bonus-mode art retained.",
   "cleanupNote": "Unused exports removed 2026-10-14; retained original bytes/hashes unchanged. Deletion ledger: reports/asset-source-cleanup.json."

@@ -88,6 +88,22 @@
       "sha256": "ef61b718c401208380c04e61b6b2c978efe9eb856ff8543065757d1b53ac868c"
     },
     {
+      "file": "sfx/mascot-keys.mp3",
+      "source": "built: Scatter Key Landing v2 (clink) + Winning Symbols Disappearing (sparkle); tools/build-audio.py",
+      "trimmedLeadSeconds": 0,
+      "bytes": 26540,
+      "sha256": "635716fda402d96ec19ec254a4002040e2db1f341669823ea829e781c52b574f",
+      "note": "User 2026-12-22: sounds for the mascot reactions"
+    },
+    {
+      "file": "sfx/mascot-spin.mp3",
+      "source": "built: Scatter Key Landing v2 (clink) + Winning Symbols Disappearing (sparkle); tools/build-audio.py",
+      "trimmedLeadSeconds": 0,
+      "bytes": 31532,
+      "sha256": "11260918072a517bccba60b0677bfd996f2a9a471d4bd1e23def914986285a77",
+      "note": "User 2026-12-22: sounds for the mascot reactions"
+    },
+    {
       "file": "sfx/multiplier-addition.mp3",
       "source": "Multiplier Addition (+X).mp3",
       "trimmedLeadSeconds": 0.33,

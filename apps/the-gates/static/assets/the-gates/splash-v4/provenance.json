@@ -14,10 +14,6 @@
 		"mascot.png": "17f39ab6aae66c75a0984bfcd892f80d987d1eee8a512a7f8c66dbfba9ac59b0"
 	},
 	"files": {
-		"bg.webp": {
-			"sha256": "ff664c8d67be7e2001f5fa5f32bc19360d25b3aa59fdb3bc7553bfcc083b06cf",
-			"bytes": 9072
-		},
 		"continue-plate.webp": {
 			"sha256": "36c5788a998b168ed008bfb04dd4725db40062ce31ef1e0a8b1f93329ffa68c2",
 			"bytes": 5800
@@ -33,10 +29,6 @@
 		"gate-right.webp": {
 			"sha256": "9531dd972f98498e16e2a25bb9fcbbfc25b57f2fac64bdc80dc00c698460d722",
 			"bytes": 32658
-		},
-		"illus-cascade.webp": {
-			"sha256": "6b6e414f9782b001cd654ace1f92082ff5afb5d56ef0592c81da3eab019e3fed",
-			"bytes": 17034
 		},
 		"illus-key.webp": {
 			"sha256": "5455db8e4dc70bd86ec58f53fabe330f7f7a7b77b68658de607fcec3eec1379a",

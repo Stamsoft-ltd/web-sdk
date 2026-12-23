@@ -1907,6 +1907,61 @@
       "runtimeAssets": 243,
       "execute": true,
       "date": "2026-12-18"
+    },
+    {
+      "beforeFiles": 273,
+      "beforeBytes": 54276235,
+      "removed": [
+        {
+          "path": "assets/the-gates/art/backgrounds/hidden-original.png",
+          "bytes": 594570,
+          "sha256": "67366dc5bd77a7b18dce24f567b3d7a44aad76f50ddb99e37afb1b8d1f51f199"
+        },
+        {
+          "path": "assets/the-gates/art/backgrounds/normal-original.png",
+          "bytes": 622514,
+          "sha256": "95617d4b769d9e9e909ad7ca7d39d9fbb9786a57f706bc1f77159b234fd7a73d"
+        },
+        {
+          "path": "assets/the-gates/art/backgrounds/super-original.png",
+          "bytes": 510222,
+          "sha256": "ec7c5660f37fa320767bb877408dc98bc1e90418c412b5b174201a8b2589785d"
+        },
+        {
+          "path": "assets/the-gates/portrait/base-background-v2.webp",
+          "bytes": 14060,
+          "sha256": "a4565b9ef936d5a04b5db43862346d6d109c61d6ef8ca8bafcf8c776c01649f1"
+        },
+        {
+          "path": "assets/the-gates/portrait/hidden-background.png",
+          "bytes": 740625,
+          "sha256": "69d31e7b882c91a0011c202ba2037c9cc85f25c4967b3ad482252976b8367f0e"
+        },
+        {
+          "path": "assets/the-gates/portrait/normal-background.png",
+          "bytes": 195067,
+          "sha256": "7ac04689ad7526850ca289536ce143a430b94967a7568b05749a3b79e2b7a0c5"
+        },
+        {
+          "path": "assets/the-gates/portrait/super-background.png",
+          "bytes": 408001,
+          "sha256": "35a98de4474de8f06540e7c7e72744e751db528d17f09224ae135b607b27b168"
+        },
+        {
+          "path": "assets/the-gates/restyle/base-background-v2.jpg",
+          "bytes": 185227,
+          "sha256": "d9bd6d3ba558dd6d3993a9e6b30c3f3389e23256c5eb0395012845a75be79ba6"
+        },
+        {
+          "path": "assets/the-gates/ui/backgrounds/cloud-castle-original.png",
+          "bytes": 1161671,
+          "sha256": "0214f6b99ec2a266b6e448bd71482c17a7e898d79300314d2caae7606e616f40"
+        }
+      ],
+      "removedBytes": 4431957,
+      "runtimeAssets": 243,
+      "execute": true,
+      "date": "2026-12-22"
     }
   ]
 }

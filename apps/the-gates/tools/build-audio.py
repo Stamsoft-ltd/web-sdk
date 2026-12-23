@@ -12,6 +12,8 @@ The source folder must also hold the composer's 2026-12-21 replacements: The_Gat
   mystery teaser based on current sounds"): a low "ba-dum" heartbeat cut from the Gates Closing slam, under the
   Winning Symbols Disappearing shimmer swell. The swell peaks at TEASE_LANDING; the game starts the cue so that
   moment hits the reel's landing (and pitches it up per reel in C-major steps; see audio.ts).
+- mascot-spin / mascot-keys: Sefi's reactions (user 2026-12-22), also only from the composer's material, timed to
+  the animator's cue sheet. `--mascot` after the folder writes just these two.
 """
 import json, os, subprocess, sys
 import numpy as np
@@ -134,10 +136,45 @@ def build_tease(src):
     return limit(out * 10 ** ((TEASE_LEVEL_DB - loudest) / 20), -1.0)
 
 
+def highpass(a, hz):
+    """Gentle zero-phase high-pass: leaves the glint of a clip without its body."""
+    f = np.fft.rfftfreq(len(a), 1 / SR)[:, None]
+    return np.fft.irfft(np.fft.rfft(a, axis=0) * (f ** 4 / (f ** 4 + hz ** 4)), len(a), axis=0).astype(np.float32)
+
+
+def build_mascot(clips):
+    """Under the reel and Key cues in level (peaks below): colour for the cat, not game information."""
+    key = clips['Scatter Key Landing v2.mp3']
+    shimmer = clips['Winning Symbols Disappearing.mp3']
+    unit = lambda a: a / np.abs(a).max()
+    # Loudest 0.28 s of the shimmer: a short glitter burst. The Key's first 0.22 s, thinned: a small metal clink.
+    peak = int(np.argmax(np.convolve(shimmer.mean(1) ** 2, np.ones(4800), 'same')))
+    burst = unit(fade(highpass(shimmer[max(0, peak - int(.10 * SR)):peak + int(.18 * SR)], 1500), 0.03, 0.14))
+    clink = unit(fade(highpass(key[:int(.22 * SR)], 900), 0.002, 0.16))
+
+    def lay(seconds, events, peak_db):
+        out = np.zeros((int(seconds * SR), 2), dtype=np.float32)
+        for clip, at, gain in events:
+            i = int(at * SR)
+            out[i:i + len(clip)] += clip[:len(out) - i] * gain
+        return unit(out) * 10 ** (peak_db / 20)
+
+    return {
+        # Catch at 967 ms, sparkle bursts at the reels at 1200 / 1367 / 1533 ms.
+        'sfx/mascot-spin': lay(1.9, [(clink, .967, .8), (burst, 1.17, .6), (burst, 1.337, .8), (burst, 1.503, 1)], -21),
+        # Key sparkle at 533 ms, shakes at 1033 / 1133 / 1233 ms. The Key's own landing cue covers the first beat.
+        'sfx/mascot-keys': lay(1.6, [(burst, .5, 1), (clink, 1.033, .8), (clink, 1.133, .9), (clink, 1.233, 1)], -18),
+    }
+
+
 def main():
     src = sys.argv[1]
+    only_mascot = '--mascot' in sys.argv
+    clips = {}
     report = []
     for name, (dest, trim) in MAP.items():
+        if only_mascot and name not in ('Scatter Key Landing v2.mp3', 'Winning Symbols Disappearing.mp3'):
+            continue
         a = decode(os.path.join(src, name))
         start = 0
         if trim:
@@ -160,9 +197,19 @@ def main():
             a = fade(a, 0.005 if trim else 0.010)
         if name in GAIN_DB:
             a = limit(a * 10 ** (GAIN_DB[name] / 20), -1.0)
+        clips[name] = a
+        if only_mascot:
+            continue
         dst = encode(a, dest)
         report.append({'file': dest + '.mp3', 'source': name, 'trimmedLeadSeconds': round(start / SR, 3),
                        **({'gainDb': GAIN_DB[name], 'limiterCeilingDb': -1.0} if name in GAIN_DB else {})})
+    for dest, a in build_mascot(clips).items():
+        encode(a, dest)
+        report.append({'file': dest + '.mp3', 'source': 'built: Scatter Key Landing v2 (clink) + Winning Symbols '
+                       'Disappearing (sparkle); tools/build-audio.py', 'trimmedLeadSeconds': 0})
+    if only_mascot:
+        print(json.dumps(report, indent=1, ensure_ascii=False))
+        return
     tease = build_tease(src)
     encode(tease, 'sfx/mystery-tease')
     report.append({'file': 'sfx/mystery-tease.mp3', 'source': 'built: Gates Closing slam (heartbeat) + Winning Symbols '

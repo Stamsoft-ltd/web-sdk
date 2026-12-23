@@ -14,9 +14,9 @@ import {
 } from '../src/game/audio.ts';
 import { teaseWindows } from '../src/game/motion.ts';
 import { readFileSync } from 'node:fs';
-test("all 22 cues map to the composer's 18 files + the built Mystery tease", () => {
-	assert.equal(Object.keys(AUDIO_FILES).length, 22);
-	assert.equal(new Set(Object.values(AUDIO_FILES)).size, 19);
+test("all 24 cues map to the composer's 18 files + the built Mystery tease and two mascot cues", () => {
+	assert.equal(Object.keys(AUDIO_FILES).length, 24);
+	assert.equal(new Set(Object.values(AUDIO_FILES)).size, 21);
 	for (const file of Object.values(AUDIO_FILES))
 		assert.ok(
 			existsSync(new URL(`../static/assets/the-gates/audio/${file}.mp3`, import.meta.url)),

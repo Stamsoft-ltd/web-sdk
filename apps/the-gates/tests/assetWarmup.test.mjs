@@ -22,7 +22,9 @@ test('warm-up decodes what a first base spin can hit and only downloads bonus/ra
 		assert.ok(plan.fetch.every((s) => s.kind === 'file' || s.kind === 'rigFiles'));
 		for (const tier of ['normal', 'super', 'hidden'])
 			assert.ok(plan.fetch.some((s) => s.name === `gate-${tier}`), tier);
-		assert.equal(plan.fetch.some((s) => s.src?.includes('portrait/')), portrait);
+		assert.equal(plan.fetch.some((s) => s.root?.includes('portrait/')), portrait);
+		for (const tier of ['normal', 'super', 'hidden'])
+			assert.ok(plan.fetch.some((s) => s.src === `./assets/the-gates/scenes/${tier}${portrait ? '-portrait' : ''}.webp`), tier);
 		// Every file the plan names is real.
 		for (const step of plan.fetch)
 			if (step.kind === 'file') assert.ok(exists(step.src), step.src);

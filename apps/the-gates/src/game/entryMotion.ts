@@ -38,6 +38,24 @@ export function ornamentDrop(age: number, index: number, reduced = false) {
 		rotation: lift ? (index % 2 ? 1 : -1) * 0.1 * lift : 0,
 	};
 }
+/**
+ * Sefi's jumps on the splash (user 2026-12-23: "not to jump stupidly and statically"). Only the path of
+ * her feet is here; paws, tail and body move in ACTS (mascotRig.ts), on the same clock.
+ */
+const airtime = (age: number, from: number, to: number) => progress(age, from, to - from);
+/** Falls in with the gates and springs up once off the landing. `fall`: share still to go; `hop`: stage units. */
+export function sefiDrop(age: number, reduced = false) {
+	if (reduced) return { fall: 0, hop: 0 };
+	const p = airtime(age, 100, 560),
+		q = airtime(age, 750, 1200);
+	return { fall: 1 - p * p, hop: 34 * 4 * q * (1 - q) };
+}
+/** Leaps from the splash corner to her place in the game: share of the way, height of the arc, tilt (radians). */
+export function sefiLeap(age: number, reduced = false) {
+	if (reduced) return { way: 1, hop: 0, tilt: 0 };
+	const q = airtime(age, 320, 920);
+	return { way: q, hop: 105 * 4 * q * (1 - q), tilt: 0.075 * Math.sin(2 * Math.PI * q) };
+}
 export function landingIntroFrame(age: number, reduced = false) {
 	if (reduced) {
 		const p = clamp(age / 140);

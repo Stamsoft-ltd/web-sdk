@@ -3,52 +3,6 @@
   "sourceSnapshotSha256": "9b340f01c6024b16733b6936425769d4287392decbe53e4a5ca46e10e7bd243d",
   "assets": [
     {
-      "path": "backgrounds/hidden-original.png",
-      "bytes": 594570,
-      "sha256": "67366dc5bd77a7b18dce24f567b3d7a44aad76f50ddb99e37afb1b8d1f51f199",
-      "width": 1672,
-      "height": 941,
-      "mode": "RGB",
-      "alphaBounds": null,
-      "nodeId": "11737:30886",
-      "exportScale": null,
-      "status": "ready",
-      "notes": [
-        "Swapped 2026-12-08 to the Egyptian Palace Sunset Terrace 11737:30886 (frame 11737:30885; raw fill, original bytes; was the Super background)."
-      ]
-    },
-    {
-      "path": "backgrounds/normal-original.png",
-      "bytes": 622514,
-      "sha256": "95617d4b769d9e9e909ad7ca7d39d9fbb9786a57f706bc1f77159b234fd7a73d",
-      "width": 1672,
-      "height": 941,
-      "mode": "RGB",
-      "alphaBounds": null,
-      "nodeId": "11737:20346",
-      "exportScale": null,
-      "status": "ready",
-      "notes": [
-        "Restyle 2026-12-07 from Figma 11737:20346"
-      ]
-    },
-    {
-      "path": "backgrounds/super-original.png",
-      "bytes": 510222,
-      "sha256": "ec7c5660f37fa320767bb877408dc98bc1e90418c412b5b174201a8b2589785d",
-      "width": 1672,
-      "height": 941,
-      "mode": "RGB",
-      "alphaBounds": null,
-      "nodeId": "11737:26212",
-      "exportScale": null,
-      "status": "ready",
-      "notes": [
-        "Restyle 2026-12-07 from Figma 11737:30886",
-        "Swapped 2026-12-08 to the Sunlit Celestial Terrace 11737:26212 (frame 11737:26211): 16:9 band y=7..822 of the 1448x1086 raw, LANCZOS to 1672x941."
-      ]
-    },
-    {
       "path": "bonus/hidden-title.png",
       "bytes": 260697,
       "sha256": "3af584cd805aec40afbd0f4961d3cab10f38b8a4c372e45e8501c33714c759f1",

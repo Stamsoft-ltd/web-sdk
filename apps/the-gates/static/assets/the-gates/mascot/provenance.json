@@ -1,54 +1,24 @@
 {
 	"date": "2026-12-07",
 	"source": {
-		"base": "HANDOFF_Sefi_Mascot_v3_Idle/frames@2x (180 RGBA PNG frames, 480x480, straight alpha, 30 fps, seamless 6 s loop; cat with key: rest, key toss, catch, blep, blink)",
-		"evil": "ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_Evil_Bonus/frames@2x (210 RGBA PNG frames, 2400x1340 full canvas, straight alpha, 30 fps, 7 s one-shot, hold last frame; segments.json idle_rest..landing)",
-		"god": "_Sefi_Mascot_v3_God_Bonus/frames@2x (210 RGBA PNG frames, 2400x1340 full canvas, straight alpha, 30 fps, 7 s one-shot, hold last frame; segments.json idle_rest..landing)",
-		"water": "ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_Water_Bonus/frames@2x (210 RGBA PNG frames, 2400x1340 full canvas, straight alpha, 30 fps, 7 s one-shot, hold last frame; segments.json)",
-		"bigwin": "ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_Big_Win/frames@2x (210 RGBA PNG frames, 960x1120 at canvas (1440,192) @2x, straight alpha, 30 fps, 7 s one-shot; frames 0 and 209 equal idle frame 0)",
-		"godloop": "ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_God_Bonus_Loop/frames@2x (180 RGBA PNG frames, 2400x1340 full canvas at 0,0, straight alpha, 30 fps, 6 s seamless loop; frame 0 equals god frame 209)",
-		"evilloop": "ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_Evil_Bonus_Loop/frames@2x (180 RGBA PNG frames, 2400x1340 full canvas at 0,0, straight alpha, 30 fps, 6 s seamless loop; frame 0 equals evil frame 209)",
-		"waterloop": "ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_Water_Bonus_Loop/frames@2x (180 RGBA PNG frames, 2400x1340 full canvas at 0,0, straight alpha, 30 fps, 6 s seamless loop; frame 0 equals water frame 209)"
+		"base": "ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_Idle_2x/frames@2x (180 RGBA PNG frames, 960x960, straight alpha, 30 fps, seamless 6 s loop; the same animation as the 2026-12-07 idle at twice the size)",
+		"water": "ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_Water_Bonus/frames@2x (210 RGBA PNG frames, 2400x1340 full canvas, straight alpha, 30 fps, 7 s one-shot, hold last frame; segments.json)"
 	},
 	"method": {
-		"base": "Cropped to the all-frame alpha bounds (crop=374:422:46:20), no rescale; VP9 yuva420p CRF 36 (libvpx-vp9) and HEVC with alpha (hevc_videotoolbox, alpha_quality 0.6, q 38, hvc1). Alpha verified by AVFoundation decode.",
-		"evil": "Full canvas, no crop (the evil pose spreads over the reels); Lanczos-scaled 0.8 to 1920x1072; VP9 yuva420p CRF 36 (libvpx-vp9) and HEVC with alpha (hevc_videotoolbox, alpha_quality 0.6, q 38, hvc1). Alpha verified by AVFoundation decode.",
-		"god": "Full canvas, no crop (the god pose reaches every edge); Lanczos-scaled 0.8 to 1920x1072; VP9 yuva420p CRF 36 (libvpx-vp9) and HEVC with alpha (hevc_videotoolbox, alpha_quality 0.6, q 38, hvc1). Alpha verified by AVFoundation decode.",
-		"stills": "Fallback stills (shown if the video errors, autoplay is refused or no frame decodes in 2.5 s): base = idle @2x frame 0 with the video crop; evil/god/water = @2x frame 209 (held end pose) Lanczos-scaled to 1920x1072. WebP q88, alpha_quality 95.",
-		"water": "Full canvas, no crop; Lanczos-scaled 0.8 to 1920x1072; VP9 yuva420p CRF 36 (libvpx-vp9) and HEVC with alpha (hevc_videotoolbox, alpha_quality 0.6, q 38, hvc1). Alpha verified by AVFoundation decode.",
-		"bigwin": "Full 7 s motion, no cut (user 2026-12-08: 'not cut but make it faster'): every 2nd source frame 0,2..208 plus 209 (106 frames) encoded at 37.5 fps = 2.83 s, playback rate 1. Cropped to the all-frame alpha bounds (crop=940:1074:20:46), no rescale; VP9 yuva420p CRF 36 (libvpx-vp9) and HEVC with alpha (hevc_videotoolbox, alpha_quality 0.6, q 38, hvc1). Alpha verified by AVFoundation decode. Still = frame 209 (the idle pose) with the same crop.",
-		"godloop": "Cropped to the all-frame alpha bounds (crop=512:574:1888:632), no rescale; VP9 yuva420p CRF 36 (libvpx-vp9) and HEVC with alpha (hevc_videotoolbox, alpha_quality 0.6, q 38, hvc1). Alpha verified by AVFoundation decode. Still = frame 0 with the same crop.",
-		"evilloop": "Cropped to the all-frame alpha bounds (crop=516:470:1884:676), no rescale; VP9 yuva420p CRF 36 (libvpx-vp9) and HEVC with alpha (hevc_videotoolbox, alpha_quality 0.6, q 38, hvc1). Alpha verified by AVFoundation decode. Still = frame 0 with the same crop.",
-		"waterloop": "Cropped to the all-frame alpha bounds (crop=488:696:1908:446), no rescale; VP9 yuva420p CRF 36 (libvpx-vp9) and HEVC with alpha (hevc_videotoolbox, alpha_quality 0.6, q 38, hvc1). Alpha verified by AVFoundation decode. Still = frame 0 with the same crop."
+		"base": "Only the still is kept (2026-12-23: the live cat replaced the clip): frame 0 cropped 750:846:90:38, no rescale, WebP q88.",
+		"stills": "Fallback stills (shown if the video errors, autoplay is refused or no frame decodes in 2.5 s): water = @2x frame 209 (held end pose) Lanczos-scaled to 1920x1072. WebP q88, alpha_quality 95.",
+		"water": "Full canvas, no crop; Lanczos-scaled 0.8 to 1920x1072; VP9 yuva420p CRF 36 (libvpx-vp9) and HEVC with alpha (hevc_videotoolbox, alpha_quality 0.6, q 38, hvc1). Alpha verified by AVFoundation decode."
 	},
-	"purpose": "Sefi the sphinx cat, desktop mascot: base-game idle loop, base-game Big Win reaction, and one-shot bonus transformations (Normal evil, Super water, Hidden god)",
+	"purpose": "Sefi the sphinx cat, mascot: the live cat's parts (sefi-rig.webp), her still for browsers without WebGL, and the intro of the Super bonus (water)",
 	"assets": {
-		"sefi-bigwin-still.webp": "1b86246ba2025332c5065e669277594d048b0470cf4c6eb615d1039895f5e752",
-		"sefi-bigwin.webm": "0915e4ca9259f580d826bed86a8161b647492e952d892345159f3ca008f63d92",
-		"sefi-evil-still.webp": "b3bdc564a8b1df6b4584b4c7ed7b8127b45657b766db876b8803629df1cf8edb",
-		"sefi-evil.webm": "b520de562dcd45d8448c165410ae4d5fe08ad283030900a1a6afcafc186242dd",
-		"sefi-evilloop-still.webp": "e2febffc5e06931d80a9070e59a9052bd3282742937d67e03c368f5da09ead86",
-		"sefi-evilloop.webm": "dcd6ce213d7a8ce843cfbf8b649a0dd239d6c53d92a445140cc129fdc52be29f",
-		"sefi-god-still.webp": "d84f3ff56d8e9d5a07854807f4a8d58c6092966ffb7cd0f075822788f933024f",
-		"sefi-god.webm": "a9e884d23d6f316782f5ce5456456977e6c965bf8efbb14d962daae81b1507a4",
-		"sefi-godloop-still.webp": "1e27042c6ea151a684682f6add2b58ab02e725aed740040c8befb80289ebc1ee",
-		"sefi-godloop.webm": "1240d9c7c48d8c59c8f872e1fb317c5c33660e5d1ce6edd8b907f07bb49e54ff",
-		"sefi-v3-still.webp": "88174c1c7d5706124ecf963ad47eaae6566205cbf63e3df4196f4e0bac5dbbbd",
-		"sefi-v3.webm": "06867fdf30658fe4facac7a9255a1d293792e92962451adb61fd7ad8e0c43ca8",
 		"sefi-water-still.webp": "779ed50e51a306b298db28ae6bc8882e628c51894f96d6fd6a95a8d9e2de11ba",
 		"sefi-water.webm": "ee916fb94bb57b4f1e812249937ec56b2c10053ba2db4aaca7daae477cdc4433",
-		"sefi-waterloop-still.webp": "7b7d8267fdd7021739c41fcc643f5283aff6ba980fdc9a060f5854ba9bea5515",
-		"sefi-waterloop.webm": "ce0f0fc5808de33f2c75af8ef09c1afcde7434e25f341423bf85455bafcaecc7",
-		"sefi-v3-stacked.mp4": "a5404c99c891dfa11b72a8b7d250b14b3cb86f48ef5466160b7ec42cb89958bf",
-		"sefi-bigwin-stacked.mp4": "4a65f5d85a42b0a2864f3e996d6849ae7ecdda01470541d99951f8aa07305c99",
-		"sefi-evil-stacked.mp4": "1df5a7f3372712a700f29f0aca60c4bf3849599f8802455e56d2269db0a3cdc9",
-		"sefi-god-stacked.mp4": "537af7ccadcea7974c67027895616a937e79206754e346e2ec0c1258d115e0dc",
 		"sefi-water-stacked.mp4": "af465150915e18ec357af16e61a079997b723e7a70d291b44bf0eeb31b7a3dff",
-		"sefi-evilloop-stacked.mp4": "d8a26fe29c790600e9d6ad1b410603932e0514055c29ef3daa8b1f95dc9084ec",
-		"sefi-godloop-stacked.mp4": "60e3fa2d534ea1ebd27a38120c148df0e6ca831bea92bf228b1e5e52be6e40f1",
-		"sefi-waterloop-stacked.mp4": "aa9b77bb2dbce5215b57a1bc01c1d129cae932e6ea8ad3862f9aea1ac74adc06"
+		"sefi-idle-still.webp": "a589a736bcd97a8ad8f16c5f9aa66fac994f449a1caba05c8b00b483dad1fd13",
+		"sefi-rig.webp": "24520d03ae8e55000b1e99373fc3f7589931667aefc059fcac7052351b09fa27"
 	},
 	"stacked": {
 		"method": "Safari path (2026-12-10): H.264 High, CRF 20, 2x-tall frames: top = colour premultiplied by alpha, bottom = alpha as grey; BT.709 matrix, tagged BT.709 limited range. Same crop/scale/frame selection as the VP9 file of each clip. Built by tools/build-mascot-stacked.py; drawn by src/game/stackedVideo.ts."
-	}
+	},
+	"rig": "sefi-rig.webp (2026-12-23): Figma XnhcL9KfnIfkShPq3yF1EK 12030:6133, 24 parts from tools/mascot-rig-parts plus drawn star / glow / shadow / rays and wins-v7/max/wing-left.webp, a lotus from the water intro and a wing of the Hidden bonus clip (frame 168 of sefi-god.webm, removed 2026-12-23). Built by tools/build-mascot-rig.py, animated by src/game/mascotRig.ts."
 }

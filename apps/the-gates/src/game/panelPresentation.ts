@@ -3,13 +3,16 @@ export function panelCounters(
 	game: { progress: number; multiplier: number; multiplierActive: boolean },
 	reset: boolean,
 	gateMeterReset = false,
+	/** What every round of the bet mode starts with: 1000 in DEGEN, shown as soon as it is switched on. */
+	startsWith = 1,
 ) {
+	const least = (multiplier: number, active: boolean) =>
+		startsWith > multiplier ? { multiplier: startsWith, multiplierActive: true } : { multiplier, multiplierActive: active };
 	return reset
-		? { progress: 0, multiplier: 1, multiplierActive: false }
+		? { progress: 0, ...least(1, false) }
 		: {
 				progress: gateMeterReset ? 0 : game.progress,
-				multiplier: game.multiplier,
-				multiplierActive: game.multiplierActive,
+				...least(game.multiplier, game.multiplierActive),
 			};
 }
 

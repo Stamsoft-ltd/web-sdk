@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { TIMING, waitForDismissal } from '../src/game/presentation.ts';
+import { TIMING, waitForDismissal, winHold } from '../src/game/presentation.ts';
 
 test('win screen can dismiss before auto-close; callback and timer cleaned', async (t) => {
 	t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -73,7 +73,7 @@ test('abort before or during presentation resolves and clears callbacks', async 
 	}
 });
 test('presentation pacing faster, gate animation and readable rewards retained', () => {
-	assert.ok(TIMING.winHighlight < 850);
+	assert.ok(winHold('normal', false, false) < 850);
 	assert.ok(TIMING.overlayGuard <= 150);
 	assert.ok(TIMING.gateOpen >= 480);
 	assert.ok(TIMING.gateReward >= 700);

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { ART_ROOT, UI_ART_ROOT, MOTION_ROOT, SYMBOL_TILES } from '../src/game/art.ts';
 import { samePixelPng } from './png-encoding.mjs';
+import { MASCOT_FILES } from '../src/game/mascot.ts';
 import { WIN_LAYER_FILES } from '../src/game/winLayers.ts';
 import { SPLASH_FILES } from '../src/game/welcome.ts';
 import { BONUS_LAYER_FILES } from '../src/game/bonusLayers.ts';
@@ -95,10 +96,9 @@ export async function runtimeAssets() {
 		...Array.from({ length: 10 }, (_, i) => `frame-0${i}.webp`),
 	])
 		add(`assets/the-gates/loading/${file}`);
-	for (const tier of ['normal', 'super', 'hidden'])
-		add(`assets/the-gates/portrait/${tier}-background.png`);
-	// Base v2 (user 2026-12-10), tools/restyle/build-base-background.py.
-	add('assets/the-gates/portrait/base-background-v2.webp');
+	// Scene pictures (tools/restyle/build-scenes.py); paths are built by sceneSource().
+	for (const scene of ['base', 'normal', 'super', 'hidden'])
+		for (const file of [scene, `${scene}-portrait`]) add(`assets/the-gates/scenes/${file}.webp`);
 
 	add('assets/the-gates/portrait/provenance.json');
 	add('assets/the-gates/win-coins/provenance.json');
@@ -119,7 +119,6 @@ export async function runtimeAssets() {
 		add(`${MOTION_ROOT}symbols-${tier}.atlas`);
 		rig(MOTION_ROOT, `gate-${tier}`);
 		rig(MOTION_ROOT, `bonus-${tier}`);
-		add(`${ART_ROOT}backgrounds/${tier}-original.png`);
 		add(`${ART_ROOT}bonus/${tier}-title.png`);
 	}
 	// Win screens v7 (Figma 11932:158358): layered art, paths built from WIN_LAYERS.
@@ -144,35 +143,9 @@ export async function runtimeAssets() {
 	add('assets/the-gates/gates-base/portal-provenance.json');
 	add('assets/the-gates/gates-base/provenance.json');
 	rig('./assets/the-gates/wild/', 'WILD', 'symbols');
-	// Mascot loop plays as a <video>; the source scanner only knows image/rig extensions.
-	for (const file of [
-		'sefi-v3.webm',
-		'sefi-v3-stacked.mp4',
-		'sefi-evil.webm',
-		'sefi-evil-stacked.mp4',
-		'sefi-god.webm',
-		'sefi-god-stacked.mp4',
-		'sefi-water.webm',
-		'sefi-water-stacked.mp4',
-		'sefi-v3-still.webp',
-		'sefi-bigwin.webm',
-		'sefi-bigwin-stacked.mp4',
-		'sefi-bigwin-still.webp',
-		'sefi-godloop.webm',
-		'sefi-godloop-stacked.mp4',
-		'sefi-godloop-still.webp',
-		'sefi-evilloop.webm',
-		'sefi-evilloop-stacked.mp4',
-		'sefi-evilloop-still.webp',
-		'sefi-waterloop.webm',
-		'sefi-waterloop-stacked.mp4',
-		'sefi-waterloop-still.webp',
-		'sefi-water-still.webp',
-		'sefi-evil-still.webp',
-		'sefi-god-still.webp',
-		'provenance.json',
-	])
-		add(`assets/the-gates/mascot/${file}`);
+	// The bonus cats play as <video>s (the source scanner only knows image/rig extensions); the base-game
+	// cat is drawn from sefi-rig.webp, so her old clips stay out of the package.
+	for (const file of MASCOT_FILES) add(`assets/the-gates/mascot/${file}`);
 	// Every atlas page is a real loader dependency, including portal/spark layers.
 	for (const file of [...keep].filter((file) => file.endsWith('.atlas'))) {
 		for (const page of atlasPageReferences(

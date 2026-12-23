@@ -48,7 +48,7 @@
 	import WinScreen from './WinScreen.svelte';
 	import BonusScreen from './BonusScreen.svelte';
 	import Rules from './Rules.svelte';
-	import { hudBetAmount } from '../game/hudPresentation';
+	import { hudBetAmount, shortWholeAmount } from '../game/hudPresentation';
 	import { winTier } from '../game/winPresentation';
 	import { nextSpeed } from '../game/uiPolicy';
 	import TempleGate from './TempleGate.svelte';
@@ -62,19 +62,24 @@
 	import { leanConnection, startAssetWarmup } from '../game/assetWarmup';
 	import BuyMenu from './BuyMenu.svelte';
 	import Mascot from './Mascot.svelte';
+	import SefiRig from './SefiRig.svelte';
+	import { sefi as liveSefi } from '../game/mascotRig';
 	import { mascotClip } from '../game/mascot';
+	import { createMascotReactions, type MascotReaction } from '../game/mascotReactions';
+	import { bonusScatterKeys } from '../game/scatterCelebration';
 	import { validAutoplayCount } from '../game/autoplayCounts';
 	import AutoplayControls from './AutoplayControls.svelte';
 	import ResumeRound from './ResumeRound.svelte';
 	import ReplaySummary from './ReplaySummary.svelte';
 	import { liveSpinWin } from '../game/tumbleLabels';
-	import { PORTRAIT_ART_ROOT, BAR } from '../game/art';
+	import { BAR } from '../game/art';
+	import { sceneSource } from '../game/sceneLife';
 	import { formatReplayMultiplier } from '../game/replayLayout';
 	import Welcome from './Welcome.svelte';
 	import GpuSurface from './GpuSurface.svelte';
 	import { presentedReward } from '../game/rewardDelivery';
 	import { stateSound } from 'state-shared';
-	import { installGameAudio, syncGameAudio, setGameMusic } from '../game/audio';
+	import { installGameAudio, playGameSound, stopGameSounds, syncGameAudio, setGameMusic } from '../game/audio';
 	import { musicForScene } from '../game/music';
 	$effect(() => {
 		void stateSound.volumeValueSoundEffect;
@@ -94,8 +99,6 @@
 	import { PORTRAIT_LAYOUT } from '../game/panelLayout';
 	import { isMobileDevice } from '../game/deviceType';
 	import {
-		ART_ROOT,
-		UI_ART_ROOT,
 		artTier,
 		BASE_BACKGROUND,
 		BOARD_FRAME,
@@ -176,7 +179,6 @@
 		),
 	);
 	const shownGame = $derived.by(() => presentedReward(runtime.game, runtime.rewardDelivery));
-	const shownCounters = $derived(panelCounters(shownGame, runtime.baseCountersReset, runtime.gateMeterReset));
 	const visualTier = $derived(
 		runtime.sceneTierOverride ? runtime.sceneTierOverride.tier : runtime.game.tier,
 	);
@@ -187,31 +189,73 @@
 	// in-game box (desktop layout) and the base mascot takes over there without a hop.
 	const splashCat = $derived(!fitWelcome(windowWidth, windowHeight).portrait && layoutWidth === 1200);
 	let sefiFromSplash = $state(false);
+	// Back from a bonus she is already in place when the doors open, instead of hopping in after.
+	let sefiFromBonus = $state(false);
 	$effect(() => {
-		if (entered && sefi !== 'base') untrack(() => (sefiFromSplash = false));
+		if (entered && sefi !== 'base')
+			untrack(() => {
+				sefiFromSplash = false;
+				sefiFromBonus = !!sefi;
+			});
 	});
-	// Base-game win: Sefi's Big Win reaction, once per spin, desktop only; a win during the 2.6 s
-	// clip doesn't restart it. The idle loop pauses under it and resumes at frame 0.
-	let sefiBigWin = $state(false),
-		sefiWinArmed = false;
-	// Every bonus (evil / water / god): the intro finished → its loop takes over. Only one
-	// bonus Sefi runs at a time; reset whenever the clip changes.
+	// Base-game reactions (spin, keys, loss, big win), desktop and phone: which one plays is decided in
+	// mascotReactions.ts. The cat is drawn live from her parts (user 2026-12-23), so the idle and the
+	// reactions flow into each other.
+	const sefiReactions = createMascotReactions();
+	let sefiReaction: MascotReaction | null = null,
+		sefiLastPhase = 'idle';
+	function react(next: MascotReaction | null) {
+		if (next === sefiReaction) return;
+		stopGameSounds('mascot');
+		sefiReaction = next;
+		liveSefi.play(next, performance.now() / 1000);
+		if (!runtime.reduced && (next === 'spin' || next === 'keys'))
+			playGameSound(`mascot-${next}`, { group: 'mascot' });
+	}
+	// Super bonus: the water intro finished → the live cat takes over; reset whenever the bonus changes.
 	let bonusIntroDone = $state(false),
 		bonusLooping = $state(false);
+	/** Behind the bonus intro card. */
+	const sefiWaits = $derived(runtime.overlay?.kind === 'bonus' || runtime.bonusTransition?.kind === 'entry');
+	/**
+	 * What the live cat is up to: DEGEN mode turns her evil (it is switched on in the base game and has no
+	 * free spins), she dances through the Normal bonus, is a sun goddess in the Hidden one and takes over
+	 * from the Super bonus intro video.
+	 */
+	const sefiScene = $derived.by(() => {
+		if (sefi === 'base') return mode === 'DEGEN' && !entryLeavingAt ? 'evil' : null;
+		if (sefi === 'dance' || sefi === 'god') return sefiWaits ? null : sefi;
+		return sefi === 'water' && (bonusIntroDone || layoutWidth === 360) ? 'nile' : null;
+	});
+	const sefiInBonus = $derived(sefi === 'dance' || sefi === 'god' || (sefi === 'water' && !!sefiScene));
 	$effect(() => {
 		void sefi;
 		untrack(() => (bonusIntroDone = bonusLooping = false));
 	});
 	$effect(() => {
 		const phase = runtime.phase,
-			base = sefi === 'base' && layoutWidth === 1200;
+			busy = runtime.busy,
+			celebrating = !!runtime.scatterCelebration,
+			bonus = sefiInBonus,
+			base = sefi === 'base' || bonus,
+			phone = layoutWidth === 360;
 		untrack(() => {
-			if (!base) sefiBigWin = false;
-			else if (phase === 'spinning') sefiWinArmed = true;
-			else if (phase === 'winning' && sefiWinArmed) {
-				sefiWinArmed = false;
-				sefiBigWin = true;
+			const from = sefiLastPhase;
+			sefiLastPhase = phase;
+			// Free spins follow each other closely: she plays with the key on some, watches the rest.
+			const fast = bonus || speed !== 'normal';
+			liveSefi.watch(base && busy, performance.now() / 1000, phone);
+			if (!base) {
+				react(sefiReactions.reset());
+				return;
 			}
+			if (phase === 'spinning' && from !== 'spinning') react(sefiReactions.spin(fast));
+			// Three or more Keys celebrate before the drop phase ends; fewer count once it has.
+			const landed = celebrating || (from === 'dropping' && phase !== 'dropping');
+			if (phase === 'winning') react(sefiReactions.win());
+			else if (landed && bonusScatterKeys(runtime.game.board).length)
+				react(sefiReactions.keys(runtime.landedWin));
+			if (!busy && !runtime.game.total) react(sefiReactions.lost(fast));
 		});
 	});
 	$effect(() => {
@@ -220,13 +264,11 @@
 	const scene = $derived(
 		layoutWidth === 360
 			? visualTier
-				? `${PORTRAIT_ART_ROOT}${artTier(visualTier)}-background.png`
+				? sceneSource(artTier(visualTier), true)
 				: PORTRAIT_BASE_BACKGROUND
 			: visualTier
-				? `${ART_ROOT}backgrounds/${artTier(visualTier)}-original.png`
-				: layoutWidth === 360 || layoutWidth === 800
-					? `${UI_ART_ROOT}backgrounds/cloud-castle-original.png`
-					: BASE_BACKGROUND,
+				? sceneSource(artTier(visualTier), false)
+				: BASE_BACKGROUND,
 	);
 	const speed = $derived(
 		effectiveSpeed(
@@ -253,6 +295,23 @@
 	const mode = $derived(
 		canonicalMode(stateBet.activeBetModeKey) ?? 'BASE',
 	);
+	const shownCounters = $derived(
+		panelCounters(
+			shownGame,
+			runtime.baseCountersReset,
+			runtime.gateMeterReset,
+			mode === 'DEGEN' ? MATH_RELEASE.degen.startingMultiplier : 1,
+		),
+	);
+	// DEGEN off: its multiplier leaves the panel with it. A new round clears this again.
+	let wasDegen = false;
+	$effect(() => {
+		const degen = mode === 'DEGEN';
+		untrack(() => {
+			if (wasDegen && !degen && !runtime.busy) runtime.baseCountersReset = true;
+			wasDegen = degen;
+		});
+	});
 	const modeRtp = $derived(`${(MATH_RELEASE.modes[mode].rtp * 100).toFixed(2)}%`);
 	const busy = $derived(!idle || runtime.busy || inFlight);
 	const canPlay = $derived(
@@ -744,7 +803,6 @@
 		Promise.all(
 			[
 				BASE_BACKGROUND,
-				`${UI_ART_ROOT}backgrounds/cloud-castle-original.png`,
 				BOARD_FRAME,
 				LOGO_ART.src,
 				...SPLASH_FILES,
@@ -857,80 +915,25 @@
 	>
 		<!-- Count from the click, not the end of the 1.25s splash exit. The bonus clip
 		     downloads once the player is in the base game, ready for the first trigger. -->
-		<Mascot
-			clip="base"
+		<SefiRig
 			{layoutWidth}
-			visible={sefi === 'base'}
-			suppressed={sefiBigWin}
-			instant={sefiFromSplash}
+			visible={sefi === 'base' || sefiInBonus}
+			bonus={sefiInBonus}
+			scene={sefiScene}
+			onarrive={() => (bonusLooping = true)}
+			instant={sefiFromSplash || sefiFromBonus}
 			concealed={sefiFromSplash && !!entryLeavingAt}
 			reduced={runtime.reduced}
 			warm={landingReady && (layoutWidth === 1200 || layoutWidth === 360)}
+			onend={(reaction) => react(sefiReactions.ended(reaction))}
 		/>
-		<Mascot
-			clip="bigwin"
-			{layoutWidth}
-			visible={sefiBigWin}
-			reduced={runtime.reduced}
-			warm={landingReady && layoutWidth === 1200}
-			onend={() => (sefiBigWin = false)}
-		/>
-		<!-- Normal bonus: the evil transformation starts once the intro card is gone. -->
-		<Mascot
-			clip="evilloop"
-			{layoutWidth}
-			visible={sefi === 'evil' &&
-				(bonusIntroDone || layoutWidth === 360) &&
-				runtime.overlay?.kind !== 'bonus'}
-			reduced={runtime.reduced}
-			warm={entered && (layoutWidth === 1200 || layoutWidth === 360)}
-			onarrive={() => (bonusLooping = true)}
-		/>
-		<Mascot
-			clip="evil"
-			{layoutWidth}
-			visible={sefi === 'evil' && layoutWidth === 1200 && runtime.overlay?.kind !== 'bonus'}
-			suppressed={bonusLooping}
-			reduced={runtime.reduced}
-			warm={entered && layoutWidth === 1200}
-			onend={() => (bonusIntroDone = true)}
-		/>
-		<!-- Super bonus: the water transformation, same cue. -->
-		<Mascot
-			clip="waterloop"
-			{layoutWidth}
-			visible={sefi === 'water' &&
-				(bonusIntroDone || layoutWidth === 360) &&
-				runtime.overlay?.kind !== 'bonus'}
-			reduced={runtime.reduced}
-			warm={entered && (layoutWidth === 1200 || layoutWidth === 360)}
-			onarrive={() => (bonusLooping = true)}
-		/>
+		<!-- Super bonus: the cat waits in place behind the intro card; the water transformation starts once it
+		     is gone, then the live cat takes over (SefiRig). -->
 		<Mascot
 			clip="water"
 			{layoutWidth}
-			visible={sefi === 'water' && layoutWidth === 1200 && runtime.overlay?.kind !== 'bonus'}
-			suppressed={bonusLooping}
-			reduced={runtime.reduced}
-			warm={entered && layoutWidth === 1200}
-			onend={() => (bonusIntroDone = true)}
-		/>
-		<!-- Hidden bonus (Mystery buys): the god transformation, same cue, then its loop. The loop
-		     sits under the held last frame (identical pose) and the god hides once it shows. -->
-		<Mascot
-			clip="godloop"
-			{layoutWidth}
-			visible={sefi === 'god' &&
-				(bonusIntroDone || layoutWidth === 360) &&
-				runtime.overlay?.kind !== 'bonus'}
-			reduced={runtime.reduced}
-			warm={entered && (layoutWidth === 1200 || layoutWidth === 360)}
-			onarrive={() => (bonusLooping = true)}
-		/>
-		<Mascot
-			clip="god"
-			{layoutWidth}
-			visible={sefi === 'god' && layoutWidth === 1200 && runtime.overlay?.kind !== 'bonus'}
+			visible={sefi === 'water' && layoutWidth === 1200}
+			hold={sefiWaits}
 			suppressed={bonusLooping}
 			reduced={runtime.reduced}
 			warm={entered && layoutWidth === 1200}
@@ -1170,7 +1173,7 @@
 					>{kind === 'balance' ? t('BALANCE') : kind === 'win' ? t('WIN') : t('BET LABEL')}</span
 				><strong class="pp-value"
 					><FitNumber
-						text={kind === 'balance' ? hudBalanceText : kind === 'win' ? hudWinText : hudBetText}
+						text={kind === 'balance' ? hudBalanceText : kind === 'win' ? hudWinText : hudLayout === 'landscape' ? shortWholeAmount(hudBetText) : hudBetText}
 					/></strong
 				>
 			</div>

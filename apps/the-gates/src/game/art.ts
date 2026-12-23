@@ -65,9 +65,9 @@ export const SYMBOL_CARDS: Record<SymbolName, string> = {
 };
 /** Tile card size in design units; every symbol file is this aspect (1x or 2x). */
 export const SYMBOL_TILE_SIZE = { width: 220, height: 180 } as const;
-// v2 (user 2026-12-10): the sunset terrace, built by tools/restyle/build-base-background.py.
-export const BASE_BACKGROUND = './assets/the-gates/restyle/base-background-v2.jpg';
-export const PORTRAIT_BASE_BACKGROUND = './assets/the-gates/portrait/base-background-v2.webp';
+// v2 (user 2026-12-10): the sunset terrace, sharpened by tools/restyle/build-scenes.py (2026-12-22).
+export const BASE_BACKGROUND = './assets/the-gates/scenes/base.webp';
+export const PORTRAIT_BASE_BACKGROUND = './assets/the-gates/scenes/base-portrait.webp';
 // v3 (user 2026-12-11, Figma 11992:6133): fitted to v2's opening by tools/restyle/build-board-frame-v3.py.
 export const BOARD_FRAME = './assets/the-gates/restyle/board-frame-v3.webp';
 /**

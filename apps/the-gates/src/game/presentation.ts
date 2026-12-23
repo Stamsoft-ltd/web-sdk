@@ -69,9 +69,13 @@ export const bonusEntryHold = (speed: Speed, reduced: boolean, skipped: boolean)
 export const gateSelectionHold = (reduced: boolean, skipped: boolean) =>
 	reduced ? 150 : skipped ? 350 : 1300;
 
+/** A winning cluster's own beat; the tumble gem's flight follows while it is still up. Together they
+ * outlast the symbols' act (CLUSTER_GESTURE_MS), so no win animation is cut off. */
+export const winHold = (speed: Speed, reduced: boolean, skipped: boolean) =>
+	reduced ? 150 : skipped ? 200 : speed === 'normal' ? 520 : speed === 'fast' ? 220 : 190;
+
 /** Presentation only; unchanged event order and awards. Milliseconds. */
 export const TIMING = {
-	winHighlight: 360,
 	progress: 80,
 	gateOpen: GATE_OPEN_DURATION_MS,
 	gateReward: GATE_REWARD_DURATION_MS,

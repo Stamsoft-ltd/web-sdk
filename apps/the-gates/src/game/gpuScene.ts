@@ -7,10 +7,20 @@ import {
 	LANDING_EXIT_MS,
 } from './entryMotion';
 /** Scene-only GPU adapters. DOM hosts own semantics/input, never visible artwork. */
-import { Container, FillGradient, Graphics, Sprite, Text, Texture, Rectangle } from 'pixi.js';
+import {
+	CanvasTextMetrics,
+	Container,
+	FillGradient,
+	fontStringFromTextStyle,
+	Graphics,
+	Sprite,
+	Text,
+	Texture,
+	Rectangle,
+} from 'pixi.js';
 import type { GpuEngine } from './gpuRenderer';
 import { loadAssetImage } from './imageAssets';
-import { UI_ART_ROOT, BASE_BACKGROUND, PORTRAIT_BASE_BACKGROUND } from './art';
+import { UI_ART_ROOT, BASE_BACKGROUND, PORTRAIT_BASE_BACKGROUND, SYMBOL_ICONS } from './art';
 import {
 	fitWelcome,
 	WELCOME_CARDS,
@@ -31,6 +41,9 @@ import {
 } from './splashIdle';
 
 import { fitSceneImage, type SceneBox } from './sceneLayout';
+import { sceneArt, sceneLife } from './sceneLife';
+import { canvasTexture, createSceneLife } from './gpuSceneLife';
+import { createSplashLife, SPLASH_SYMBOLS } from './gpuSplashLife';
 import { visualRect } from './visualRect';
 
 function fitSprite(sprite: Sprite, box: SceneBox, cover = false) {
@@ -42,6 +55,15 @@ function fitSprite(sprite: Sprite, box: SceneBox, cover = false) {
 async function image(engine: GpuEngine, src: string, crop?: Rectangle) {
 	const base = engine.texture(await loadAssetImage(src));
 	return new Sprite(crop ? new Texture({ source: base.source, frame: crop }) : base);
+}
+/** A small SVG drawn at 6x its own size: its natural size (70 x 14 px) looked blurry on screen. */
+async function vector(src: string) {
+	const art = await loadAssetImage(src);
+	return new Sprite(
+		canvasTexture(Math.ceil(art.naturalWidth * 6), Math.ceil(art.naturalHeight * 6), (c) =>
+			c.drawImage(art, 0, 0, c.canvas.width, c.canvas.height),
+		),
+	);
 }
 function text(value: string, size: number, color = 0xffffff, body = false) {
 	const node = new Text({
@@ -93,6 +115,29 @@ function goldTitle(node: Text) {
 		textureSpace: 'local',
 	});
 }
+let inkContext: CanvasRenderingContext2D | null | undefined;
+/**
+ * How far a one-line label's letters sit from the middle of its box (anchor 0.5). Pixi places the
+ * baseline by the font's cached "|ÉqÅ" metrics, so a hand-tuned offset is only right for one font state.
+ */
+function inkOffset(node: Text) {
+	inkContext ??= document.createElement('canvas').getContext('2d');
+	if (!inkContext) return 0;
+	const { fontProperties, height } = CanvasTextMetrics.measureText(node.text, node.style);
+	inkContext.font = fontStringFromTextStyle(node.style);
+	const ink = inkContext.measureText(node.text);
+	return (
+		fontProperties.ascent -
+		(ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) / 2 -
+		height / 2 -
+		// Pixi 8.8.1 draws padded text a padding-width up and left of its box.
+		node.style.padding
+	);
+}
+/** Undo that shift sideways, plus the half shadow Pixi adds to the right of the box. */
+const centreShadowed = (node: Text) => (node.pivot.x = -(node.style.padding + SHADOW.distance / 2));
+/** The living backdrop's clock: the splash hands it to the base game so clouds and boats carry on. */
+let lifeClock = 40;
 /** Background + game logo remain resident below the board, even during GPU overlays. */
 export function createMainScene(
 	engine: GpuEngine,
@@ -114,6 +159,8 @@ export function createMainScene(
 		idleReduced = false,
 		idleStartedAt = 0;
 	let mainLogoBox: SceneBox = { x: 0, y: 0, width: 1, height: 1 };
+	// Clouds, river, palms, fire (gpuSceneLife.ts). Its clock only runs while drawn: no jump after a pause.
+	let life: (ReturnType<typeof createSceneLife> & { width: number; height: number }) | undefined;
 	const layout = () => {
 		const origin = engine.origin,
 			bounds = visualRect(host),
@@ -130,6 +177,10 @@ export function createMainScene(
 				},
 				true,
 			);
+		if (bg && life) {
+			life.root.position.copyFrom(bg.position);
+			life.root.scale.set(bg.width / life.width, bg.height / life.height);
+		}
 		const studioBox = visualRect(studioHost);
 		const wordmark = studio.children[0] as Sprite | undefined;
 		const mark = studio.children[1] as Sprite | undefined;
@@ -158,10 +209,13 @@ export function createMainScene(
 		priority: -10,
 		underlay: true,
 		layout,
-		draw: (_dt, now) => {
+		draw: (dt, now) => {
 			const entering =
 				!!engine.entry &&
 				now - engine.entry.startedAt < (engine.entry.reduced ? 140 : LANDING_EXIT_MS);
+			// While the splash fades out it owns the clock; follow it so both pictures match.
+			if (life && entering && !engine.entry!.reduced) life.draw(lifeClock);
+			else if (life && idle && !idleReduced) life.draw((lifeClock += dt));
 			logo.visible = !entering;
 			const badge = logo.children[0] as Container | undefined;
 			const moving = idle && !idleReduced && !entering && !!badge;
@@ -169,7 +223,7 @@ export function createMainScene(
 			if (moving || entering || engine.entry)
 				pulseAge = Math.max(0, now - (engine.logoPulseStartedAt ?? idleStartedAt));
 			if (badge) pulseLogo(badge, pulseAge, idleReduced);
-			return entering || moving;
+			return entering || moving || (!!life && idle && !idleReduced);
 		},
 	});
 	void createLogoArt(engine)
@@ -183,8 +237,8 @@ export function createMainScene(
 		})
 		.catch(error);
 	void Promise.all([
-		image(engine, `${UI_ART_ROOT}studio-wordmark.svg`),
-		image(engine, `${UI_ART_ROOT}studio-mark.svg`),
+		vector(`${UI_ART_ROOT}studio-wordmark.svg`),
+		vector(`${UI_ART_ROOT}studio-mark.svg`),
 	])
 		.then((nodes) => {
 			if (dead) {
@@ -216,8 +270,17 @@ export function createMainScene(
 						sprite.destroy();
 						return;
 					}
+					life?.destroy();
+					life = undefined;
 					for (const child of backdrop.removeChildren()) child.destroy();
 					backdrop.addChild(sprite);
+					const art = sceneArt(src);
+					if (art) {
+						const { width, height } = sceneLife(art);
+						life = Object.assign(createSceneLife(art, sprite.texture), { width, height });
+						life.draw(lifeClock);
+						backdrop.addChild(life.root);
+					}
 					engine.layout();
 				})
 				.catch(error);
@@ -225,6 +288,8 @@ export function createMainScene(
 		resize: () => engine.layout(),
 		destroy() {
 			dead = true;
+			life?.destroy();
+			life = undefined;
 			stop();
 		},
 	};
@@ -241,6 +306,16 @@ type EntryState = {
 	demo: boolean;
 	translate: (key: string) => string;
 };
+/** Night-blue veil over the terrace: lighter than the design's 35-60% so the scene lives behind the gates. */
+const dimTexture = () =>
+	canvasTexture(8, 256, (c) => {
+		const g = c.createLinearGradient(0, 0, 0, 256);
+		g.addColorStop(0, 'rgba(8,10,40,.30)');
+		g.addColorStop(0.55, 'rgba(8,10,34,.34)');
+		g.addColorStop(1, 'rgba(5,5,20,.62)');
+		c.fillStyle = g;
+		c.fillRect(0, 0, 8, 256);
+	});
 export function createWelcomeScene(
 	engine: GpuEngine,
 	host: HTMLElement,
@@ -286,12 +361,14 @@ export function createWelcomeScene(
 		copy.anchor.set(0.5, 0);
 		title.position.set(spec.textX - spec.box.x, spec.titleY - spec.box.y);
 		copy.position.set(spec.textX - spec.box.x, spec.copyY - spec.box.y);
-		const figure = spec.figure ? text(spec.figure.text, 42, 0xfffaeb) : undefined;
+		centreShadowed(copy);
+		const figure = spec.figure ? text(spec.figure.text, 38, 0xfffaeb) : undefined;
 		if (figure && spec.figure) {
-			figure.style.stroke = { color: 0, width: 0 };
+			// Dark rim: the cream figure must read over the light rays.
+			figure.style.stroke = { color: 0x3a1608, width: 5, join: 'round' };
 			figure.style.dropShadow = SHADOW;
-			figure.anchor.set(0.5, 0);
-			figure.position.set(spec.textX - spec.box.x, spec.figure.y - spec.box.y);
+			figure.style.wordWrap = false;
+			centreShadowed(figure);
 		}
 		cards.addChild(group);
 		return {
@@ -314,9 +391,17 @@ export function createWelcomeScene(
 	content.visible = false;
 	let logoBox: SceneBox = { x: 0, y: 0, width: 1, height: 1 };
 	let backdrop: Sprite | undefined;
+	const pictures: { sprite: Sprite; life: ReturnType<typeof createSceneLife>; width: number; height: number }[] = [];
+	const dimArt = dimTexture(),
+		dim = new Sprite(dimArt);
+	let show: ReturnType<typeof createSplashLife> | undefined,
+		button: ReturnType<ReturnType<typeof createSplashLife>['button']> | undefined;
+	let shownSlide = -1,
+		slideAt = 0;
 	let logo: Container | undefined;
 	const glints = new Graphics();
-	let captionScale = 1;
+	let captionScale = 1,
+		captionInk = 0;
 	const layout = () => {
 		if (!state) return;
 		const { width, height, translate, slide, demo } = state;
@@ -328,7 +413,20 @@ export function createWelcomeScene(
 			(height - fit.height * scale) / 2 - origin.top,
 		);
 		content.scale.set(scale);
-		if (backdrop) fitSprite(backdrop, { x: -origin.left, y: -origin.top, width, height }, true);
+		if (pictures.length) {
+			const picture = pictures[portrait ? 1 : 0];
+			pictures.forEach((p) => (p.sprite.visible = p.life.root.visible = p === picture));
+			backdrop = picture.sprite;
+			fitSprite(backdrop, { x: -origin.left, y: -origin.top, width, height }, true);
+			picture.life.root.position.copyFrom(backdrop.position);
+			picture.life.root.scale.set(backdrop.width / picture.width, backdrop.height / picture.height);
+			// The entrance eases back from a small zoom (see draw), about the middle of the screen.
+			background.pivot.set(width / 2 - origin.left, height / 2 - origin.top);
+			background.position.copyFrom(background.pivot);
+			dim.position.set(-origin.left, -origin.top);
+			dim.width = width;
+			dim.height = height;
+		}
 		if (logo) {
 			logoBox = portrait ? { x: 70, y: 8, width: 220, height: 165 } : { ...SPLASH_LOGO };
 			fitLogoArt(logo, logoBox);
@@ -359,10 +457,9 @@ export function createWelcomeScene(
 			portrait ? 558 : SPLASH_PLATE.y + SPLASH_PLATE.height / 2,
 		);
 		labelFit(continueText, translate('PRESS TO CONTINUE').toUpperCase(), SPLASH_PLATE.size, SPLASH_PLATE.width - 40);
-		// Glyph ink centred in the plate's blue fill (re-measured in game 2026-12-09 after the
-		// padding-0 gold text fix: -4 left the caps 5 px high, "this is not centered").
-		continueText.position.set(0, 1);
+		// Letters centred in the plate's blue fill, measured from the glyphs (user, 2026-12-22).
 		captionScale = continueText.scale.x;
+		captionInk = inkOffset(continueText);
 		demoText.visible = demo;
 		demoText.text = translate('DEMO');
 		demoText.position.set(fit.width / 2, portrait ? 596 : 660);
@@ -381,7 +478,7 @@ export function createWelcomeScene(
 		overlay: host,
 		priority: 40,
 		layout,
-		draw: (_dt, now) => {
+		draw: (dt, now) => {
 			if (!state || !logo) return false;
 			if (!state.active || !introInstalled) {
 				content.visible = false;
@@ -421,13 +518,46 @@ export function createWelcomeScene(
 				card.group.alpha = reduced ? (leaving ? exit.background : intro.alpha) : 1;
 				if (card.hopper) card.hopper.y = card.hopperY - hop;
 			}
+			const portrait = state.width < state.height;
+			if (!reduced) {
+				if (!leaving) lifeClock += dt;
+				pictures[portrait ? 1 : 0].life.draw(lifeClock);
+			}
+			background.scale.set(reduced ? 1 : 1 + 0.09 * (1 - Math.min(1, introAge / 1700)) ** 3);
+			show?.draw(introAge - 1250, idle, reduced ? 0 : now - introStartedAt);
+			show?.land(
+				cardNodes.map((card, i) => ({
+					x: card.baseX,
+					y: card.baseY,
+					width: card.spec.box.width * card.group.scale.x,
+					height: card.spec.box.height * card.group.scale.y,
+					age: reduced || leaving || !card.group.visible ? Infinity : elapsed - (i * 140 + 300),
+				})),
+			);
+			const figure = cardNodes[1].figure;
+			figure?.scale.set(1 + 0.045 * idle * Math.sin(now / 420));
+			// Portrait turns to the next gate: it slides in instead of blinking.
+			if (portrait) {
+				if (state.slide !== shownSlide) {
+					slideAt = shownSlide < 0 ? 0 : now;
+					shownSlide = state.slide;
+				}
+				const p = reduced ? 1 : Math.min(1, (now - slideAt) / 320),
+					card = cardNodes[state.slide];
+				if (p < 1 && !leaving) {
+					card.group.x = card.baseX + 60 * (1 - p) ** 3;
+				}
+			}
 			pagination.alpha =
 				cta.alpha =
 				demoText.alpha =
 					leaving ? exit.caption : intro.caption;
 			const pulse = captionPulse(now);
 			continueText.scale.set(captionScale * (1 + (pulse.scale - 1) * idle));
-			continueText.alpha = 1 - (1 - pulse.alpha) * idle;
+			continueText.y = SPLASH_PLATE.fillY - captionInk * continueText.scale.y;
+			button?.draw(introAge - 1250, idle);
+			if (show) show.logoRays.scale.set((logoBox.width * 2.1) / 1024);
+			show?.logoRays.position.set(logoBox.x + logoBox.width / 2, logoBox.y + logoBox.height / 2);
 			glints.clear();
 			if (idle > 0)
 				for (const glint of gemGlints(now)) {
@@ -460,49 +590,72 @@ export function createWelcomeScene(
 	});
 	const art = (name: string) => image(engine, `${SPLASH_ROOT}${name}.webp`); // SPLASH_FILES
 	const install = async () => {
-		const [bg, badge, plate, frames, panels, illus] = await Promise.all([
-			art('bg'),
+		const [scenes, badge, plate, frames, panels, illus, icons] = await Promise.all([
+			Promise.all([image(engine, BASE_BACKGROUND), image(engine, PORTRAIT_BASE_BACKGROUND)]),
 			createLogoArt(engine),
 			art('continue-plate'),
 			Promise.all(SPLASH_GATES.map((g) => art(g.frame))),
 			Promise.all(SPLASH_GATES.map((g) => (g.panel ? art(g.panel.src) : Promise.resolve(undefined)))),
 			Promise.all(SPLASH_GATES.map((g) => (g.illus ? art(g.illus.src) : Promise.resolve(undefined)))),
+			Promise.all(SPLASH_SYMBOLS.map((name) => image(engine, SYMBOL_ICONS[name]))),
 			// Canvas text keeps whatever face is ready when first drawn: load the copy face first.
 			document.fonts.load(`700 ${SPLASH_COPY.size}px GatesBar`).catch(() => []),
 			// The gate multiplier face is only ever drawn on canvas: have it ready before the first gate.
 			document.fonts.load('64px GatesMultiplier').catch(() => []),
 		]);
 		if (dead) {
-			for (const node of [bg, plate, ...frames, ...panels, ...illus]) node?.destroy();
+			for (const node of [...scenes, plate, ...frames, ...panels, ...illus, ...icons]) node?.destroy();
 			badge.destroy({ children: true });
 			return;
 		}
-		backdrop = bg;
-		background.addChild(bg);
+		scenes.forEach((sprite, i) => {
+			const scene = { name: 'base', portrait: i === 1 } as const,
+				{ width, height } = sceneLife(scene),
+				life = createSceneLife(scene, sprite.texture);
+			life.draw(lifeClock);
+			pictures.push({ sprite, life, width, height });
+			background.addChild(sprite, life.root);
+		});
+		background.addChild(dim);
+		show = createSplashLife(SPLASH_GATES, {
+			medallion: illus[1]!.texture,
+			key: illus[2]!,
+			icons: Object.fromEntries(SPLASH_SYMBOLS.map((name, i) => [name, icons[i].texture])),
+		});
+		for (const icon of icons) icon.destroy();
+		illus[1]!.destroy();
+		content.addChildAt(show.logoRays, 0);
 		logo = badge;
 		logoLayer.addChild(badge);
 		badge.addChild(glints);
 		plate.anchor.set(0.5);
 		plate.width = SPLASH_PLATE.width;
 		plate.height = SPLASH_PLATE.height;
-		cta.addChild(plate, continueText);
+		button = show.button(SPLASH_PLATE.width - 22, 47, SPLASH_PLATE.fillY);
+		cta.addChild(button.back, plate, continueText, button.shine, button.hole);
 		const place = (node: Sprite, spec: { x: number; y: number; width: number; height: number }, box: { x: number; y: number }) => {
 			node.position.set(spec.x - box.x, spec.y - box.y);
 			node.width = spec.width;
 			node.height = spec.height;
 		};
 		cardNodes.forEach((card, i) => {
-			const { box, panel, illus: illusSpec } = card.spec;
+			const { box, panel } = card.spec,
+				gate = show!.gates[i],
+				backing = panels[i];
 			frames[i].width = box.width;
 			frames[i].height = box.height;
-			const backing = panels[i];
 			if (backing && panel) place(backing, panel, box);
-			const picture = illus[i];
-			if (picture && illusSpec) place(picture, illusSpec, box);
-			card.hopper = picture ?? card.figure;
-			card.hopperY = card.hopper?.y ?? 0;
-			card.group.addChild(frames[i], ...(backing ? [backing] : []), ...(picture ? [picture] : []), ...(card.figure ? [card.figure] : []), card.title, card.copy);
+			// The picture hops with its window's clip in place, so nothing spills over the frame.
+			const picture = new Container();
+			picture.addChild(gate.scene, gate.sparks);
+			if (card.figure) {
+				card.figure.position.set(gate.cx, gate.cy - inkOffset(card.figure));
+				picture.addChild(card.figure);
+			}
+			card.hopper = picture;
+			card.group.addChild(frames[i], ...(backing ? [backing] : []), gate.hole, picture, card.title, card.copy, gate.outline, gate.shine);
 		});
+		content.addChildAt(show.dust, content.getChildIndex(cards) + 1);
 		introInstalled = true;
 		engine.layout();
 		ready();
@@ -515,7 +668,11 @@ export function createWelcomeScene(
 		},
 		destroy() {
 			dead = true;
+			for (const { life } of pictures) life.destroy();
 			stop();
+			// Their textures go after the sprites that draw them.
+			show?.destroy();
+			dimArt.destroy(true);
 		},
 	};
 }

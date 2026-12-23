@@ -11,6 +11,8 @@ Each clip keeps the crop / scale / frame selection of its VP9 twin (static/asset
 mascot/provenance.json), from the handoff's frames@2x. RGB -> YUV uses the BT.709 matrix and the
 stream is tagged BT.709 limited range, so the browser converts back with the same matrix.
 
+The clips' .webm / still files were made by hand (provenance.json).
+
 usage: python3 tools/build-mascot-stacked.py [clip ...]   (sources in ~/Downloads, see SOURCES)
 """
 import glob
@@ -25,16 +27,9 @@ from PIL import Image
 
 OUT = 'static/assets/the-gates/mascot/'
 DL = os.path.expanduser('~/Downloads/')
-# clip: (source folder, frame glob, crop box (x, y, w, h) in source px or None, scale, frame indices or None, fps)
+# clip: (source folder, crop box (x, y, w, h) in source px or None, scale, frame indices or None, fps)
 SOURCES = {
-    'sefi-v3': ('HANDOFF_Sefi_Mascot_v3_Idle', (46, 20, 374, 422), 1, None, 30),
-    'sefi-bigwin': ('ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_Big_Win', (20, 46, 940, 1074), 1, list(range(0, 209, 2)) + [209], 37.5),
-    'sefi-evil': ('ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_Evil_Bonus', None, 0.8, None, 30),
-    'sefi-god': ('_Sefi_Mascot_v3_God_Bonus', None, 0.8, None, 30),
     'sefi-water': ('ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_Water_Bonus', None, 0.8, None, 30),
-    'sefi-evilloop': ('ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_Evil_Bonus_Loop', (1884, 676, 516, 470), 1, None, 30),
-    'sefi-godloop': ('ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_God_Bonus_Loop', (1888, 632, 512, 574), 1, None, 30),
-    'sefi-waterloop': ('ЗА_ПРОГРАМИСТА_Sefi_Mascot_v3_Water_Bonus_Loop', (1908, 446, 488, 696), 1, None, 30),
 }
 
 
@@ -100,8 +95,8 @@ def main():
         'bottom = alpha as grey; BT.709 matrix, tagged BT.709 limited range. Same crop/scale/frame selection as '
         'the VP9 file of each clip. Built by tools/build-mascot-stacked.py; drawn by src/game/stackedVideo.ts.'
     )
-    for clip in SOURCES:
-        f = f'{clip}-stacked.mp4'
+    done = [c for c in SOURCES if c in clips]
+    for f in [f'{clip}-stacked.mp4' for clip in done]:
         if os.path.exists(OUT + f):
             prov['assets'][f] = hashlib.sha256(open(OUT + f, 'rb').read()).hexdigest()
     json.dump(prov, open(path, 'w'), indent='\t', ensure_ascii=False)

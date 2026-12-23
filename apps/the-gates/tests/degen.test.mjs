@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { COSTS } from '../src/game/contract.ts';
-import { hudBetAmount } from '../src/game/hudPresentation.ts';
+import { hudBetAmount, shortWholeAmount } from '../src/game/hudPresentation.ts';
+import { panelCounters } from '../src/game/panelPresentation.ts';
 import { MATH_RELEASE } from '../src/game/mathContract.ts';
 import { canonicalMode, isOneShotMode, isPersistentMode } from '../src/game/modes.ts';
 import { canAffordMode, modeOptionAvailable } from '../src/game/buyAvailability.ts';
@@ -118,4 +119,26 @@ test('DEGEN metadata activates per-spin cost and does not masquerade as a bonus 
 	assert.equal(stateMeta.betModeMeta.DEGEN.costMultiplier, 1000);
 	assert.equal(stateMeta.betModeMeta.DEGEN.text.button, 'ACTIVATE');
 	assert.equal(stateMeta.betModeMeta.SUPER.type, 'buy');
+});
+
+test('DEGEN shows its 1000x from the moment it is on, never less, and keeps what a round adds', () => {
+	const idle = { progress: 0, multiplier: 1, multiplierActive: false };
+	const on = { progress: 0, multiplier: 1000, multiplierActive: true };
+	assert.deepEqual(panelCounters(idle, false, false, 1000), on);
+	assert.deepEqual(panelCounters(idle, true, false, 1000), on);
+	assert.equal(panelCounters({ ...on, multiplier: 1250 }, false, false, 1000).multiplier, 1250);
+	assert.deepEqual(panelCounters(idle, false), idle);
+	assert.deepEqual(panelCounters({ ...on, multiplier: 1250 }, true), idle, 'switched off: back to 1x');
+});
+
+test('narrow bet column drops only empty decimals of long amounts', () => {
+	for (const [from, to] of [
+		['$1,000.00', '$1,000'],
+		['1.000,00 €', '1.000 €'],
+		['$100,000.00', '$100,000'],
+		['$1,250.50', '$1,250.50'],
+		['$1.00', '$1.00'],
+		['¥1,000,000', '¥1,000,000'],
+	])
+		assert.equal(shortWholeAmount(from), to);
 });

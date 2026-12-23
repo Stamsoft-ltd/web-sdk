@@ -122,20 +122,24 @@ test('landing continue target covers the full screen in every layout without swa
 test('splash v4 ships every Figma layer, gold centred labels and the live Sefi handover', async () => {
 	const { SPLASH_FILES, SPLASH_GATES } = await import('../src/game/welcome.ts');
 	const { existsSync } = await import('node:fs');
-	// bg, plate, three gates (panels drawn in), three illustrations (Figma 11988:15053).
-	assert.equal(SPLASH_FILES.length, 8);
+	// Plate, three gates (panels drawn in), medallion and Key (Figma 11988:15053); the backdrop is the
+	// living terrace and the cascade is live board icons.
+	assert.equal(SPLASH_FILES.length, 6);
 	for (const src of SPLASH_FILES) assert.ok(existsSync(new URL(`../static/${src.slice(2)}`, import.meta.url)), src);
 	assert.deepEqual(SPLASH_GATES.map((g) => g.textX), [210, 545, 880]);
 	assert.deepEqual(SPLASH_GATES.map((g) => g.box.x), [31, 354, 701]);
 	const gpu = readFileSync(new URL('../src/game/gpuScene.ts', import.meta.url), 'utf8');
 	assert.match(gpu, /node\.style\.padding = 0;\s*node\.pivot\.x = -SHADOW\.distance \/ 2;/);
 	assert.match(gpu, /continueText\.style\.wordWrap = false;/);
-	assert.doesNotMatch(gpu, /__ctaDebug|SYMBOL_ICONS\[name\]/);
+	// Labels centre on their measured glyphs, not a hand-tuned offset ("text is not ok here", 2026-12-22).
+	assert.match(gpu, /captionInk = inkOffset\(continueText\)/);
+	assert.match(gpu, /continueText\.y = SPLASH_PLATE\.fillY - captionInk \* continueText\.scale\.y/);
+	assert.doesNotMatch(gpu, /__ctaDebug/);
 	const welcome = readFileSync(new URL('../src/components/Welcome.svelte', import.meta.url), 'utf8');
-	assert.match(welcome, /mascotSource\(navigator\.userAgent, 'base'\)/);
+	assert.match(welcome, /mountSefi\(catCanvas\)/);
 	assert.match(welcome, /\.mascot\[data-clip="base"\]/);
 	const game = readFileSync(new URL('../src/components/Game.svelte', import.meta.url), 'utf8');
-	assert.match(game, /clip="base"[\s\S]*?instant=\{sefiFromSplash\}\s*concealed=\{sefiFromSplash && !!entryLeavingAt\}/);
+	assert.match(game, /<SefiRig[\s\S]*?instant=\{sefiFromSplash \|\| sefiFromBonus\}\s*concealed=\{sefiFromSplash && !!entryLeavingAt\}/);
 	// The title must not translate to a value that is itself a key (translate runs twice).
 	const i18n = readFileSync(new URL('../src/i18n/index.ts', import.meta.url), 'utf8');
 	assert.match(i18n, /'INTRO MAX WIN TITLE': 'Max Win'/);

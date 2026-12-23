@@ -1,5 +1,6 @@
 import { loadClusterSymbols, type ClusterSymbol } from './gpuClusterSymbols';
-import { clusterClock, clusterGestureMs } from './symbolClusterMotion';
+import { CLUSTER_GESTURE_MS, clusterClock } from './symbolClusterMotion';
+import { idleGestures } from './symbolGesture';
 import type { Speed } from './uiPolicy';
 import { PORTAL_CLOSE_MS, portalPalette } from './portalClose';
 import { applyPortalClose, drawPortalClose } from './portalCloseVfx';
@@ -90,6 +91,8 @@ type Tile = {
 };
 /** Cross-fade when a cell's card changes to the next symbol's colour. */
 export const CARD_FADE_MS = 220;
+const resting = (state: BoardView) =>
+	['idle', 'settling'].includes(state.phase) && !state.reduced && !state.paused;
 export function createGpuBoard(
 	engine: GpuEngine,
 	host: HTMLElement,
@@ -376,8 +379,13 @@ export function createGpuBoard(
 				(state.paused ||
 					state.reduced ||
 					!['spinning', 'dropping', 'removing', 'winning', 'gate'].includes(state.phase))
-			)
-				return !impact.done;
+			) {
+				// At rest nothing travels: only the symbols taking their turn to stir are touched.
+				if (!resting(state)) return !impact.done;
+				const active = idleGestures(now);
+				tiles.forEach((tile, index) => tile.cluster?.stir(active.get(index) ?? 0));
+				return true;
+			}
 			dirty = false;
 			const amounts =
 				state.phase === 'removing' &&
@@ -717,7 +725,7 @@ export function createGpuBoard(
 						pose.actor.setAnimation('paying');
 						pose.actor.update(dt);
 					}
-					moving ||= !tile.cluster || payingAge < clusterGestureMs(tile.name!);
+					moving ||= !tile.cluster || payingAge < CLUSTER_GESTURE_MS;
 				} else pose.actor.sample('setup', 0);
 				// The v6 portal art (boardPortal.ts) and cluster bodies are Spine slot objects, which
 				// spine-pixi only re-syncs inside view.update() — i.e. in begin(), BEFORE the sample and
@@ -765,6 +773,7 @@ export function createGpuBoard(
 						state.reduced,
 						payingSymbolGlow(tile.name!, key, state.wins),
 					);
+					if (resting(state)) tile.cluster.stir(idleGestures(now).get(index) ?? 0);
 				}
 			}
 			return moving;

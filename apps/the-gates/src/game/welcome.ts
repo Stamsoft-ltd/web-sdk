@@ -8,8 +8,9 @@ export const WELCOME_CARDS = [
 
 /**
  * Splash v4 (Figma 11988:15053 "Splash screen v2", user 2026-12-11) on its 1200x670 stage: three
- * temple gates with their art panels drawn in (the middle one with the max-win medallion and the
- * live "25,000×"), a cascade of three board symbols on the left gate, the tilted Key on the right;
+ * temple gates with their art panels drawn in (the middle one with the max-win medallion's bulbs round
+ * the live "25,000×"), board symbols cascading on the left gate, the tilted Key on the right;
+ * since 2026-12-22 the pictures play (gpuSplashLife.ts) in front of the living base-game terrace;
  * gold titles and copy under each panel, the logo above, the continue plate below and Sefi in the
  * bottom-right corner. Boxes are the Figma nodes' own; art built by tools/restyle/build-splash-v4.py.
  */
@@ -30,7 +31,6 @@ export const SPLASH_GATES: readonly SplashCard[] = [
 	{
 		frame: 'gate-left',
 		box: { x: 31, y: 174, width: 365, height: 405 },
-		illus: { src: 'illus-cascade', x: 112, y: 246, width: 190, height: 129 },
 		textX: 210,
 		titleY: 392,
 		copyY: 432,
@@ -53,10 +53,28 @@ export const SPLASH_GATES: readonly SplashCard[] = [
 		copyY: 432,
 	},
 ];
+/** The gates' picture windows, in each gate's own space (measured in the gate art). */
+export const SPLASH_WINDOWS = [
+	{ left: 85.5, right: 273, top: 67, bottom: 210.5 },
+	{ left: 87.5, right: 295.5, top: 67.5, bottom: 220 },
+	{ left: 85.5, right: 273, top: 67, bottom: 210.5 },
+] as const;
+/** Cascade gate: the design's three spots [x, y, icon width] and the trios that tumble through them. */
+export const SPLASH_CASCADE = {
+	spots: [
+		[130, 112, 98],
+		[225, 113.5, 98],
+		[175, 168.5, 98],
+	],
+	sets: [
+		['RED_GEM', 'BLUE_GEM', 'GREEN_GEM'],
+		['GUARDIAN_MASK', 'SACRED_EYE', 'SUN_MEDALLION'],
+		['PURPLE_GEM', 'AMBER_GEM', 'CRYSTAL_ORB'],
+	],
+} as const;
 /** Every splash v4 file, for the loading warm-up and the package list. */
 export const SPLASH_FILES = [
 	...new Set([
-		'bg',
 		'continue-plate',
 		...SPLASH_GATES.flatMap((g) => [
 			g.frame,
@@ -69,7 +87,7 @@ export const SPLASH_TITLE = { size: 25, width: 270 } as const;
 export const SPLASH_COPY = { size: 15, width: 220 } as const;
 /** The logo art's ink box inside the design's logo node (417,6 265x199, object-cover). */
 export const SPLASH_LOGO = { x: 421, y: 30, width: 257, height: 149 } as const;
-export const SPLASH_PLATE = { x: 401, y: 578, width: 288, height: 70, size: 19 } as const;
+export const SPLASH_PLATE = { x: 401, y: 578, width: 288, height: 70, size: 19, fillY: -5.5 } as const;
 /**
  * Sefi's corner on the splash. The live base-game video plays here and flies to its in-game box
  * when the player continues (user, 2026-12-07). Matched to the v4 design still's INK (1009,440 to

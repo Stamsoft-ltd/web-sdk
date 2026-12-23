@@ -67,7 +67,7 @@ test('PNG optimizer is idempotent and refuses changed pixels/metadata or invalid
 test('transparent Wild, native backdrops and legal frames retain source encoding semantics', () => {
 	for (const file of [
 		'../../../tools/restyle/source/symbols/wild.png',
-		'art/backgrounds/normal-original.png',
+		'../../../tools/restyle/source/scenes/normal-original.png',
 		'ui/modal-frame.png',
 	]) {
 		const original = readFileSync(new URL('../static/assets/the-gates/' + file, import.meta.url));

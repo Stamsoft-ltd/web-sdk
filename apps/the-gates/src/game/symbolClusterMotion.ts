@@ -16,14 +16,8 @@ export const CLUSTER_SYMBOLS: readonly SymbolName[] = [
 	// Restyle 2026-12-07: the Key is a full tile too.
 	'KEY',
 ];
-export const CLUSTER_GESTURE_MS = 900;
-// Gem light sweeps (and the Ankh's turning gem) need more breathing room; keep Eye / Sun / Orb unchanged.
-export const GEM_GESTURE_MS = 1800;
-export function clusterGestureMs(name: SymbolName) {
-	return name.endsWith('_GEM') || name === 'WILD' || name === 'RUNE_CHALICE'
-		? GEM_GESTURE_MS
-		: CLUSTER_GESTURE_MS;
-}
+/** One length for every symbol, so a whole cluster finishes together inside winHold + the tumble flight. */
+export const CLUSTER_GESTURE_MS = 1000;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const ease = (v: number) => {
 	v = clamp(v);
@@ -32,7 +26,7 @@ const ease = (v: number) => {
 const ramp = (p: number, a: number, b: number) => ease((p - a) / (b - a));
 export function clusterClock(age: number, deltaMs: number, speed: Speed, paused = false) {
 	return Math.min(
-		Math.max(CLUSTER_GESTURE_MS, GEM_GESTURE_MS),
+		Math.max(CLUSTER_GESTURE_MS, CLUSTER_GESTURE_MS),
 		Math.max(0, age) +
 			(paused ? 0 : Math.max(0, deltaMs) * (speed === 'turbo' ? 3 : speed === 'fast' ? 2 : 1)),
 	);

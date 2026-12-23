@@ -18,6 +18,9 @@ export const AUDIO_FILES = {
 	summary: 'sfx/bonus-complete',
 	key: 'sfx/key-landing',
 	tease: 'sfx/mystery-tease',
+	// Sefi's reactions, built from the composer's clips (tools/build-audio.py) and timed to her video.
+	'mascot-spin': 'sfx/mascot-spin',
+	'mascot-keys': 'sfx/mascot-keys',
 	sweet: 'sfx/win-small',
 	wild: 'sfx/win-semi-big',
 	epic: 'sfx/win-big',
@@ -36,7 +39,7 @@ export const DUPLICATE_WINDOW_SECONDS = 0.08;
 export const GATE_CLOSE_LEAD = 0.25;
 const CUE_OFFSET: Partial<Record<SoundCue, number>> = { 'gate-close': 0.6 };
 type SoundOptions = {
-	group?: 'reel' | 'cue' | 'win' | 'tease';
+	group?: 'reel' | 'cue' | 'win' | 'tease' | 'mascot';
 	gain?: number;
 	/** Playback rate: the Mystery tease steps up in pitch per reel. */
 	rate?: number;
@@ -203,7 +206,7 @@ function createAudio(volume: () => number, musicVolume: () => number) {
 		sync();
 		const group = options.group ?? 'cue',
 			// Two teases: a reel's swell tail may overlap the next reel's heartbeat.
-			limit = group === 'reel' ? 6 : group === 'win' ? 1 : group === 'tease' ? 2 : 3;
+			limit = group === 'reel' ? 6 : group === 'win' || group === 'mascot' ? 1 : group === 'tease' ? 2 : 3;
 		if (group === 'win') stop('win', 0.12);
 		while ([...voices].filter((v) => v.group === group).length >= limit || voices.size >= 10) {
 			const oldest = [...voices].find((v) => v.group === group) ?? [...voices][0];
