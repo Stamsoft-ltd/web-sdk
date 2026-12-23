@@ -47,11 +47,12 @@ export const MASCOT_CLIPS = {
 export const mascotOnce = (clip: MascotClip) => 'once' in MASCOT_CLIPS[clip];
 /**
  * Phone portrait (360-wide stage): the base clip stands in the sky right of the logo
- * (logo ends ~x248, y114) with its feet (crop y836) on the board's top edge (y166), drawn
+ * (logo ends ~x248, y114) with its paws on the board's gold rim (y168-172; at the outer edge, y166, she seemed
+ * to fly: user 2026-12-23), drawn
  * 0.144 units per video px (= 108x122), the most that fits between the logo and the stage edge. In portrait bonuses the FREE SPINS / TOTAL WIN cards take that
  * strip, so there is no bonus Sefi there.
  */
-export const MASCOT_PORTRAIT_BOX = { left: 252, top: 45, width: 108, height: 122 } as const;
+export const MASCOT_PORTRAIT_BOX = { left: 252, top: 52, width: 108, height: 122 } as const;
 /**
  * How big the desktop cat is drawn, about the feet, relative to the first handoffs' boxes above.
  * Base game: 1.6x. The 2026-12-22 handoffs place her at 2x with the feet at (1077, 572); the user
@@ -77,10 +78,10 @@ export function scaledMascotBox(clip: MascotClip, place: keyof typeof MASCOT_PLA
 }
 /**
  * Portrait bonus (user 2026-12-10: "on portrait use the animations we have also in bonuses"): the
- * cat stands in the corner right of the logo, on the FREE SPINS / TOTAL WIN cards (y 106); the Super
- * intro is a full-stage desktop clip and is skipped. Desktop units scaled 0.44 with x 1200 at 358 and the feet (y 555) at 106, the cat clears the logo (ends ~x 248).
+ * cat stands in the corner right of the logo, on the gold rim of the FREE SPINS / TOTAL WIN cards (from y 108); the Super
+ * intro is a full-stage desktop clip and is skipped. Desktop units scaled 0.44 with x 1200 at 358 and the feet (y 555) at 110, the cat clears the logo (ends ~x 248).
  */
-export const MASCOT_PORTRAIT_BONUS = { scale: 0.44, right: 358, feet: 106 } as const;
+export const MASCOT_PORTRAIT_BONUS = { scale: 0.44, right: 358, feet: 110 } as const;
 export function portraitBonusBox(box: { left: number; top: number; width: number; height: number }) {
 	const { scale, right, feet } = MASCOT_PORTRAIT_BONUS;
 	return {

@@ -601,6 +601,200 @@ export const REACTIONS: Record<MascotReaction, Reaction> = {
 };
 
 /**
+ * Other ways to play the same reaction, so no two wins or losses in a row look alike (user 2026-12-23): same
+ * length, sounds and big movement, but her own mood in the eyes, ears, head, body and key. Each returns the
+ * channels it does differently; the first is the reaction as written above.
+ */
+type Variant = (t: number, base: Moment) => Moment;
+const asWritten: Variant = () => ({});
+export const VARIANTS: Record<MascotReaction, readonly Variant[]> = {
+	bigwin: [
+		asWritten,
+		// Laughs out loud: head back, eyes squeezed shut, shoulders and wings shaking.
+		(t, p) => {
+			const ha = laugh(t, 0.8, 2.5);
+			return {
+				keyY: 0,
+				flip: 0,
+				rise: curve(t, [[0, 0], [0.28, -32], [0.62, 54], [1.0, 42], [2.4, 36], [2.75, 32], [3.4, 0]]) + 8 * ha,
+				bend: curve(t, [[0, 0], [0.28, 8], [0.7, -13], [2.4, -15], [2.95, 9], [3.5, 0]]),
+				hips: curve(t, [[0, 0], [0.28, -8], [0.7, 8], [2.4, 9], [2.95, -5], [3.5, 0]]),
+				arm: curve(t, [[0, 0], [0.28, -9], [0.62, 6], [2.5, 5], [3.3, 0]]),
+				key: curve(t, [[0, 0], [0.28, -14], [0.62, 8], [2.5, 6], [3.2, 0]]) + 9 * ha,
+				head: curve(t, [[0, 0], [0.28, 4], [0.75, -5], [2.4, -4.5], [2.9, 3], [3.5, 0]]) + ha,
+				headY: curve(t, [[0, 0], [0.28, 14], [0.7, -5], [2.4, -4], [2.9, 5], [3.4, 0]]) + 4 * ha,
+				earL: curve(t, [[0, 0], [0.28, -9], [0.8, -13], [2.4, -13], [2.8, 5], [3.2, 0]]),
+				earR: curve(t, [[0, 0], [0.28, 9], [0.8, 13], [2.4, 13], [2.8, -5], [3.2, 0]]),
+				smile: curve(t, [[0, 0], [0.4, 4], [0.65, 6], [2.5, 6], [3.3, 0]]),
+				tongue: 0,
+				wink: 0,
+				lid: curve(t, [[0.68, 0], [0.8, 1], [2.4, 1], [2.52, 0]]),
+				// Happy brows, not her cool frown.
+				brow: curve(t, [[0.55, 0], [0.8, 0.65], [2.4, 0.65], [2.7, 0]]),
+				browY: curve(t, [[0.4, 0], [0.8, 6], [2.5, 5], [3.2, 0]]),
+				lookX: 0,
+				lookY: 0,
+				beat: p.beat! * 0.5 + 6 * ha,
+			};
+		},
+		// Every inch a queen: chin up, half-closed eyes, looks slowly from the board to the player and winks.
+		(t) => ({
+			keyY: 0,
+			flip: 0,
+			rise: curve(t, [[0, 0], [0.28, -32], [0.75, 57], [1.6, 48], [2.7, 54], [3.4, 0]]),
+			bend: curve(t, [[0, 0], [0.28, 8], [0.75, -4], [1.4, -15], [1.7, -15], [2.35, 13], [2.7, 12], [3.5, 0]]),
+			hips: curve(t, [[0, 0], [0.28, -8], [0.75, 3], [1.5, 10], [2.4, -10], [3.4, 0]]),
+			arm: curve(t, [[0, 0], [0.28, -9], [0.75, 6], [2.7, 6], [3.3, 0]]),
+			reach: curve(t, [[0, 0], [0.28, -0.04], [0.75, 0.13], [2.7, 0.12], [3.3, 0]]),
+			key: curve(t, [[0, 0], [0.28, -14], [0.75, 4], [1.5, -14], [2.4, 14], [3.2, 0]]),
+			head: curve(t, [[0, 0], [0.28, 4], [0.75, 0], [1.35, -5.5], [1.7, -5.5], [2.3, 5.5], [2.75, 5], [3.4, 0]]),
+			headY: curve(t, [[0, 0], [0.28, 14], [0.75, -9], [2.75, -9], [3.4, 0]]),
+			smile: curve(t, [[0, 0], [0.5, 1], [1.9, 2], [2.3, 3], [2.8, 3], [3.3, 0]]),
+			tongue: 0,
+			lid: curve(t, [[0.5, 0], [0.75, 0.5], [2.15, 0.5], [2.25, 0], [2.9, 0]]),
+			wink: curve(t, [[2.32, 0], [2.4, 1], [2.72, 1], [2.82, 0]]),
+			lookX: curve(t, [[0.9, 0], [1.3, -22], [1.75, -22], [2.2, 3], [2.8, 0]]),
+			lookY: 0,
+			pupil: curve(t, [[0.4, 0], [0.8, -0.2], [2.6, -0.15], [3.2, 0]]),
+			browY: curve(t, [[0.4, 0], [0.8, 4], [2.2, 3], [2.4, 6], [2.8, 4], [3.3, 0]]),
+			beat: curve(t, [[0, 0], [0.3, -14], [0.75, 13], [1.5, -13], [2.3, 13], [3.1, -20], [3.5, 0]]),
+		}),
+		// Cannot believe it: huge shining eyes, ears up, throws the key twice and licks her lips.
+		(t) => ({
+			keyY: -arc(t, 0.8, 1.26, 170) - arc(t, 1.7, 2.3, 300),
+			flip: t < 1.5 ? 360 * ramp(t, 0.8, 1.26) * (t < 1.3 ? 1 : 0) : 720 * ramp(t, 1.7, 2.3) * (t < 2.36 ? 1 : 0),
+			hips: curve(t, [[0, 0], [0.28, -8], [0.62, 4], [1.36, -13], [1.56, 13], [1.7, -4], [2.42, -14], [2.6, 14], [2.8, -11], [3.2, 0]]),
+			bend: curve(t, [[0, 0], [0.28, 8], [0.62, -6], [0.95, -9], [1.36, 14], [1.56, -12], [2.0, -8], [2.42, 15], [2.6, -14], [2.8, 10], [3.3, 0]]),
+			arm: curve(t, [[0, 0], [0.28, -9], [0.62, 4], [0.76, -5], [0.88, 6], [1.26, -5], [1.5, 3], [1.66, -7], [1.78, 6], [2.3, -6], [2.5, 4], [3.3, 0]]),
+			head: curve(t, [[0, 0], [0.28, 4], [0.65, -2], [1.0, -4], [1.36, 4], [1.56, -4], [2.0, -5], [2.42, 5], [2.62, -4], [3.2, 0]]),
+			earL: curve(t, [[0, 0], [0.2, 11], [1.3, 9], [1.4, -4], [1.52, 11], [2.35, 9], [2.45, -5], [2.6, 10], [3.3, 0]]),
+			earR: curve(t, [[0, 0], [0.2, -11], [1.3, -9], [1.44, 4], [1.56, -11], [2.35, -9], [2.5, 5], [2.65, -10], [3.3, 0]]),
+			smile: curve(t, [[0, 0], [0.3, 5], [0.7, 6], [2.35, 6], [2.5, 3], [3.0, 3], [3.4, 0]]),
+			tongue: curve(t, [[2.45, 0], [2.6, 3], [3.0, 3], [3.2, 0]]),
+			lick: curve(t, [[2.55, 0], [2.65, -1], [2.78, -1], [2.88, 1], [3.0, 1], [3.15, 0]]),
+			lid: blink(t, 1.32) + blink(t, 1.52),
+			wink: 0,
+			wet: curve(t, [[0.3, 0], [0.6, 1], [2.9, 1], [3.2, 0]]),
+			pupil: curve(t, [[0, 0], [0.25, 0.4], [3.0, 0.4], [3.4, 0]]),
+			browY: curve(t, [[0, 0], [0.25, 6], [2.8, 6], [3.3, 0]]),
+			lookX: curve(t, [[0.75, 0], [0.9, -9], [1.2, -10], [1.34, 0], [1.68, 0], [1.85, -9], [2.25, -10], [2.4, 0]]),
+			lookY: curve(t, [[0.75, 0], [0.92, -12], [1.1, -12], [1.3, 2], [1.45, 0], [1.68, 0], [1.85, -13], [2.1, -13], [2.34, 2], [2.5, 0]]),
+		}),
+	],
+	sad: [
+		asWritten,
+		// Turns her head away with shut eyes and sighs; only one ear hangs.
+		(t) => ({
+			rise: curve(t, [[0, 0], [0.45, 16], [0.75, 18], [1.15, -28], [1.7, -22], [2.3, 0]]),
+			bend: curve(t, [[0, 0], [0.55, -9], [1.7, -11], [2.3, 0]]),
+			head: curve(t, [[0, 0], [0.45, -5], [1.75, -5.5], [2.3, 0]]),
+			headY: curve(t, [[0, 0], [0.45, -4], [0.75, -5], [1.15, 17], [1.75, 13], [2.3, 0]]),
+			earL: curve(t, [[0, 0], [0.45, -18], [1.75, -18], [2.2, 0]]),
+			earR: curve(t, [[0, 0], [0.45, -4], [1.0, 9], [1.75, 9], [2.2, 0]]),
+			lookX: curve(t, [[0, 0], [0.1, -26], [0.32, -26], [0.5, 8], [1.75, 8], [2.0, 0]]),
+			lookY: curve(t, [[0.3, 0], [0.5, 6], [1.75, 8], [2.0, 0]]),
+			lid: curve(t, [[0.5, 0], [0.62, 1], [1.5, 1], [1.62, 0]]),
+			tail: curve(t, [[0, 0], [0.6, 7], [1.1, -8], [1.7, -8], [2.4, 0]]),
+		}),
+		// Looks at the key as if it had let her down, and slowly shakes her head.
+		(t) => ({
+			head: curve(t, [[0, 0], [0.4, -4], [0.7, -4], [0.95, 4.5], [1.2, -4], [1.45, 4], [1.7, -1], [2.3, 0]]),
+			headY: curve(t, [[0, 0], [0.5, 5], [1.7, 9], [2.3, 0]]),
+			bend: curve(t, [[0, 0], [0.45, -7], [1.7, -5], [2.3, 0]]),
+			arm: curve(t, [[0, 0], [0.4, 5], [0.9, 4], [1.6, -9], [1.8, -9], [2.3, 0]]),
+			key: curve(t, [[0, 0], [0.4, 9], [0.9, 8], [1.6, -24], [1.8, -22], [2.3, 0]]),
+			lookX: curve(t, [[0, 0], [0.12, -24], [1.55, -22], [1.7, -8], [1.95, 0]]),
+			lookY: curve(t, [[0, 0], [0.3, -9], [0.9, -8], [1.55, 8], [1.75, 8], [1.95, 0]]),
+			lid: blink(t, 0.72) + blink(t, 1.72),
+		}),
+		// Looks up at the player with the biggest wet eyes she has, head on one side, and sniffs twice.
+		(t) => {
+			const sniff = curve(t, [[0.75, 0], [0.82, 1], [0.95, 0], [1.2, 0], [1.27, 1], [1.4, 0]]);
+			return {
+				rise: curve(t, [[0, 0], [0.5, -30], [1.7, -28], [2.3, 0]]) + 9 * sniff,
+				bend: curve(t, [[0, 0], [0.55, 14], [1.7, 14], [2.3, 0]]),
+				hips: curve(t, [[0, 0], [0.55, -9], [1.7, -9], [2.3, 0]]),
+				head: curve(t, [[0, 0], [0.5, 6], [1.75, 6], [2.3, 0]]),
+				headY: curve(t, [[0, 0], [0.5, 9], [1.7, 9], [2.3, 0]]) - 6 * sniff,
+				earL: curve(t, [[0, 0], [0.45, -13], [1.75, -13], [2.2, 0]]) + 5 * sniff,
+				earR: curve(t, [[0, 0], [0.45, 13], [1.75, 13], [2.2, 0]]) - 5 * sniff,
+				lookX: curve(t, [[0, 0], [0.1, -26], [0.35, -26], [0.52, 0]]),
+				lookY: curve(t, [[0.35, 0], [0.55, -6], [1.75, -6], [2.0, 0]]),
+				pupil: curve(t, [[0, 0], [0.5, 0.4], [1.75, 0.4], [2.2, 0]]),
+				lid: blink(t, 1.55),
+				tip: curve(t, [[0, 0], [0.6, 22], [1.7, 24], [2.4, 0]]),
+			};
+		},
+	],
+	loss: [
+		asWritten,
+		// Shuts her eyes for a deep breath, lets it all out, and gives a little shrug of a smile.
+		(t) => ({
+			rise: curve(t, [[0, 0], [0.4, 18], [0.95, 20], [1.25, 8], [1.75, 44], [2.0, 44], [2.6, -32], [2.95, -26], [3.2, 10], [3.5, 0]]),
+			bend: curve(t, [[0, 0], [0.5, 7], [1.0, 7], [1.75, -5], [2.6, 14], [2.95, 13], [3.2, -6], [3.5, 0]]),
+			hips: curve(t, [[1.0, 0], [2.6, -8], [2.95, -8], [3.2, 5], [3.5, 0]]),
+			head: curve(t, [[0, 0], [0.45, 3], [1.0, 3], [1.75, -4], [2.0, -4], [2.6, 5.5], [2.95, 5], [3.2, -4], [3.5, 0]]),
+			headY: curve(t, [[0, 0], [0.45, -8], [1.0, -8], [1.25, 6], [1.75, -8], [2.0, -8], [2.6, 20], [2.95, 17], [3.2, -3], [3.5, 0]]),
+			lid: curve(t, [[1.0, 0], [1.1, 1], [2.62, 1], [2.75, 0], [3.0, 0], [3.06, 1], [3.14, 1], [3.24, 0]]),
+			lookY: curve(t, [[0, 0], [2.6, 0], [2.75, 6], [2.95, 6], [3.1, 0]]),
+			smile: curve(t, [[0, 0], [0.4, 2], [1.0, 2], [1.2, 0], [3.06, 0], [3.2, 2], [3.4, 0]]),
+		}),
+		// Tips the key over, watches it hang, peeks up at the player and pulls herself together.
+		(t) => ({
+			bend: curve(t, [[0, 0], [0.5, -8], [1.0, -8], [1.6, -13], [2.1, -12], [2.5, 6], [2.95, 5], [3.2, -4], [3.5, 0]]),
+			hips: curve(t, [[1.0, 0], [1.6, 8], [2.1, 8], [2.6, -4], [3.5, 0]]),
+			head: curve(t, [[0, 0], [0.45, -3], [1.0, -3], [1.5, -5.5], [2.1, -5], [2.45, 4], [2.95, 5], [3.15, -2], [3.5, 0]]),
+			arm: curve(t, [[0, 0], [0.45, 4], [1.0, 4], [1.5, -10], [2.95, -9], [3.4, 0]]),
+			key: curve(t, [[0, 0], [1.0, 6], [1.4, -46], [1.55, -32], [1.72, -42], [1.9, -36], [2.6, -38], [3.0, -30], [3.4, 0]]),
+			earL: curve(t, [[0, 0], [0.4, 8], [1.0, 8], [1.5, -18], [2.3, -18], [2.45, -6], [2.95, -10], [3.2, 5], [3.4, 0]]),
+			earR: curve(t, [[0, 0], [0.4, -8], [1.0, -8], [1.5, 18], [2.95, 18], [3.2, -5], [3.4, 0]]),
+			lookX: curve(t, [[0, 0], [0.12, -26], [2.2, -24], [2.4, 0]]),
+			lookY: curve(t, [[0, 0], [1.1, 0], [1.35, 11], [2.2, 11], [2.42, -5], [2.9, -4], [3.1, 0]]),
+			lid: blink(t, 1.02) + blink(t, 2.24) + blink(t, 3.0),
+		}),
+	],
+	keys: [
+		asWritten,
+		// Eyes wide open this time: stares from the Keys to the player.
+		(t) => ({
+			lid: blink(t, 0.62) + blink(t, 1.5),
+			wet: curve(t, [[0.3, 0], [0.55, 1], [1.9, 1], [2.2, 0]]),
+			pupil: curve(t, [[0, 0], [0.1, 0.4], [2.0, 0.4], [2.4, 0]]),
+			lookX: curve(t, [[0.05, 0], [0.18, -24], [0.62, -24], [0.76, 0]]),
+			head: curve(t, [[0, 0], [0.12, 4], [0.3, -3], [0.6, 5], [0.95, -4], [1.13, 4], [1.33, -4], [1.52, 4], [1.8, -1], [2.3, 0]]),
+			earL: curve(t, [[0, 0], [0.08, 10], [1.6, 9], [1.7, -6], [1.82, 8], [2.2, 0]]),
+			earR: curve(t, [[0, 0], [0.08, -10], [1.6, -9], [1.74, 6], [1.86, -8], [2.2, 0]]),
+		}),
+	],
+	spin: [
+		asWritten,
+		// Winks at the player after the catch.
+		(t) => ({
+			lid: 0,
+			wink: curve(t, [[1.25, 0], [1.32, 1], [1.72, 1], [1.82, 0]]),
+			tongue: 0,
+			head: curve(t, [[0, 0], [0.16, -3], [0.45, -5], [0.85, -4], [1.05, 2], [1.25, 5], [1.7, 5], [2.1, 0]]),
+			browY: curve(t, [[0, 0], [0.15, 3], [1.2, 3], [1.35, 6], [1.8, 4], [2.3, 0]]),
+		}),
+		// Does not even look at the key: catches it with shut eyes and is pleased with herself.
+		(t) => ({
+			lid: curve(t, [[0.3, 0], [0.42, 1], [1.08, 1], [1.2, 0]]),
+			tongue: 0,
+			lookX: 0,
+			lookY: 0,
+			head: curve(t, [[0, 0], [0.16, 3], [0.45, 4.5], [0.95, 4.5], [1.05, 1], [1.3, -4], [1.65, -3.5], [2.1, 0]]),
+			smile: curve(t, [[0, 0], [0.3, 2], [1.0, 2], [1.12, 6], [1.7, 5], [2.2, 0]]),
+			earR: curve(t, [[0, 0], [0.16, 9], [0.35, -6], [1.05, 5], [1.25, -8], [1.36, 4], [1.48, 0]]),
+		}),
+	],
+};
+/** `name` at `t` seconds, played the way of its variant. */
+export function reactionPose(name: MascotReaction, variant: number, t: number): Moment {
+	const base = REACTIONS[name].pose(t);
+	return { ...base, ...VARIANTS[name][variant](t, base) };
+}
+
+/**
  * Jumps on the splash, on top of whatever she is doing. The canvas makes the arc (entryMotion.ts, same
  * times); this is the cat in it: paws hang and trail in the air, legs take the landing.
  */
@@ -759,8 +953,20 @@ export type Scene = 'nile' | 'dance' | 'god' | 'evil' | null;
 const EASE = 16;
 
 /** What she is doing now, shared by the splash and the game so the cat in both is the same one. */
-export function createSefi() {
+export function createSefi(random: () => number = Math.random) {
+	/** Variants not seen yet, per reaction: all of them come by before one repeats, and never twice in a row. */
+	const unseen: Partial<Record<MascotReaction, number[]>> = {},
+		seen: Partial<Record<MascotReaction, number>> = {};
+	const pick = (name: MascotReaction) => {
+		let left = unseen[name];
+		if (!left?.length) left = unseen[name] = VARIANTS[name].map((_, i) => i);
+		const fresh = left.filter((i) => i !== seen[name]),
+			next = fresh[Math.floor(random() * fresh.length)];
+		left.splice(left.indexOf(next), 1);
+		return (seen[name] = next);
+	};
 	let reaction: MascotReaction | null = null,
+		variant = 0,
 		act: Act | null = null,
 		actAt = 0,
 		watch = false,
@@ -777,7 +983,7 @@ export function createSefi() {
 		shiftSpeed = { ...REST };
 	const target = (s: number): Pose => {
 		const out = reaction
-				? addTo(breathing(s), REACTIONS[reaction].pose(s - startedAt))
+				? addTo(breathing(s), reactionPose(reaction, variant, s - startedAt))
 				: idlePose(s, watch && !scene ? Infinity : idleSince, (scene && SCENE_BEATS[scene]) || IDLE_BEATS);
 		if (scene === 'god') {
 			out.rays = Math.max(out.rays, 0.3);
@@ -807,6 +1013,10 @@ export function createSefi() {
 		get reaction() {
 			return reaction;
 		},
+		/** Which of its VARIANTS is playing. */
+		get variant() {
+			return variant;
+		},
 		/** Seconds into the reaction. */
 		elapsed: (s: number) => s - startedAt,
 		done: (s: number) => !!reaction && s - startedAt >= REACTIONS[reaction].seconds,
@@ -832,11 +1042,13 @@ export function createSefi() {
 			}
 			return out;
 		},
-		/** Take over with `next` (null: back to the idle) from wherever she is. */
-		play(next: MascotReaction | null, s: number) {
+		/** Take over with `next` (null: back to the idle) from wherever she is; `as` asks for one variant. */
+		play(next: MascotReaction | null, s: number, as?: number) {
 			if (next === reaction && !next) return;
+			const way = next ? (as ?? pick(next)) : 0;
 			change(s, () => {
 				reaction = next;
+				variant = way;
 				if (next) startedAt = s;
 				else idleSince = s;
 			});

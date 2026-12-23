@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { ACTS, burst, CHANNELS, createSefi, curve, drawSefi, faceLayers, IDLE_BEATS, idlePose, LIMITS, COVERED, DANCE_BEATS, EVIL_BEATS, GOD_BEATS, REACTIONS, REST } from '../src/game/mascotRig.ts';
+import { ACTS, burst, CHANNELS, createSefi, curve, drawSefi, faceLayers, IDLE_BEATS, idlePose, LIMITS, COVERED, DANCE_BEATS, EVIL_BEATS, GOD_BEATS, reactionPose, REACTIONS, REST, VARIANTS } from '../src/game/mascotRig.ts';
 import { RIG_VIEW, rigBox } from '../src/game/mascotRigView.ts';
 import { RIG_FRAMES } from '../src/game/mascotRigAtlas.ts';
 import { mascotBox } from '../src/game/mascot.ts';
@@ -30,7 +30,7 @@ test('switching at any moment never makes a part jump', () => {
 		for (const to of states) {
 			if (from === to) continue;
 			for (let at = 0.05; at < 2.2; at += 0.19) {
-				const cat = createSefi();
+				const cat = createSefi(() => 0);
 				let s = 50.3,
 					before;
 				cat.pose(s);
@@ -56,7 +56,7 @@ test('switching at any moment never makes a part jump', () => {
 });
 
 test('position and speed carry over: the frame after a switch continues the movement', () => {
-	const cat = createSefi(),
+	const cat = createSefi(() => 0),
 		step = 1 / 120;
 	let s = 20;
 	cat.play('bigwin', s);
@@ -82,7 +82,7 @@ test('every reaction and idle beat starts and ends at rest, inside the safe rang
 				assert.ok(Math.abs(wrap(channel, pose[channel])) < 0.02, `${channel} at ${t}: ${pose[channel]}`);
 		}
 	for (const name of NAMES) {
-		const cat = createSefi();
+		const cat = createSefi(() => 0);
 		cat.play(name, 10);
 		for (let s = 10; s < 14; s += 0.02) {
 			const pose = cat.pose(s);
@@ -153,7 +153,7 @@ test('her paws stay on the floor in every reaction while the body itself moves (
 		let low = Infinity,
 			high = -Infinity;
 		for (let t = 0; t <= REACTIONS[name].seconds; t += 0.02) {
-			const cat = createSefi();
+			const cat = createSefi(() => 0);
 			cat.play(name, 10);
 			const grid = [];
 			drawSefi((frame, columns, rows, place) => {
@@ -169,7 +169,7 @@ test('her paws stay on the floor in every reaction while the body itself moves (
 });
 
 test('eyes: on the board while a round runs, sad ones never scowl, back to the player after', () => {
-	const cat = createSefi();
+	const cat = createSefi(() => 0);
 	let s = 50;
 	const run = (seconds, check = () => {}) => {
 		for (const end = s + seconds; s < end; s += 1 / 60) check(cat.pose(s));
@@ -197,7 +197,7 @@ test('eyes: on the board while a round runs, sad ones never scowl, back to the p
 });
 
 for (const scene of ['nile', 'evil']) test(`${scene}: the burst covers the change, then clears off her`, () => {
-	const cat = createSefi();
+	const cat = createSefi(() => 0);
 	cat.enter(scene, 10);
 	cat.perform(scene, 10);
 	const at = (t) => cat.pose(10 + t);
@@ -213,7 +213,7 @@ for (const scene of ['nile', 'evil']) test(`${scene}: the burst covers the chang
 });
 
 test('the burst has its own colour from the first frame, whatever she was before', () => {
-	const cat = createSefi();
+	const cat = createSefi(() => 0);
 	for (let i = 0; i < 60; i++) cat.pose(5 + i / 60);
 	cat.enter('evil', 6);
 	cat.perform('evil', 6);
@@ -223,7 +223,7 @@ test('the burst has its own colour from the first frame, whatever she was before
 });
 
 for (const act of ['god', 'bless']) test(`Hidden bonus, ${act}: wings and sun open once she has gathered herself, and stay`, () => {
-	const cat = createSefi();
+	const cat = createSefi(() => 0);
 	for (let i = 0; i < 60; i++) cat.pose(5 + i / 60);
 	cat.enter('god', 6);
 	cat.perform(act, 6);
@@ -240,7 +240,7 @@ for (const act of ['god', 'bless']) test(`Hidden bonus, ${act}: wings and sun op
 });
 
 test('Normal bonus: she keeps dancing, also while she watches the reels, without snaps', () => {
-	const cat = createSefi();
+	const cat = createSefi(() => 0);
 	for (let i = 0; i < 60; i++) cat.pose(5 + i / 60);
 	cat.enter('dance', 6);
 	cat.perform('dance', 6);
@@ -276,7 +276,7 @@ test('splash jumps: paws hang in the air, are planted when she lands, and end at
 	assert.deepEqual([sefiLeap(LANDING_EXIT_MS).way, sefiLeap(LANDING_EXIT_MS).hop], [1, 0], 'in place at the handover');
 	// Continue pressed at any moment, even mid-fall: no jump in the pose.
 	for (let at = 0.05; at < 2; at += 0.13) {
-		const cat = createSefi();
+		const cat = createSefi(() => 0);
 		cat.perform('drop', 10);
 		let before;
 		for (let t = 0; t <= at; t += 1 / 60) before = cat.pose(10 + t);
@@ -308,11 +308,60 @@ test('the texture matches its recorded hash and is a power of two for mipmaps', 
 });
 
 test('on a phone she looks down at the board she stands on', () => {
-	const cat = createSefi();
+	const cat = createSefi(() => 0);
 	cat.pose(10);
 	cat.watch(true, 10, true);
 	for (let s = 10; s < 14; s += 1 / 60) {
 		const p = cat.pose(s);
 		if (s > 10.4) assert.ok(p.lookY > 3 && p.lookX < -8 && p.lookX > -21, `${p.lookX}, ${p.lookY}`);
 	}
+});
+
+test('no two wins or losses in a row look alike (user 2026-12-23)', () => {
+	assert.ok(VARIANTS.bigwin.length >= 4 && VARIANTS.sad.length >= 4 && VARIANTS.loss.length >= 3);
+	for (const random of [() => 0, () => 0.999, Math.random]) {
+		const cat = createSefi(random),
+			looks = [];
+		for (let k = 0; k < 12; k++) {
+			cat.pose(100 * k);
+			cat.play('bigwin', 100 * k);
+			looks.push(cat.variant);
+			cat.play(null, 100 * k + 5);
+		}
+		for (let k = 1; k < 12; k++) assert.notEqual(looks[k], looks[k - 1]);
+		assert.ok(new Set(looks.slice(0, 4)).size === 4, 'all four before one repeats');
+	}
+});
+
+test('every variant starts and ends at rest, keeps the key whole, the paws down and her inside the canvas', () => {
+	const [, , w, h] = RIG_FRAMES.key,
+		eyes = new Set(['blink_half', 'blink_closed', 'wink']);
+	for (const name of NAMES)
+		VARIANTS[name].forEach((_, i) => {
+			const { seconds } = REACTIONS[name],
+				at = (t) => `${name} ${i} at ${t.toFixed(2)}`;
+			for (const t of [0, seconds])
+				for (const [c, v] of Object.entries(reactionPose(name, i, t))) assert.ok(Math.abs(wrap(c, v)) < 0.02, `${at(t)}: ${c} ${v}`);
+			const cat = createSefi(() => 0);
+			cat.pose(10);
+			cat.play(name, 10, i);
+			let before;
+			for (let t = 0; t < seconds; t += 1 / 60) {
+				const pose = cat.pose(10 + t),
+					parts = outline(pose, 10 + t),
+					layers = faceLayers(pose);
+				const [a, b, c] = parts.key;
+				assert.ok(Math.abs(length(a, b) - w) < 0.01 && Math.abs(length(b, c) - h) < 0.01, at(t));
+				assert.ok(layers.filter((l) => eyes.has(l)).length <= 1, at(t));
+				if (pose.sad > 0.5) assert.ok(!layers.includes('blink_half'), `${at(t)}: scowls`);
+				for (const [part, points] of Object.entries(parts))
+					if (part !== 'glow')
+						for (const [x, y] of points)
+							assert.ok(x > RIG_VIEW.left && x < RIG_VIEW.left + RIG_VIEW.width && y > RIG_VIEW.top && y < RIG_VIEW.top + RIG_VIEW.height, `${at(t)} ${part}`);
+				if (before)
+					for (const part of ['head', 'body', 'arm', 'tail', 'ear_L', 'ear_R'])
+						for (let k = 0; k < 4; k++) assert.ok(length(parts[part][k], before[part][k]) < 45, `${at(t)}: ${part} jumps ${length(parts[part][k], before[part][k])}`);
+				before = parts;
+			}
+		});
 });
